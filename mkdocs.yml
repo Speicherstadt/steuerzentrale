@@ -46,6 +46,8 @@ theme:
       toggle: { icon: material/weather-sunny, name: Hell }
 plugins:
   - search
+extra_css:
+  - assets/startseite.css
 markdown_extensions:
   - admonition
   - attr_list
