@@ -26,7 +26,8 @@ sich oder ihre Kunden betreiben, auf eigenen Servern für mehrere Kunden.
 [Dokumentation](https://speicherstadt.org/steuerzentrale/) •
 [Entwicklung](#entwicklung)
 
-🖱️ **[Demo ausprobieren](https://speicherstadt.org/steuerzentrale/demo/)**: mit Beispieldaten, im Browser, ohne Installation
+🖱️ **[Demo ausprobieren](https://speicherstadt.org/steuerzentrale/demo/)**: mit Beispieldaten, im Browser, ohne Installation •
+🖼️ **[Rundgang in Bildern](https://speicherstadt.org/steuerzentrale/)**
 
 <sub>English: self-hosted operations for the open-source apps of Speicherstadt. One control plane with a web UI, one agent per server that connects out by itself and only runs what an app's signed manifest describes: installs, update waves with rollback, restic backups with test restores, health and external checks, customers and contracts. The interface comes in German and English; the documentation is in German.</sub>
 
