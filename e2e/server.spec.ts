@@ -28,7 +28,13 @@ test.describe("adding a server", { tag: "@phone" }, () => {
     await befehl.getByRole("button", { name: "Fertig" }).click();
     await expect(befehl).toBeHidden();
     // Z-304: the list comes from the Zentrale; the new server is there, without facts yet
-    const zeile = page.getByRole("row").filter({ hasText: "Gemeinsamer Server 3" }).first();
-    await expect(zeile).toContainText("noch keine Fakten");
+    // the table (from 768 px) names the missing facts, the phone's list shows the empty disk
+    const zeile = page
+      .getByRole("row")
+      .or(page.getByRole("listitem"))
+      .filter({ hasText: "Gemeinsamer Server 3" })
+      .first();
+    const breit = (page.viewportSize()?.width ?? 0) >= 768;
+    await expect(zeile).toContainText(breit ? "noch keine Fakten" : /Platte:\s*–/);
   });
 });

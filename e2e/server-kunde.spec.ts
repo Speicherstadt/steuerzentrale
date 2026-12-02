@@ -20,18 +20,24 @@ test.describe("servers and customers", { tag: "@phone" }, () => {
     try {
       await page.goto("/server");
       const tabelle = page.getByRole("region", { name: "Alle Server" });
-      await expect(tabelle.getByRole("columnheader")).toHaveText([
-        "Server",
-        "Zustand",
-        "CPU",
-        "RAM",
-        "Platte",
-        "Apps",
-        "System",
-      ]);
-      const zeile = tabelle.locator("tbody tr").filter({ hasText: agent.name });
+      // from 768 px a table with its columns, below a list whose entries show the apps and the disk
+      const breit = (page.viewportSize()?.width ?? 0) >= 768;
+      if (breit)
+        await expect(tabelle.getByRole("columnheader")).toHaveText([
+          "Server",
+          "Zustand",
+          "CPU",
+          "RAM",
+          "Platte",
+          "Apps",
+          "System",
+        ]);
+      const zeile = tabelle
+        .locator("tbody tr")
+        .or(page.getByRole("list", { name: "Alle Server" }).getByRole("listitem"))
+        .filter({ hasText: agent.name });
       await expect(zeile).toContainText("40 %");
-      await expect(zeile).toContainText("0 Apps");
+      await expect(zeile).toContainText(breit ? "0 Apps" : /Apps:\s*0/);
       await ohneBefund(page);
 
       await zeile.getByRole("link", { name: agent.name }).click();

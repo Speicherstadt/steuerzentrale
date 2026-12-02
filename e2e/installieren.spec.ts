@@ -52,8 +52,10 @@ test.describe("installing", { tag: "@phone" }, () => {
 
       // the table shows no address, the search finds it
       await page.getByRole("searchbox", { name: "Apps suchen" }).fill(host);
-      const zeile = page
-        .locator("main tbody tr")
+      const main = page.getByRole("main");
+      const zeile = main
+        .getByRole("row")
+        .or(main.getByRole("listitem"))
         .filter({ has: page.locator("a[href^='/apps/']") });
       await expect(zeile).toHaveCount(1);
       await expect(zeile).toContainText("wird eingerichtet");

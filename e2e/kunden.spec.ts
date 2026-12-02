@@ -66,9 +66,18 @@ test.describe("customers", { tag: "@phone" }, () => {
     // after a reload too: the Zentrale keeps it
     await page.goto("/kunden");
     await page.getByRole("searchbox", { name: "Kunden suchen" }).fill(name);
-    const zeile = page.getByRole("region", { name: "Alle Kunden" }).locator("tbody tr");
+    const zeile = page
+      .getByRole("region", { name: "Alle Kunden" })
+      .locator("tbody tr")
+      .or(page.getByRole("list", { name: "Alle Kunden" }).getByRole("listitem"));
     await expect(zeile).toHaveCount(1);
-    await expect(zeile).toContainText("Gekündigt zum 31.01.2027");
+    if ((page.viewportSize()?.width ?? 0) < 768) {
+      // the phone's entry marks the cancellation with a symbol beside the word, and gives the day
+      await expect(zeile).toContainText("Gekündigt");
+      await expect(zeile).toContainText("Vertragsende");
+      await expect(zeile).toContainText("31.01.2027");
+      await expect(zeile.locator("svg").first()).toBeVisible();
+    } else await expect(zeile).toContainText("Gekündigt zum 31.01.2027");
     await zeile.getByRole("link").click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
   });
