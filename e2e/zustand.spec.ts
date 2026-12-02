@@ -45,7 +45,8 @@ test.describe("the state of an installation", { tag: "@phone" }, () => {
 
       await page.goto("/apps");
       const zeile = page
-        .locator("tbody tr")
+        .getByRole("row")
+        .or(page.getByRole("listitem"))
         .filter({ has: page.locator(`a[href="/apps/${i.installationId}"]`) });
       await expect(zeile).toContainText("Störung: Health: HTTP 503");
 

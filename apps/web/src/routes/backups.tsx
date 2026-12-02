@@ -1,4 +1,5 @@
 import { m } from "@steuerzentrale/ui";
+import { CircleCheck, TriangleAlert } from "@steuerzentrale/ui/icons";
 import { createFileRoute } from "@tanstack/solid-router";
 import { createMemo, For, Loading, Show } from "solid-js";
 import { type BackupZeile, backupQuelle } from "../daten/backups.ts";
@@ -9,14 +10,16 @@ import {
   LaufText,
   laufTeilText,
   PruefZustand,
+  pruefIstGrund,
   teileText,
+  urteil,
   zugangText,
 } from "../seiten/backup-teile.tsx";
 import { Seitenkopf } from "../teile/karte.tsx";
 import { Kennzahl } from "../teile/listen.tsx";
-import { Reihe, Tabelle } from "../teile/tabelle.tsx";
+import { Eintrag, EintragVerweis, Liste, Reihe, Tabelle } from "../teile/tabelle.tsx";
 import { ZuInstallation, ZuServer } from "../teile/verweise.tsx";
-import { Marke } from "../teile/zeichen.tsx";
+import { Marke, Zustand } from "../teile/zeichen.tsx";
 
 /*
  * The backups of every installation (BAULISTE.md Z-601; mockup viewBackups): the parts from each
@@ -88,7 +91,42 @@ const PruefZahl = (props: { zeilen: BackupZeile[] }) => {
   );
 };
 
-const Liste = (props: { zeilen: BackupZeile[] }) => (
+/** The state in the fixed words; the reason stands in the facts of the entry */
+const BackupZustand = (props: { z: BackupZeile }) => (
+  <Show when={urteil(props.z, bestand().jetzt)}>
+    {(u) => (
+      <Show
+        when={u() === "ok"}
+        fallback={<Zustand icon={TriangleAlert} farbe="text-warn" text={m.schwere_warn()} />}
+      >
+        <Zustand icon={CircleCheck} farbe="text-ok" text={m.schwere_ok()} />
+      </Show>
+    )}
+  </Show>
+);
+
+/** One installation on a phone: name and state, then its last run and the server, or the failed test restore */
+const BackupEintrag = (props: { z: BackupZeile }) => (
+  <Eintrag
+    name={
+      <ZuInstallation id={props.z.installationId} class={EintragVerweis}>
+        {titel(props.z)}
+      </ZuInstallation>
+    }
+    badge={<BackupZustand z={props.z} />}
+    angaben={[
+      { name: m.bak_spalte_letztes(), wert: <LetzterLauf z={props.z} /> },
+      pruefIstGrund(props.z, bestand().jetzt)
+        ? {
+            name: m.inst_pruef(),
+            wert: <PruefZustand p={props.z.pruefRestore} jetzt={bestand().jetzt} />,
+          }
+        : { name: m.server_spalte_server(), wert: props.z.serverName },
+    ]}
+  />
+);
+
+const BackupListe = (props: { zeilen: BackupZeile[] }) => (
   <Tabelle
     name={m.bak_tabelle()}
     minBreite={1040}
@@ -103,6 +141,11 @@ const Liste = (props: { zeilen: BackupZeile[] }) => (
       { name: m.inst_backup_stand() },
       { name: m.server_spalte_server() },
     ]}
+    liste={() => (
+      <Liste name={m.bak_tabelle()}>
+        <For each={props.zeilen}>{(z) => <BackupEintrag z={z} />}</For>
+      </Liste>
+    )}
   >
     <For each={props.zeilen}>
       {(z) => (
@@ -150,7 +193,7 @@ const Backups = () => {
           {(z) => (
             <>
               <Kennzahlen zeilen={z()} />
-              <Liste zeilen={z()} />
+              <BackupListe zeilen={z()} />
             </>
           )}
         </Show>

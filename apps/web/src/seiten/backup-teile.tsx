@@ -1,6 +1,7 @@
 import { m } from "@steuerzentrale/ui";
 import { CircleCheck, TriangleAlert } from "@steuerzentrale/ui/icons";
 import { Match, Show, Switch } from "solid-js";
+import { backupZustand } from "../daten/apps-liste.ts";
 import type {
   BackupLauf,
   BackupTeil,
@@ -35,6 +36,16 @@ export const zugangText = (b: Pick<BackupZeile, "zugang" | "eingerichtet">): str
   if (b.zugang === "geloescht") return m.bak_zugang_geloescht();
   return m.bak_zugang_keiner();
 };
+
+/** The state of a line by the rule of the table (`backupZustand`): warning, in order, or nothing without a run */
+export const urteil = (z: BackupZeile, jetzt: number): "ok" | "warn" | null => {
+  if (backupZustand(z, jetzt)) return "warn";
+  return z.letzter ? "ok" : null;
+};
+
+/** Whether the failed test restore is the reason of a warning, so the entry names it */
+export const pruefIstGrund = (z: BackupZeile, jetzt: number): boolean =>
+  backupZustand(z, jetzt)?.art === "pruef_gescheitert";
 
 /** A run: its time, or that it failed and why */
 export const LaufText = (props: { lauf: BackupLauf; jetzt: number }) => (
