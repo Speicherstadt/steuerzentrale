@@ -73,7 +73,7 @@ export const Combobox = (props: ComboboxProps) => {
         autocomplete="off"
         placeholder={props.placeholder}
         value={text()}
-        class="h-8 w-full rounded-lg border border-border bg-background px-2.5 text-[13px] placeholder:text-muted-foreground"
+        class="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm placeholder:text-muted-foreground"
         style={anchorName(id)}
         onInput={(event) => {
           setText(event.currentTarget.value);
@@ -114,10 +114,7 @@ export const Combobox = (props: ComboboxProps) => {
                 id={optionId(index())}
                 data-index={index()}
                 aria-selected={ariaBoolean(index() === active())}
-                class={cn(
-                  "rounded-md px-2 py-1.5 text-[13px]",
-                  index() === active() && "bg-accent",
-                )}
+                class={cn("rounded-md px-2 py-1.5 text-sm", index() === active() && "bg-accent")}
               >
                 {option}
               </div>
@@ -126,7 +123,7 @@ export const Combobox = (props: ComboboxProps) => {
         </div>
         {/* Outside the listbox, which may hold only options (review of K-301) */}
         <Show when={shown().length === 0}>
-          <p role="status" class="px-2 py-1.5 text-[13px] text-muted-foreground">
+          <p role="status" class="px-2 py-1.5 text-sm text-muted-foreground">
             {m.ui_no_matches()}
           </p>
         </Show>

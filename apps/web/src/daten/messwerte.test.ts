@@ -37,7 +37,7 @@ describe("the availability bars", () => {
     expect(tagTon(tag(1, 1440, 0))).toBe("ok");
     expect(tagTon(tag(1, 1440, 1))).toBe("warn");
     expect(tagTon(tag(1, 1440, 14))).toBe("warn");
-    expect(tagTon(tag(1, 1440, 15))).toBe("danger");
+    expect(tagTon(tag(1, 1440, 15))).toBe("destructive");
     expect(tagTon(tag(1, 0, 0))).toBe("leer");
   });
 

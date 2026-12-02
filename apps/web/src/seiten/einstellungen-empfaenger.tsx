@@ -52,7 +52,7 @@ const FEHLER: Record<string, () => string> = {
 const fehlerVon = (code: string) => (FEHLER[code] ?? m.fehler_unbekannt)();
 
 const feld =
-  "h-8 w-full rounded-lg border bg-background px-2.5 focus-visible:outline-2 focus-visible:outline-foreground";
+  "h-8 w-full rounded-lg border border-input bg-background px-2.5 focus-visible:outline-2 focus-visible:outline-foreground";
 
 const Wahl = (props: {
   label: string;
@@ -89,7 +89,11 @@ const Knoepfe = (props: {
 }) => (
   <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
     <Button onClick={() => props.onClose()}>{m.knopf_abbrechen()}</Button>
-    <Button type="submit" variant={props.gefahr ? "danger" : "primary"} disabled={props.laeuft}>
+    <Button
+      type="submit"
+      variant={props.gefahr ? "destructive" : "primary"}
+      disabled={props.laeuft}
+    >
       {props.knopf}
     </Button>
   </div>

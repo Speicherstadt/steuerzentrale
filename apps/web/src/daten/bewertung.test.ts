@@ -15,7 +15,7 @@ describe("grundText", () => {
       "Alle Units aktiv; das Manifest hat keine Health-Prüfung",
     );
     expect(grundText({ code: "keine_meldung", werte: {} })).toBe(
-      "Keine Meldung des Agenten seit 90 s",
+      "Keine Meldung des Agenten seit 90\u00a0s",
     );
     expect(grundText({ code: "noch_keine_meldung", werte: {} })).toBe(
       "Noch keine Meldung des Agenten",
@@ -25,7 +25,7 @@ describe("grundText", () => {
   it("speaks English too", () => {
     setLocale("en", { reload: false });
     expect(grundText({ code: "keine_meldung", werte: {} })).toBe(
-      "No report from the agent for 90 s",
+      "No report from the agent for 90\u00a0s",
     );
   });
 });

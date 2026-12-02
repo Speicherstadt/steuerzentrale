@@ -73,7 +73,7 @@ export const List = (props: ListProps) => {
           >
             {item.leading?.()}
             <div class="grid min-w-0 flex-1">
-              <span class="truncate text-[13px] font-medium">{item.label}</span>
+              <span class="truncate text-sm font-medium">{item.label}</span>
               {item.description && (
                 <span
                   class={cn(

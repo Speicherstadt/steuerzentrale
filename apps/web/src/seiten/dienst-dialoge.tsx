@@ -26,7 +26,7 @@ const FEHLER: Record<string, () => string> = {
 export const fehlerText = (fehler: string) => (FEHLER[fehler] ?? m.fehler_unbekannt)();
 
 const feldKlasse =
-  "h-8 w-full rounded-lg border border-border bg-background px-2.5 text-[13px] disabled:opacity-50";
+  "h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm disabled:opacity-50";
 
 /** The customer, or none: a service may be the operator's own */
 const KundenWahl = (props: { vorgabe: string | null }) => {
@@ -171,7 +171,7 @@ export const DienstEntfernen = (props: {
         <Fehler text={fehler()} />
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button onClick={() => props.onClose()}>{m.knopf_abbrechen()}</Button>
-          <Button variant="danger" onClick={entfernen}>
+          <Button variant="destructive" onClick={entfernen}>
             {m.dienst_knopf_entfernen()}
           </Button>
         </div>

@@ -23,7 +23,7 @@ export const KartenSeite = (props: { titel: string; text?: string; children: JSX
 
 /** An error the page reports, read out at once */
 export const Fehler = (props: { text: string }) => (
-  <p role="alert" class={["text-danger", { hidden: !props.text }]}>
+  <p role="alert" class={["text-destructive", { hidden: !props.text }]}>
     {props.text}
   </p>
 );

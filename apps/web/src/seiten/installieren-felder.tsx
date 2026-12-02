@@ -13,7 +13,7 @@ import type { Auswahl } from "./installieren-auswahl.ts";
  */
 
 const feldKlasse =
-  "h-8 w-full rounded-lg border border-border bg-background px-2.5 text-[13px] disabled:opacity-50";
+  "h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm disabled:opacity-50";
 
 type Wahl = { wert: string; text: string };
 
@@ -155,7 +155,7 @@ export const ManifestBefund = (props: { geprueft: Geprueft | undefined }) => (
     {(g) => (
       <p
         data-testid="manifest-befund"
-        class={["text-xs", befund(g()).ok ? "text-muted-foreground" : "text-danger"]}
+        class={["text-xs", befund(g()).ok ? "text-muted-foreground" : "text-destructive"]}
       >
         {befund(g()).text}
       </p>

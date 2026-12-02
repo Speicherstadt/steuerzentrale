@@ -64,11 +64,11 @@ export const Dialog = (props: DialogProps) => {
       aria-describedby={props.description ? `${id}-description` : undefined}
       onClose={() => props.onClose()}
       onKeyDown={(event) => wrapFocus(event, event.currentTarget)}
-      class="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-border bg-background p-0 text-foreground shadow-xl backdrop:bg-black/40"
+      class="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-border bg-background p-0 text-foreground shadow-xl backdrop:bg-overlay"
     >
       <div class="flex items-start justify-between gap-4 p-4 pb-2">
         <div class="grid gap-1">
-          <h2 id={`${id}-title`} class="text-[15px] font-semibold">
+          <h2 id={`${id}-title`} class="text-base font-semibold">
             {props.title}
           </h2>
           {props.description && (

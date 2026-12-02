@@ -161,7 +161,7 @@
   "bak_text": "Die Teile kommen aus dem Manifest (pg_dump, Volume oder Befehl), je Installation in ein eigenes restic-Repository auf dem S3-Ziel des Betreibers, täglich als Timer auf dem Server, auch ohne Zentrale.",
   "bak_ziel": "Ziel unter Einstellungen → Backup",
   "bewertung_grund_health": "Health: {text}",
-  "bewertung_grund_keine_meldung": "Keine Meldung des Agenten seit 90 s",
+  "bewertung_grund_keine_meldung": "Keine Meldung des Agenten seit 90 s",
   "bewertung_grund_keine_units": "Keine Units gemeldet",
   "bewertung_grund_noch_keine_meldung": "Noch keine Meldung des Agenten",
   "bewertung_grund_nur_units": "Alle Units aktiv; das Manifest hat keine Health-Prüfung",

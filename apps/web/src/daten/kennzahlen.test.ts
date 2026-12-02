@@ -91,7 +91,7 @@ describe("backupsDerNacht", () => {
       ],
       SEIT,
     );
-    expect(n.teile.map((t) => t.ton)).toEqual(["ok", "danger", "warn", "leer"]);
+    expect(n.teile.map((t) => t.ton)).toEqual(["ok", "destructive", "warn", "leer"]);
     expect(n).toMatchObject({
       ok: 1,
       gesamt: 4,

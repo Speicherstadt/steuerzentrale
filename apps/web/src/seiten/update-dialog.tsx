@@ -46,7 +46,7 @@ const Hinweis = () => (
 );
 
 const feld =
-  "h-8 w-full rounded-lg border bg-background px-2.5 font-mono focus-visible:outline-2 focus-visible:outline-foreground";
+  "h-8 w-full rounded-lg border border-input bg-background px-2.5 font-mono focus-visible:outline-2 focus-visible:outline-foreground";
 
 const VersionsWahl = (props: { angeboten: Angebot[] }) => {
   const id = createUniqueId();
@@ -105,7 +105,7 @@ export const UpdateDialog = (props: {
             <Fehler text={fehler()} />
             <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button onClick={schliessen}>{m.knopf_abbrechen()}</Button>
-              <Button type="submit" variant="danger" disabled={laeuft()}>
+              <Button type="submit" variant="destructive" disabled={laeuft()}>
                 {m.upd_ausfuehren()}
               </Button>
             </div>

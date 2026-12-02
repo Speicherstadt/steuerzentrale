@@ -82,7 +82,7 @@ const Schublade = () => {
         }}
         aria-label={m.kopf_navigation()}
         onClose={() => setOffen(false)}
-        class="fixed inset-y-0 left-0 m-0 h-svh max-h-none w-72 max-w-[85vw] border-r bg-sidebar p-0 text-foreground backdrop:bg-black/60"
+        class="fixed inset-y-0 left-0 m-0 h-svh max-h-none w-72 max-w-[85vw] border-r bg-sidebar p-0 text-foreground backdrop:bg-overlay"
       >
         <Show when={offen()}>
           <div class="flex h-full flex-col">

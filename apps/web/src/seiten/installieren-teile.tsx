@@ -64,7 +64,9 @@ export const PlatzierungsBox = (props: {
             <p class="text-xs text-muted-foreground">{m.installieren_platzierung_offen()}</p>
           }
         >
-          <Match when={fehler()}>{(text) => <p class="text-xs text-danger">{text()}</p>}</Match>
+          <Match when={fehler()}>
+            {(text) => <p class="text-xs text-destructive">{text()}</p>}
+          </Match>
           <Match when={platzierung()}>{(p) => <Befunde p={p()} titel={props.titel} />}</Match>
         </Switch>
       </div>
@@ -90,7 +92,7 @@ export const OptionenFelder = (props: {
         <div class="grid gap-2 sm:grid-cols-2">
           <For each={props.manifest.optionen}>
             {(o) => (
-              <label class="flex items-center gap-2 rounded-md border p-2 text-[13px]">
+              <label class="flex items-center gap-2 rounded-md border p-2 text-sm">
                 <input
                   type="checkbox"
                   value={o.id}

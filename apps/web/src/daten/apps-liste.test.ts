@@ -70,7 +70,7 @@ describe("the rows of the page Apps", () => {
     // the last good backup of Studio Lind is from the night before (its last one failed)
     expect(text("lind-haben")).toBe("Backup ist über einen Tag alt");
     expect(text("holm-belegt")).toBe("Prüf-Restore gescheitert");
-    expect(text("kraft-stellwerk")).toBe("Keine Meldung des Agenten seit 90 s");
+    expect(text("kraft-stellwerk")).toBe("Keine Meldung des Agenten seit 90\u00a0s");
     expect(text("atelier-belegt")).toBe("wird gerade aktualisiert");
     expect(text("weber-haben")).toBe("läuft");
   });

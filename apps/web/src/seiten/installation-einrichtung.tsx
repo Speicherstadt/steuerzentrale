@@ -80,7 +80,7 @@ const AuftragsZeile = (props: { auftrag: AuftragDerInstallation }) => (
     </Show>
     <Show when={props.auftrag.fehler}>
       {(fehler) => (
-        <span class="text-xs text-danger">{m.inst_auftrag_fehler({ fehler: fehler() })}</span>
+        <span class="text-xs text-destructive">{m.inst_auftrag_fehler({ fehler: fehler() })}</span>
       )}
     </Show>
   </li>
@@ -145,7 +145,7 @@ const EntfernenDialog = (props: {
           <Fehler text={fehler()} />
           <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button onClick={() => props.onClose()}>{m.knopf_abbrechen()}</Button>
-            <Button type="submit" variant="danger">
+            <Button type="submit" variant="destructive">
               {m.inst_entfernen_knopf()}
             </Button>
           </div>

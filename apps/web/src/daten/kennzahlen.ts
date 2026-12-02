@@ -31,7 +31,7 @@ export const laufendeWelle = (
   };
 };
 
-export type NachtTon = "ok" | "warn" | "danger" | "leer";
+export type NachtTon = "ok" | "warn" | "destructive" | "leer";
 
 type NachtZeile = Pick<BackupZeile, "app" | "kundeName" | "teile"> & {
   letzter: { zeitpunkt: number; ok: boolean } | null;
@@ -49,7 +49,7 @@ export type Nacht = {
 /** Succeeded since `seit`; failed; ran before only; never ran */
 const tonVon = (z: NachtZeile, seit: number): NachtTon => {
   if (!z.letzter) return "leer";
-  if (!z.letzter.ok) return "danger";
+  if (!z.letzter.ok) return "destructive";
   return z.letzter.zeitpunkt >= seit ? "ok" : "warn";
 };
 
@@ -62,7 +62,7 @@ export const backupsDerNacht = (zeilen: NachtZeile[], seit: number): Nacht => {
     ok: teile.filter((t) => t.ton === "ok").length,
     gesamt: teile.length,
     gescheitert: teile
-      .filter((t) => t.ton === "danger")
+      .filter((t) => t.ton === "destructive")
       .map((t) => ({ app: t.app, kundeName: t.kundeName })),
     pruefGescheitert: mit.filter((z) => z.pruefRestore.letzter?.ok === false).length,
   };

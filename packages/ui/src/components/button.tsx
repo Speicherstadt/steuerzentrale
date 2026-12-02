@@ -8,11 +8,11 @@ export const buttonClass = variants(
   {
     variant: {
       primary: "bg-primary text-primary-foreground hover:bg-primary/90",
-      outline: "border border-border bg-background hover:bg-accent",
+      outline: "border border-input bg-background hover:bg-accent",
       ghost: "hover:bg-accent",
-      danger: "bg-danger text-white hover:bg-danger/90",
+      destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
     },
-    size: { sm: "h-7 px-2.5 text-xs", md: "h-8 px-3 text-[13px]", icon: "size-8" },
+    size: { sm: "h-7 px-2.5 text-xs", md: "h-8 px-3 text-sm", icon: "size-8" },
   },
   { variant: "outline", size: "md" },
 );
