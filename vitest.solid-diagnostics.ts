@@ -7,6 +7,13 @@
  */
 import { afterEach, beforeEach, vi } from "vitest";
 
+// happy-dom has no ResizeObserver, which the save bar (teile/speicherleiste.tsx) reads its height with
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 const SOLID_CODE = /\[([A-Z][A-Z_]{5,})\]/;
 let reported: string[] = [];
 

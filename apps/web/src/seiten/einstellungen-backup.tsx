@@ -1,9 +1,11 @@
-import { Button, Input, m } from "@steuerzentrale/ui";
-import { createMemo, createSignal, Loading, refresh, Show } from "solid-js";
+import { Input, m } from "@steuerzentrale/ui";
+import { createMemo, Loading, refresh, Show } from "solid-js";
 import type { Antwort } from "../anmeldung/api.ts";
 import { type BackupZiel, backupQuelle } from "../daten/backups.ts";
 import { Angaben, Karte, KartenInhalt, KartenKopf } from "../teile/karte.tsx";
-import { Fehler, felder } from "./anmeldung-teile.tsx";
+import { createSpeicher } from "../teile/speicher.ts";
+import { Speicherformular, VerwerfenDialog } from "../teile/speicherleiste.tsx";
+import { Fehler } from "./anmeldung-teile.tsx";
 import { MitInstallationsRecht } from "./recht.tsx";
 
 /*
@@ -56,13 +58,10 @@ const leeren = (formular: HTMLFormElement, ...namen: string[]) => {
   }
 };
 
-const Formular = (props: { z: BackupZiel; gespeichert: () => void }) => {
-  const [fehler, setFehler] = createSignal("");
-  const [laeuft, setLaeuft] = createSignal(false);
-  const senden = async (event: SubmitEvent) => {
-    const formular = event.currentTarget as HTMLFormElement;
-    const w = felder(event);
-    setLaeuft(true);
+const Formular = (props: { z: BackupZiel; gespeichert: () => Promise<unknown> }) => {
+  const speicher = createSpeicher();
+  const senden = async (w: Record<string, string>, formular: HTMLFormElement) => {
+    if (Boolean(w.access) !== Boolean(w.secret)) return m.einst_backup_fehler_zugang_paar();
     const zugang = w.access && w.secret ? { accessKey: w.access, secretKey: w.secret } : {};
     const antwort = await backupQuelle().zielSetzen({
       endpunkt: w.endpunkt ?? "",
@@ -70,72 +69,74 @@ const Formular = (props: { z: BackupZiel; gespeichert: () => void }) => {
       bucket: w.bucket ?? "",
       ...zugang,
     });
-    setLaeuft(false);
-    setFehler(fehlerText(antwort));
-    if (!antwort.ok) return;
+    if (!antwort.ok) return fehlerText(antwort);
     // the access stays in the Zentrale; the fields start empty again, as after a reload
     leeren(formular, "access", "secret");
-    props.gespeichert();
+    await props.gespeichert(); // the form stays inert until the reload landed
+    return "";
   };
   return (
-    <form class="grid max-w-xl gap-4" onSubmit={senden}>
-      <Input
-        label={m.einst_backup_endpunkt()}
-        name="endpunkt"
-        type="url"
-        required
-        autocomplete="off"
-        placeholder={m.einst_backup_endpunkt_platzhalter()}
-        value={props.z.endpunkt ?? ""}
-        hint={m.einst_backup_endpunkt_hinweis()}
-      />
-      <div class="grid gap-4 sm:grid-cols-2">
+    <>
+      <Speicherformular
+        speicher={speicher}
+        daten={() => props.z}
+        class="max-w-xl gap-4"
+        senden={senden}
+      >
         <Input
-          label={m.einst_backup_region()}
-          name="region"
+          label={m.einst_backup_endpunkt()}
+          name="endpunkt"
+          type="url"
           required
           autocomplete="off"
-          pattern="[a-z0-9-]{1,40}"
-          value={props.z.region ?? "us-east-1"}
-          hint={m.einst_backup_region_hinweis()}
+          placeholder={m.einst_backup_endpunkt_platzhalter()}
+          value={props.z.endpunkt ?? ""}
+          hint={m.einst_backup_endpunkt_hinweis()}
+        />
+        <div class="grid gap-4 sm:grid-cols-2">
+          <Input
+            label={m.einst_backup_region()}
+            name="region"
+            required
+            autocomplete="off"
+            pattern="[a-z0-9-]{1,40}"
+            value={props.z.region ?? "us-east-1"}
+            hint={m.einst_backup_region_hinweis()}
+          />
+          <Input
+            label={m.einst_backup_bucket()}
+            name="bucket"
+            required
+            autocomplete="off"
+            pattern="[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]"
+            value={props.z.bucket ?? ""}
+            hint={m.einst_backup_bucket_hinweis()}
+          />
+        </div>
+        <Input
+          label={m.einst_backup_access()}
+          name="access"
+          autocomplete="off"
+          required={!props.z.zugangGesetzt}
+          hint={
+            props.z.zugangGesetzt ? m.einst_backup_zugang_gesetzt() : m.einst_backup_zugang_neu()
+          }
         />
         <Input
-          label={m.einst_backup_bucket()}
-          name="bucket"
-          required
+          label={m.einst_backup_secret()}
+          name="secret"
+          type="password"
           autocomplete="off"
-          pattern="[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]"
-          value={props.z.bucket ?? ""}
-          hint={m.einst_backup_bucket_hinweis()}
+          required={!props.z.zugangGesetzt}
         />
-      </div>
-      <Input
-        label={m.einst_backup_access()}
-        name="access"
-        autocomplete="off"
-        required={!props.z.zugangGesetzt}
-        hint={props.z.zugangGesetzt ? m.einst_backup_zugang_gesetzt() : m.einst_backup_zugang_neu()}
-      />
-      <Input
-        label={m.einst_backup_secret()}
-        name="secret"
-        type="password"
-        autocomplete="off"
-        required={!props.z.zugangGesetzt}
-      />
-      <Fehler text={fehler()} />
-      <div class="flex justify-end">
-        <Button type="submit" variant="primary" disabled={laeuft()}>
-          {m.knopf_speichern()}
-        </Button>
-      </div>
-    </form>
+      </Speicherformular>
+      <VerwerfenDialog speicher={speicher} bereich={m.einst_backup()} />
+    </>
   );
 };
 
 export const BackupZielReiter = () => {
   const antwort = createMemo(() => backupQuelle().ziel());
-  const [hinweis, setHinweis] = createSignal("");
   const gelesen = () => {
     const a = antwort();
     return a.ok ? a.daten : undefined;
@@ -146,19 +147,10 @@ export const BackupZielReiter = () => {
       <KartenInhalt class="grid gap-4">
         <Loading fallback={<p class="text-muted-foreground">{m.inst_laden()}</p>}>
           <Fehler text={fehlerText(antwort())} />
-          <p role="status" class="text-xs text-muted-foreground">
-            {hinweis()}
-          </p>
           <Show when={gelesen()}>
             {(z) => (
               <MitInstallationsRecht sonst={<NurLesen z={z()} />}>
-                <Formular
-                  z={z()}
-                  gespeichert={() => {
-                    setHinweis(m.einst_backup_gespeichert());
-                    refresh(antwort);
-                  }}
-                />
+                <Formular z={z()} gespeichert={() => refresh(antwort).catch(() => undefined)} />
                 <Angaben zeilen={ablauf()} />
               </MitInstallationsRecht>
             )}

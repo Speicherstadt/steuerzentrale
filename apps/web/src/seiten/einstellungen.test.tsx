@@ -79,7 +79,7 @@ describe("the operator's values per app", () => {
     flush();
     werte.querySelector("form")?.requestSubmit();
     await warten();
-    expect(root.textContent).toContain("Werte für Haben gespeichert.");
+    expect(root.textContent).toContain("Alle Änderungen gespeichert");
     expect(feld<HTMLInputElement>(ELSTER, karte(root, WERTE)).value).toBe("54321");
   });
 
@@ -175,7 +175,7 @@ describe("the DNS settings", () => {
     k.querySelector("form")?.requestSubmit();
     await warten();
     const neu = karte(root, "DNS");
-    expect(neu.textContent).toContain("DNS-Einstellungen gespeichert.");
+    expect(neu.textContent).toContain("Alle Änderungen gespeichert");
     expect(feld<HTMLInputElement>("Domain", neu).value).toBe("apps.example.de");
     expect(feld<HTMLInputElement>("API-Token", neu).value).toBe("");
     expect(feld<HTMLInputElement>("API-Token", neu).required).toBe(false);

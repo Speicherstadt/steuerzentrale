@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { m } from "@steuerzentrale/ui";
 import { Show } from "solid-js";
+import { werteVon } from "../teile/speicher.ts";
 
 /**
  * The frame of the pages outside the shell (sign-in, setup, invitation): one card in the middle,
@@ -54,10 +55,5 @@ export const ROLLEN_TEXT: Record<string, () => string> = {
 /** A form's fields as text, trimmed; an empty optional field is left out */
 export const felder = (event: SubmitEvent): Record<string, string> => {
   event.preventDefault();
-  const daten = new FormData(event.currentTarget as HTMLFormElement);
-  return Object.fromEntries(
-    [...daten.entries()]
-      .map(([name, wert]) => [name, String(wert).trim()] as const)
-      .filter(([, wert]) => wert !== ""),
-  );
+  return werteVon(event.currentTarget as HTMLFormElement);
 };

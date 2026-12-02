@@ -59,7 +59,8 @@ und der Beschreibung darunter. Ein Geheimnis erscheint nur als „gesetzt“ mit
 Feld öffnet (leer behält den Wert), oder als leeres Feld, solange es nicht gesetzt ist. Der Inhaber
 speichert alle Werte einer App, ein Mitglied sieht die Werte nur. Ein geänderter Wert kommt **nicht von
 selbst** an laufende Installationen: jede hält fest, womit sie eingerichtet wurde, und bekommt neue
-Werte des Betreibers erst mit „Einstellungen ändern“.
+Werte des Betreibers erst mit „Einstellungen ändern“. Die vier Formulare der Einstellungen (Werte für Apps, Backup, DNS, Versand) zeigen am Fuß,
+ob etwas ungespeichert ist; wer mit Änderungen den Abschnitt, die Seite oder den Reiter wechselt, wird gefragt.
 
 ### Im Dialog „App installieren“
 

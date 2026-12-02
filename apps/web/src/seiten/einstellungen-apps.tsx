@@ -1,12 +1,14 @@
-import { Button, m, Tabs } from "@steuerzentrale/ui";
-import { createMemo, createSignal, For, Loading, refresh, Show } from "solid-js";
+import { m, Tabs } from "@steuerzentrale/ui";
+import { createMemo, For, Loading, refresh, Show } from "solid-js";
 import { installationenJeApp, werteGesetzt } from "../daten/app-werte.ts";
 import { type BetreiberEinstellungen, einstellungenQuelle } from "../daten/einstellungen.ts";
 import { einstellungenAus } from "../daten/einstellungs-formular.ts";
 import { installationenQuelle } from "../daten/installationen.ts";
 import { bestand } from "../daten/quelle.ts";
 import { Angaben, Karte, KartenKopf } from "../teile/karte.tsx";
-import { Fehler, felder } from "./anmeldung-teile.tsx";
+import { createSpeicher, type Speicher } from "../teile/speicher.ts";
+import { Speicherformular, VerwerfenDialog } from "../teile/speicherleiste.tsx";
+import { Fehler } from "./anmeldung-teile.tsx";
 import { WertFeld } from "./app-wert-feld.tsx";
 import { installationsFehler } from "./installieren-texte.ts";
 import { MitInstallationsRecht } from "./recht.tsx";
@@ -36,40 +38,30 @@ const NurLesen = (props: { e: BetreiberEinstellungen }) => (
   </div>
 );
 
-/** "Speichern" for the whole form */
-const Speichern = (props: { laeuft: boolean }) => (
-  <div class="flex justify-end border-t pt-4">
-    <Button type="submit" variant="primary" class="h-9" disabled={props.laeuft}>
-      {m.knopf_speichern()}
-    </Button>
-  </div>
-);
-
-const AppFormular = (props: { e: BetreiberEinstellungen; gespeichert: () => void }) => {
-  const [fehler, setFehler] = createSignal("");
-  const [laeuft, setLaeuft] = createSignal(false);
-  const senden = async (event: SubmitEvent) => {
-    const werte = felder(event);
-    setLaeuft(true);
+/** `e` is read, not passed as a value, so new values do not rebuild the form */
+const AppFormular = (props: {
+  e: () => BetreiberEinstellungen;
+  speicher: Speicher;
+  gespeichert: () => Promise<unknown>;
+}) => {
+  const senden = async (werte: Record<string, string>, formular: HTMLFormElement) => {
     const antwort = await einstellungenQuelle().aendern(
-      props.e.app,
-      einstellungenAus(props.e.felder, werte, { aendern: true }),
+      props.e().app,
+      einstellungenAus(props.e().felder, werte, { aendern: true }),
     );
-    setLaeuft(false);
-    if (!antwort.ok) return setFehler(installationsFehler(antwort));
-    setFehler("");
-    props.gespeichert();
+    if (!antwort.ok) return installationsFehler(antwort);
+    // the form is not built anew: a secret typed stays in its field until it is emptied here
+    for (const f of formular.querySelectorAll<HTMLInputElement>("input[type=password]"))
+      f.value = "";
+    await props.gespeichert(); // the form stays inert until the reload landed
+    return "";
   };
   return (
-    <form class="grid gap-0" onSubmit={senden}>
-      <For each={props.e.felder}>
-        {(f) => <WertFeld f={f} bestand={{ werte: props.e.werte, gesetzt: props.e.gesetzt }} />}
+    <Speicherformular speicher={props.speicher} daten={props.e} class="gap-0" senden={senden}>
+      <For each={props.e().felder}>
+        {(f) => <WertFeld f={f} bestand={{ werte: props.e().werte, gesetzt: props.e().gesetzt }} />}
       </For>
-      <div class={fehler() ? "pb-3" : undefined}>
-        <Fehler text={fehler()} />
-      </div>
-      <Speichern laeuft={laeuft()} />
-    </form>
+    </Speicherformular>
   );
 };
 
@@ -88,33 +80,54 @@ const stand = (e: BetreiberEinstellungen, anzahl: number | undefined) => {
 /** Only apps whose manifest has values of the operator */
 const mitFeldern = (liste: BetreiberEinstellungen[]) => liste.filter((e) => e.felder.length > 0);
 
+const gleich = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+
 const AppReiter = (props: {
   liste: BetreiberEinstellungen[];
   anzahl: Map<string, number>;
-  gespeichert: (app: string) => void;
-}) => (
-  <Tabs
-    label={m.einst_werte_apps()}
-    aside={(app) => {
-      const e = props.liste.find((x) => x.app === app);
-      return e ? stand(e, props.anzahl.get(app)) : null;
-    }}
-    tabs={props.liste.map((e) => ({
-      id: e.app,
-      label: appName(e.app),
-      content: () => (
-        <MitInstallationsRecht sonst={<NurLesen e={e} />}>
-          <AppFormular e={e} gespeichert={() => props.gespeichert(e.app)} />
-        </MitInstallationsRecht>
-      ),
-    }))}
-  />
-);
+  gespeichert: () => Promise<unknown>;
+}) => {
+  const speicher = createSpeicher();
+  // the tabs stay the same objects while the apps do, so a save does not rebuild the panel (and
+  // the status region with it)
+  const apps = createMemo(() => props.liste.map((e) => e.app), { equals: gleich });
+  const tabs = createMemo(() =>
+    apps().map((app) => ({
+      id: app,
+      label: appName(app),
+      content: () => {
+        const e = () => props.liste.find((x) => x.app === app);
+        return (
+          <Show when={e()}>
+            {(e) => (
+              <MitInstallationsRecht sonst={<NurLesen e={e()} />}>
+                <AppFormular e={e} speicher={speicher} gespeichert={props.gespeichert} />
+              </MitInstallationsRecht>
+            )}
+          </Show>
+        );
+      },
+    })),
+  );
+  return (
+    <>
+      <Tabs
+        label={m.einst_werte_apps()}
+        aside={(app) => {
+          const e = props.liste.find((x) => x.app === app);
+          return e ? stand(e, props.anzahl.get(app)) : null;
+        }}
+        tabs={tabs()}
+        beforeChange={(_, proceed) => speicher.fragen(proceed)}
+      />
+      <VerwerfenDialog speicher={speicher} bereich={m.einst_nav_werte()} />
+    </>
+  );
+};
 
 export const AppWerte = () => {
   const antwort = createMemo(() => einstellungenQuelle().apps());
   const installationen = createMemo(() => installationenQuelle().liste());
-  const [hinweis, setHinweis] = createSignal("");
   const liste = () => {
     const a = antwort();
     return a.ok ? mitFeldern(a.daten) : [];
@@ -140,15 +153,9 @@ export const AppWerte = () => {
             <AppReiter
               liste={liste()}
               anzahl={anzahl()}
-              gespeichert={(app) => {
-                setHinweis(m.einst_apps_gespeichert({ app: appName(app) }));
-                refresh(antwort);
-              }}
+              gespeichert={() => refresh(antwort).catch(() => undefined)}
             />
           </Show>
-          <p role="status" class="mt-3 text-xs text-muted-foreground empty:mt-0">
-            {hinweis()}
-          </p>
         </Loading>
       </div>
     </Karte>

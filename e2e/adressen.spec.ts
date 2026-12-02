@@ -60,7 +60,7 @@ test.describe("addresses and DNS", { tag: "@phone" }, () => {
     await expect(karte.getByLabel("Grund")).toHaveCount(0);
     await ohneBefund(page);
     await karte.getByRole("button", { name: "Speichern" }).click();
-    await expect(karte.getByText("DNS-Einstellungen gespeichert.")).toBeVisible();
+    await expect(karte.getByText("Alle Änderungen gespeichert")).toBeVisible();
     await page.reload();
     const neu = page.locator("section", { has: page.getByRole("heading", { name: "DNS" }) });
     await expect(neu.getByLabel("Domain")).toHaveValue(DOMAIN);

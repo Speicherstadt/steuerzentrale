@@ -91,7 +91,7 @@ export const Benachrichtigungen = () => {
                   <MitInstallationsRecht sonst={<VersandLesen b={b()} />}>
                     <VersandFormular
                       b={b()}
-                      gespeichert={() => geaendert(m.melden_gespeichert())}
+                      gespeichert={() => refresh(antwort).catch(() => undefined)}
                     />
                   </MitInstallationsRecht>
                 </KartenInhalt>

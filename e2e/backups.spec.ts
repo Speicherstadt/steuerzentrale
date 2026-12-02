@@ -28,7 +28,7 @@ test.describe("backups", { tag: "@phone" }, () => {
     await expect(karte.getByLabel("Grund")).toHaveCount(0);
     await ohneBefund(page);
     await karte.getByRole("button", { name: "Speichern" }).click();
-    await expect(karte.getByText("Backup-Ziel gespeichert.")).toBeVisible();
+    await expect(karte.getByText("Alle Änderungen gespeichert")).toBeVisible();
     await page.reload();
     const neu = page.locator("section", { has: page.getByRole("heading", { name: "Backup" }) });
     await expect(neu.getByLabel("Bucket")).toHaveValue(BUCKET);
