@@ -51,7 +51,7 @@ describe("mail server and quiet hours", () => {
     flush();
     k.querySelector("form")?.requestSubmit();
     await warten();
-    expect(root.textContent).toContain("Benachrichtigungen gespeichert.");
+    expect(root.textContent).toContain("Alle Änderungen gespeichert");
     const neu = karte(root, "Benachrichtigungen");
     expect(feld<HTMLInputElement>("SMTP-Server", neu).value).toBe("mail.example.de");
     expect(feld<HTMLInputElement>("Passwort", neu).value).toBe("");

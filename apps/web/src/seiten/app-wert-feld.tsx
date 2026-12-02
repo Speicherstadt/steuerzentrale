@@ -1,6 +1,6 @@
 import { Button, Icon, m } from "@steuerzentrale/ui";
 import { CircleCheck } from "@steuerzentrale/ui/icons";
-import { createSignal, createUniqueId, Match, Show, Switch } from "solid-js";
+import { createSignal, createUniqueId, Match, Show, Switch, untrack } from "solid-js";
 import { angehakt, type Feld, feldName } from "../daten/einstellungs-formular.ts";
 import type { Bestand } from "./einstellungs-felder.tsx";
 
@@ -85,7 +85,8 @@ export const WertFeld = (props: { f: Feld; bestand: Bestand }) => {
             id={id}
             ref={(el) => {
               // opened with "Ändern": the field takes the focus the button had
-              if (istGesetzt(props.f, props.bestand)) queueMicrotask(() => el.focus());
+              if (untrack(() => istGesetzt(props.f, props.bestand)))
+                queueMicrotask(() => el.focus());
             }}
             name={feldName(props.f.name)}
             type={EINGABE[props.f.typ as keyof typeof EINGABE]}

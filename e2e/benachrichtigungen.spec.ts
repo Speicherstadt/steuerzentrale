@@ -34,7 +34,7 @@ test.describe("notifications", () => {
       await versand.getByLabel("Ruhezeit bis").fill("07:00");
       await expect(versand.getByLabel("Grund")).toHaveCount(0);
       await versand.getByRole("button", { name: "Speichern" }).click();
-      await expect(page.getByText("Benachrichtigungen gespeichert.")).toBeVisible();
+      await expect(page.getByText("Alle Änderungen gespeichert")).toBeVisible();
 
       await page.getByRole("button", { name: "Empfänger hinzufügen" }).click();
       const dialog = page.getByRole("dialog", { name: "Empfänger hinzufügen" });

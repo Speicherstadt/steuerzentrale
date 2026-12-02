@@ -1,5 +1,5 @@
-import { Button, Input, m } from "@steuerzentrale/ui";
-import { createSignal, createUniqueId, For } from "solid-js";
+import { Input, m } from "@steuerzentrale/ui";
+import { createMemo, createUniqueId, For } from "solid-js";
 import type { Antwort } from "../anmeldung/api.ts";
 import {
   type Benachrichtigungen,
@@ -7,7 +7,8 @@ import {
   type Sicherheit,
 } from "../daten/benachrichtigungen.ts";
 import { Angaben } from "../teile/karte.tsx";
-import { Fehler, felder } from "./anmeldung-teile.tsx";
+import { createSpeicher } from "../teile/speicher.ts";
+import { Speicherformular, VerwerfenDialog } from "../teile/speicherleiste.tsx";
 
 /*
  * The mail server and the quiet hours of the settings' tab "Benachrichtigungen" (BAULISTE.md
@@ -97,90 +98,94 @@ const aenderung = (w: Record<string, string>) => ({
   ruhezeit: w.von && w.bis ? { von: w.von, bis: w.bis } : null,
 });
 
-export const VersandFormular = (props: { b: Benachrichtigungen; gespeichert: () => void }) => {
-  const [fehler, setFehler] = createSignal("");
-  const [laeuft, setLaeuft] = createSignal(false);
-  const senden = async (event: SubmitEvent) => {
-    const formular = event.currentTarget as HTMLFormElement;
-    const w = felder(event);
-    setLaeuft(true);
+export const VersandFormular = (props: {
+  b: Benachrichtigungen;
+  gespeichert: () => Promise<unknown>;
+}) => {
+  const speicher = createSpeicher();
+  // the fields change only when the saved values do: a reload of the recipients hands over a new
+  // object with the same values and must not write over what is typed
+  const gleich = <T,>(a: T, b: T) => JSON.stringify(a) === JSON.stringify(b);
+  const smtp = createMemo(() => props.b.smtp, { equals: gleich });
+  const ruhezeit = createMemo(() => props.b.ruhezeit, { equals: gleich });
+  const senden = async (w: Record<string, string>, formular: HTMLFormElement) => {
     const antwort = await benachrichtigungsQuelle().setzen(aenderung(w));
-    setLaeuft(false);
-    setFehler(fehlerText(antwort));
-    if (!antwort.ok) return;
+    if (!antwort.ok) return fehlerText(antwort);
     // the password stays in the Zentrale; the field starts empty again, as after a reload
     const passwort = formular.elements.namedItem("passwort");
     if (passwort instanceof HTMLInputElement) passwort.value = "";
-    props.gespeichert();
+    await props.gespeichert(); // the form stays inert until the reload landed
+    return "";
   };
   return (
-    <form class="grid max-w-xl gap-4" onSubmit={senden}>
-      <div class="grid gap-4 sm:grid-cols-[1fr_8rem]">
+    <>
+      {/* only what the form shows: a reload of the recipients must not reset its saved state */}
+      <Speicherformular
+        speicher={speicher}
+        daten={() => [smtp(), ruhezeit()]}
+        class="max-w-xl gap-4"
+        senden={senden}
+      >
+        <div class="grid gap-4 sm:grid-cols-[1fr_8rem]">
+          <Input
+            label={m.einst_smtp()}
+            name="host"
+            autocomplete="off"
+            placeholder={m.melden_host_platzhalter()}
+            value={smtp()?.host ?? ""}
+            hint={m.melden_host_hinweis()}
+          />
+          <Input
+            label={m.melden_port()}
+            name="port"
+            type="number"
+            min={1}
+            max={65535}
+            value={String(smtp()?.port ?? 587)}
+          />
+        </div>
+        <SicherheitWahl wert={smtp()?.sicherheit ?? "starttls"} />
         <Input
-          label={m.einst_smtp()}
-          name="host"
+          label={m.melden_absender()}
+          name="absender"
+          type="email"
           autocomplete="off"
-          placeholder={m.melden_host_platzhalter()}
-          value={props.b.smtp?.host ?? ""}
-          hint={m.melden_host_hinweis()}
+          value={smtp()?.absender ?? ""}
         />
-        <Input
-          label={m.melden_port()}
-          name="port"
-          type="number"
-          min={1}
-          max={65535}
-          value={String(props.b.smtp?.port ?? 587)}
-        />
-      </div>
-      <SicherheitWahl wert={props.b.smtp?.sicherheit ?? "starttls"} />
-      <Input
-        label={m.melden_absender()}
-        name="absender"
-        type="email"
-        autocomplete="off"
-        value={props.b.smtp?.absender ?? ""}
-      />
-      <div class="grid gap-4 sm:grid-cols-2">
-        <Input
-          label={m.melden_benutzer()}
-          name="benutzer"
-          autocomplete="off"
-          value={props.b.smtp?.benutzer ?? ""}
-          hint={m.melden_benutzer_hinweis()}
-        />
-        <Input
-          label={m.melden_passwort()}
-          name="passwort"
-          type="password"
-          autocomplete="off"
-          hint={
-            props.b.smtp?.passwortGesetzt ? m.melden_passwort_gesetzt() : m.melden_passwort_neu()
-          }
-        />
-      </div>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <Input
-          label={m.melden_ruhe_von()}
-          // i18n-ignore: the form field name aenderung() reads, no text
-          name="von"
-          type="time"
-          value={props.b.ruhezeit?.von ?? ""}
-        />
-        <Input
-          label={m.melden_ruhe_bis()}
-          name="bis"
-          type="time"
-          value={props.b.ruhezeit?.bis ?? ""}
-          hint={m.melden_ruhe_hinweis()}
-        />
-      </div>
-      <Fehler text={fehler()} />
-      <div class="flex justify-end">
-        <Button type="submit" variant="primary" disabled={laeuft()}>
-          {m.knopf_speichern()}
-        </Button>
-      </div>
-    </form>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <Input
+            label={m.melden_benutzer()}
+            name="benutzer"
+            autocomplete="off"
+            value={smtp()?.benutzer ?? ""}
+            hint={m.melden_benutzer_hinweis()}
+          />
+          <Input
+            label={m.melden_passwort()}
+            name="passwort"
+            type="password"
+            autocomplete="off"
+            hint={smtp()?.passwortGesetzt ? m.melden_passwort_gesetzt() : m.melden_passwort_neu()}
+          />
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <Input
+            label={m.melden_ruhe_von()}
+            // i18n-ignore: the form field name aenderung() reads, no text
+            name="von"
+            type="time"
+            value={ruhezeit()?.von ?? ""}
+          />
+          <Input
+            label={m.melden_ruhe_bis()}
+            name="bis"
+            type="time"
+            value={ruhezeit()?.bis ?? ""}
+            hint={m.melden_ruhe_hinweis()}
+          />
+        </div>
+      </Speicherformular>
+      <VerwerfenDialog speicher={speicher} bereich={m.einst_melden()} />
+    </>
   );
 };
