@@ -269,6 +269,28 @@ describe("leaving with unsaved changes", () => {
   });
 });
 
+describe("signing out", () => {
+  it("signing out with unsaved changes goes to /anmelden without asking", async () => {
+    const { root, router, k } = await dns();
+    eintragen("Domain", "neu.example.de", k);
+    flush();
+    root.querySelector<HTMLElement>('button[aria-label="Abmelden"]')?.click();
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe("/anmelden"));
+    expect(document.querySelector("dialog[open]")).toBeNull();
+  });
+
+  it("signing out while it saves goes to /anmelden without asking", async () => {
+    dnsMit(() => new Promise(() => {}));
+    const { root, router, k } = await dns();
+    eintragen("Domain", "neu.example.de", k);
+    k.querySelector("form")?.requestSubmit();
+    flush();
+    root.querySelector<HTMLElement>('button[aria-label="Abmelden"]')?.click();
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe("/anmelden"));
+    expect(document.querySelector("dialog[open]")).toBeNull();
+  });
+});
+
 describe("the reload after a save", () => {
   it("keeps the fields inert and the state unsaved until the reload landed", async () => {
     let freigeben: () => void = () => {};
