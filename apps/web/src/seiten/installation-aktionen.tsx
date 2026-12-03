@@ -1,6 +1,6 @@
 import { Button, Dialog, Icon, m } from "@steuerzentrale/ui";
 import { LoaderCircle, Lock, RotateCw } from "@steuerzentrale/ui/icons";
-import { createSignal, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, onSettled, Show } from "solid-js";
 import type { Fehlschlag } from "../anmeldung/api.ts";
 import {
   type InstallationAnsicht,
@@ -12,6 +12,7 @@ import {
   installationenQuelle,
   type LogAuszug,
 } from "../daten/installationen.ts";
+import type { Adressaktion } from "./aktion-adresse.ts";
 import { Fehler } from "./anmeldung-teile.tsx";
 import { installationsFehler } from "./installieren-texte.ts";
 
@@ -226,9 +227,24 @@ export const LogDialog = (props: {
 
 const ICON = { neustart: RotateCw, nur_lesen: Lock } as const;
 
-/** A button for restart or "nur lesen" with its dialog */
-export const SchreibendeAktion = (props: { a: Angaben; aktion: Schreibend; neu: () => void }) => {
+/** A button for restart or "nur lesen" with its dialog; `start` names the action the address asks for */
+export const SchreibendeAktion = (props: {
+  a: Angaben;
+  aktion: Schreibend;
+  neu: () => void;
+  start?: Adressaktion | undefined;
+  verbraucht?: () => void;
+}) => {
   const [offen, setOffen] = createSignal(false);
+  // outside the <Show>: the address names an action only where the page offers it
+  createEffect(
+    () => props.start,
+    (s) => {
+      if (s !== props.aktion) return;
+      setOffen(true);
+      props.verbraucht?.();
+    },
+  );
   return (
     <Show when={props.a.aktionen[props.aktion]}>
       <Button onClick={() => setOffen(true)}>

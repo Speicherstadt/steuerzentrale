@@ -3,6 +3,7 @@ import { m } from "@steuerzentrale/ui";
 import { Link } from "@tanstack/solid-router";
 import { For, Show } from "solid-js";
 import { bestand } from "../daten/quelle.ts";
+import { ABSCHNITT_TEXTE, ABSCHNITTE, type Abschnitt } from "./einstellungen-abschnitt-namen.ts";
 import { AppWerte } from "./einstellungen-apps.tsx";
 import { BackupZielReiter } from "./einstellungen-backup.tsx";
 import { Dns } from "./einstellungen-dns.tsx";
@@ -15,43 +16,16 @@ import { Darstellung, Konten, Zentrale } from "./einstellungen-teile.tsx";
  * the URL (?tab=) and shown on the right. On a phone the list is one row of names that scrolls.
  */
 
-export const ABSCHNITTE = [
-  "werte",
-  "backup",
-  "dns",
-  "melden",
-  "konten",
-  "zentrale",
-  "darstellung",
-] as const;
-export type Abschnitt = (typeof ABSCHNITTE)[number];
-
-type Eintrag = { titel: () => string; text: () => string; inhalt: () => JSX.Element };
+type Eintrag = { inhalt: () => JSX.Element };
 
 const EINTRAEGE: Record<Abschnitt, Eintrag> = {
-  werte: { titel: m.einst_nav_werte, text: m.einst_nav_werte_text, inhalt: () => <AppWerte /> },
-  backup: {
-    titel: m.einst_nav_backup,
-    text: m.einst_nav_backup_text,
-    inhalt: () => <BackupZielReiter />,
-  },
-  dns: { titel: m.einst_nav_dns, text: m.einst_nav_dns_text, inhalt: () => <Dns /> },
-  melden: {
-    titel: m.einst_melden,
-    text: m.einst_nav_melden_text,
-    inhalt: () => <Benachrichtigungen />,
-  },
-  konten: { titel: m.einst_konten, text: m.einst_nav_konten_text, inhalt: () => <Konten /> },
-  zentrale: {
-    titel: m.app_name,
-    text: m.einst_nav_zentrale_text,
-    inhalt: () => <Zentrale b={bestand()} />,
-  },
-  darstellung: {
-    titel: m.einst_darstellung,
-    text: m.einst_nav_darstellung_text,
-    inhalt: () => <Darstellung />,
-  },
+  werte: { inhalt: () => <AppWerte /> },
+  backup: { inhalt: () => <BackupZielReiter /> },
+  dns: { inhalt: () => <Dns /> },
+  melden: { inhalt: () => <Benachrichtigungen /> },
+  konten: { inhalt: () => <Konten /> },
+  zentrale: { inhalt: () => <Zentrale b={bestand()} /> },
+  darstellung: { inhalt: () => <Darstellung /> },
 };
 
 const Verweis = (props: { id: Abschnitt }) => (
@@ -65,9 +39,9 @@ const Verweis = (props: { id: Abschnitt }) => (
       activeOptions={{ exact: true }}
       class="group block cursor-pointer rounded-lg px-3 py-1.5 whitespace-nowrap text-muted-foreground hover:bg-accent/60 hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground lg:px-3.5 lg:py-2.5 lg:whitespace-normal lg:text-foreground"
     >
-      <span class="block font-medium">{EINTRAEGE[props.id].titel()}</span>
+      <span class="block font-medium">{ABSCHNITT_TEXTE[props.id].titel()}</span>
       <span class="hidden text-muted-foreground group-aria-[current=page]:text-foreground lg:block">
-        {EINTRAEGE[props.id].text()}
+        {ABSCHNITT_TEXTE[props.id].text()}
       </span>
     </Link>
   </li>

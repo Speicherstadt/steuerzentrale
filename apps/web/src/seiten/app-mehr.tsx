@@ -7,8 +7,9 @@ import {
   Lock,
   Settings,
 } from "@steuerzentrale/ui/icons";
-import { createSignal, Loading, Show } from "solid-js";
+import { createEffect, createSignal, Loading, Show } from "solid-js";
 import type { Einzelansicht } from "../daten/installationen-laden.ts";
+import type { Adressaktion } from "./aktion-adresse.ts";
 import { GrundDialog, LogDialog } from "./installation-aktionen.tsx";
 import { BACKUP, backupsLaden, JetztDialog, PRUEF } from "./installation-backups.tsx";
 import { KonfigurierenDialog } from "./installation-konfigurieren.tsx";
@@ -107,10 +108,24 @@ const Dialoge = (props: {
   );
 };
 
-export const Mehr = (props: { a: Einzelansicht; neu: () => void }) => {
+/** `start`: "log" or "nur_lesen" from the address opens that dialog and is taken back by `verbraucht` */
+export const Mehr = (props: {
+  a: Einzelansicht;
+  neu: () => void;
+  start?: Adressaktion | undefined;
+  verbraucht?: () => void;
+}) => {
   const darf = installationsRecht();
   const backups = backupsLaden(() => props.a);
   const [offen, setOffen] = createSignal<Wahl | undefined>();
+  createEffect(
+    () => props.start,
+    (s) => {
+      if (s !== "log" && s !== "nur_lesen") return;
+      setOffen(s);
+      props.verbraucht?.();
+    },
+  );
   const [hinweis, setHinweis] = createSignal("");
   const eintraege = (): MenuItem[] => {
     const b = backups();

@@ -4,6 +4,7 @@ import { Show } from "solid-js";
 import { type AppZustand, appZustand } from "../daten/apps-liste.ts";
 import type { Einzelansicht } from "../daten/installationen-laden.ts";
 import { appIcon } from "../teile/app-icon.ts";
+import type { Adressaktion } from "./aktion-adresse.ts";
 import { Mehr } from "./app-mehr.tsx";
 import { ZustandWorte } from "./apps-tabelle.tsx";
 import { SchreibendeAktion } from "./installation-aktionen.tsx";
@@ -42,7 +43,13 @@ const Zustandszeile = (props: { a: Einzelansicht }) => (
   </p>
 );
 
-export const AppKopf = (props: { a: Einzelansicht; neu: () => void }) => (
+/** `start`: an action the address names; its owner opens the dialog and calls `verbraucht` */
+export const AppKopf = (props: {
+  a: Einzelansicht;
+  neu: () => void;
+  start: Adressaktion | undefined;
+  verbraucht: () => void;
+}) => (
   <div class="flex flex-wrap items-start justify-between gap-4">
     <div class="flex min-w-0 items-start gap-4">
       <span class="flex size-13 shrink-0 items-center justify-center rounded-xl border bg-muted">
@@ -62,8 +69,19 @@ export const AppKopf = (props: { a: Einzelansicht; neu: () => void }) => (
         <Icon icon={ExternalLink} size={14} />
       </a>
       <Show when={props.a.zustand === "laeuft"}>
-        <SchreibendeAktion a={props.a} aktion="neustart" neu={() => props.neu()} />
-        <Mehr a={props.a} neu={() => props.neu()} />
+        <SchreibendeAktion
+          a={props.a}
+          aktion="neustart"
+          neu={() => props.neu()}
+          start={props.start}
+          verbraucht={() => props.verbraucht()}
+        />
+        <Mehr
+          a={props.a}
+          neu={() => props.neu()}
+          start={props.start}
+          verbraucht={() => props.verbraucht()}
+        />
       </Show>
     </div>
   </div>

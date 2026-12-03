@@ -70,6 +70,13 @@ export const ohneNeustart = () =>
     "aktionen: { nur_lesen: nicht_unterstuetzt, export: nicht_unterstuetzt, neustart: nicht_unterstuetzt }",
   );
 
+/** The probe manifest with a command behind "nur lesen" (Z-405), as version 1.0.3 */
+export const mitNurLesen = () =>
+  PROBE.replace("version: 1.0.0", "version: 1.0.3").replace(
+    "aktionen: { nur_lesen: nicht_unterstuetzt, export: nicht_unterstuetzt }",
+    "befehle:\n  lesen: { container: app, argv: [/app/lesen] }\naktionen: { nur_lesen: { befehl: lesen }, export: nicht_unterstuetzt }",
+  );
+
 /** A probe manifest under an app id of its own, which no other test imports */
 export const eigeneApp = (app: string) => PROBE.replace("id: probe", `id: ${app}`);
 
