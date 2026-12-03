@@ -17,7 +17,7 @@ export const ROT_UNTER = 0.99;
 export const tagTon = (t: Pick<TagesVerfuegbarkeit, "anteil">): Ton => {
   if (t.anteil === null) return "leer";
   if (t.anteil >= 1) return "ok";
-  return t.anteil < ROT_UNTER ? "danger" : "warn";
+  return t.anteil < ROT_UNTER ? "destructive" : "warn";
 };
 
 const anteilVon = (gemessen: number, rot: number) =>

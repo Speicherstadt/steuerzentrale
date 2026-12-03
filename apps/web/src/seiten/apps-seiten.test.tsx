@@ -144,7 +144,7 @@ describe("the page of an app", () => {
     );
     expect(balken).toHaveLength(90);
     // October and November measured, all well but the outage of this November, today; before none
-    expect(balken.at(-1)).toBe("danger");
+    expect(balken.at(-1)).toBe("destructive");
     expect(balken.at(-2)).toBe("ok");
     expect(balken[0]).toBe("leer");
     expect(root.querySelector("[data-testid=verfuegbarkeit-90]")?.textContent).toContain(

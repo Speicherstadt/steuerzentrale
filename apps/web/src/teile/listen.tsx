@@ -99,12 +99,14 @@ export const Kennzahl = (props: {
   zeile2: string;
 }) => (
   <section class="flex flex-col rounded-xl border bg-linear-to-t from-primary/[0.02] to-background">
-    <div class="relative flex flex-col gap-1.5 p-5 pb-0">
-      <h2 class="text-muted-foreground">{props.name}</h2>
+    <div class="flex flex-col gap-1.5 p-5 pb-0">
+      <div class="flex items-start justify-between gap-3">
+        <h2 class="min-w-0 text-muted-foreground">{props.name}</h2>
+        <div class="shrink-0">{props.marke}</div>
+      </div>
       <p class="text-2xl font-semibold tabular-nums leading-none tracking-tight lg:text-3xl">
         {props.wert}
       </p>
-      <div class="absolute top-5 right-5">{props.marke}</div>
     </div>
     <Show when={props.diagramm}>
       <div class="flex min-h-8 items-center px-5 pt-4">{props.diagramm}</div>

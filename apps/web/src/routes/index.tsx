@@ -32,7 +32,7 @@ const Urteil = (props: { n: number; jetzt: number }) => (
       when={props.n > 0}
       fallback={<Icon icon={CircleCheck} size={34} class="mt-0.5 shrink-0 text-ok" />}
     >
-      <Icon icon={CircleAlert} size={34} class="mt-0.5 shrink-0 text-danger" />
+      <Icon icon={CircleAlert} size={34} class="mt-0.5 shrink-0 text-destructive" />
     </Show>
     <div class="grid gap-1">
       <h2 class="text-2xl font-semibold tracking-tight lg:text-[1.75rem]">

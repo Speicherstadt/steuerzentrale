@@ -4,20 +4,20 @@ import { cn } from "../lib/cn.ts";
 import { variants } from "../lib/variants.ts";
 
 const badgeClass = variants(
-  "inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-medium leading-none",
+  "inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-medium leading-4",
   {
     tone: {
       neutral: "bg-accent text-muted-foreground",
-      warning: "bg-warning-surface text-warning",
-      success: "bg-accent text-success",
-      danger: "bg-accent text-danger",
+      warn: "bg-warn-surface text-warn",
+      ok: "bg-accent text-ok",
+      destructive: "bg-accent text-destructive",
     },
   },
   { tone: "neutral" },
 );
 
 export type BadgeProps = {
-  tone?: "neutral" | "warning" | "success" | "danger";
+  tone?: "neutral" | "warn" | "ok" | "destructive";
   class?: string;
   children: JSX.Element;
 };

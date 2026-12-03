@@ -93,7 +93,7 @@ const sprachName = (locale: Locale) =>
   new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? locale;
 
 const feld =
-  "h-8 w-full rounded-lg border bg-background px-2.5 focus-visible:outline-2 focus-visible:outline-foreground";
+  "h-8 w-full rounded-lg border border-input bg-background px-2.5 focus-visible:outline-2 focus-visible:outline-foreground";
 
 export const Darstellung = () => {
   const themaId = createUniqueId();

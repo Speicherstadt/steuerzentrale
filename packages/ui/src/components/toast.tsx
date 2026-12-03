@@ -9,7 +9,7 @@ import { m } from "../paraglide/messages.js";
 import { IconButton } from "./button.tsx";
 import { Icon } from "./icon.tsx";
 
-export type Toast = { id: number; text: string; tone?: "neutral" | "success" | "danger" };
+export type Toast = { id: number; text: string; tone?: "neutral" | "ok" | "destructive" };
 
 export const TOAST_MS = 5000;
 
@@ -54,9 +54,9 @@ export const Toaster = (props: { toasts: Toasts }) => (
         {(toast) => (
           <div
             class={cn(
-              "pointer-events-auto flex items-start gap-2 rounded-xl border border-border bg-background p-3 text-[13px] shadow-lg",
-              toast.tone === "success" && "text-success",
-              toast.tone === "danger" && "text-danger",
+              "pointer-events-auto flex items-start gap-2 rounded-xl border border-border bg-background p-3 text-sm shadow-lg",
+              toast.tone === "ok" && "text-ok",
+              toast.tone === "destructive" && "text-destructive",
             )}
           >
             <p class="flex-1 text-foreground">{toast.text}</p>

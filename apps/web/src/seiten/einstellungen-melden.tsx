@@ -55,7 +55,7 @@ const Zustellungen = (props: { liste: Zustellung[] }) => (
           <td class="text-xs">
             {zustandText(z, bestand().jetzt)}
             <Show when={z.fehler}>
-              <span class="block font-mono text-danger">{z.fehler}</span>
+              <span class="block font-mono text-destructive">{z.fehler}</span>
             </Show>
           </td>
         </Reihe>

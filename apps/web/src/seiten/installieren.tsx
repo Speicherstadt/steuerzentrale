@@ -27,7 +27,7 @@ const AblehnungsText = (props: { ablehnung: Ablehnung | undefined }) => (
   <>
     <Fehler text={props.ablehnung?.text ?? ""} />
     <Show when={props.ablehnung?.gruende.length}>
-      <ul class="grid gap-1 text-xs text-danger">
+      <ul class="grid gap-1 text-xs text-destructive">
         <For each={props.ablehnung?.gruende ?? []}>{(g) => <li>{g}</li>}</For>
       </ul>
     </Show>

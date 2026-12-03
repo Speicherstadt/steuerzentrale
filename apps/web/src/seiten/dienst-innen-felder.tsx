@@ -13,7 +13,7 @@ import { serverQuelle } from "../daten/server.ts";
  */
 
 const feldKlasse =
-  "h-8 w-full rounded-lg border border-border bg-background px-2.5 text-[13px] disabled:opacity-50";
+  "h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm disabled:opacity-50";
 
 /** The hidden field that says the server could be chosen */
 const WAHL = "innenWahl";

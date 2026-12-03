@@ -12,7 +12,7 @@ import type { Bestand } from "./einstellungs-felder.tsx";
  */
 
 const FELD =
-  "h-9 w-full rounded-lg border border-border bg-background px-3 text-[13px] placeholder:text-muted-foreground";
+  "h-9 w-full rounded-lg border border-input bg-background px-3 text-sm placeholder:text-muted-foreground";
 
 const EINGABE = { text: "text", zahl: "number", geheim: "password" } as const;
 

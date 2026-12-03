@@ -7,6 +7,7 @@ import { Button, IconButton } from "./button.tsx";
 import { Combobox, matching } from "./combobox.tsx";
 import { Input, SearchInput } from "./input.tsx";
 import { List } from "./list.tsx";
+import { Menu } from "./menu.tsx";
 import { Tabs } from "./tabs.tsx";
 import { createToasts, TOAST_MS, Toaster } from "./toast.tsx";
 import { Tooltip } from "./tooltip.tsx";
@@ -57,9 +58,27 @@ describe("Button", () => {
 });
 
 describe("Badge", () => {
-  it("shows the warning tone for ändern", () => {
-    const root = mount(() => <Badge tone="warning">ändern</Badge>);
-    expect(root.querySelector("span")?.className).toContain("text-warning");
+  it("shows the warn tone for ändern", () => {
+    const root = mount(() => <Badge tone="warn">ändern</Badge>);
+    expect(root.querySelector("span")?.className).toContain("text-warn");
+  });
+});
+
+describe("Menu", () => {
+  it("marks a destructive item in the destructive colour", () => {
+    const root = mount(() => (
+      <Menu
+        label="Aktionen"
+        trigger="Mehr"
+        items={[
+          { label: "Öffnen", onSelect: () => {} },
+          { label: "Löschen", destructive: true, onSelect: () => {} },
+        ]}
+      />
+    ));
+    const [open, remove] = all(root, '[role="menuitem"]');
+    expect(open?.className).not.toContain("text-destructive");
+    expect(remove?.className).toContain("text-destructive");
   });
 });
 
@@ -309,10 +328,21 @@ describe("Toasts", () => {
     }
   });
 
+  it("sets the tone class on the toast", () => {
+    const toasts = createToasts();
+    const root = mount(() => <Toaster toasts={toasts} />);
+    toasts.show("Gespeichert", "ok");
+    toasts.show("Fehlgeschlagen", "destructive");
+    flush();
+    const [ok, destructive] = all(root, '[role="status"] > div');
+    expect(ok?.className).toContain("text-ok");
+    expect(destructive?.className).toContain("text-destructive");
+  });
+
   it("closes on its button", () => {
     const toasts = createToasts();
     const root = mount(() => <Toaster toasts={toasts} />);
-    toasts.show("Gespeichert", "success");
+    toasts.show("Gespeichert", "ok");
     flush();
     (root.querySelector('button[aria-label="Schließen"]') as HTMLButtonElement).click();
     flush();

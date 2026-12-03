@@ -20,7 +20,7 @@ import { Marke } from "../teile/zeichen.tsx";
  * backup, the apps' states as shares, a wave's progress as a ring.
  */
 
-const AGENT_TON: Record<string, Ton> = { verbunden: "ok", still: "warn", getrennt: "danger" };
+const AGENT_TON: Record<string, Ton> = { verbunden: "ok", still: "warn", getrennt: "destructive" };
 
 const appName = (app: string) => suche(bestand().apps, app)?.name ?? app;
 
@@ -72,7 +72,7 @@ export const InstallationenZahl = (props: { installationen: InstallationAnsicht[
           teile={[
             { name: m.health_gruen(), anzahl: n("gruen"), ton: "ok" },
             { name: m.health_gelb(), anzahl: n("gelb"), ton: "warn" },
-            { name: m.health_rot(), anzahl: n("rot") + n("gescheitert"), ton: "danger" },
+            { name: m.health_rot(), anzahl: n("rot") + n("gescheitert"), ton: "destructive" },
             {
               name: m.health_unbekannt(),
               anzahl: n("unbekannt") + n("wird_eingerichtet"),

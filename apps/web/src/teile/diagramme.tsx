@@ -3,17 +3,17 @@ import { For } from "solid-js";
 /*
  * Small charts for the key figures of the overview, after Speicherstadt/belegt
  * (src/components/start/Diagramme.tsx): plain SVG and boxes, no chart library. Colour only where it
- * means something (ok, warn, danger, DESIGN.md); what is fine stays in the text colour, what is
+ * means something (ok, warn, destructive, DESIGN.md); what is fine stays in the text colour, what is
  * missing is only the border. Every chart repeats what the text beside it says, so it is hidden
  * from screen readers; each segment names itself in a tooltip for the mouse.
  */
 
-export type Ton = "ok" | "warn" | "danger" | "leer";
+export type Ton = "ok" | "warn" | "destructive" | "leer";
 
 const FLAECHE: Record<Ton, string> = {
   ok: "border-foreground bg-foreground",
   warn: "border-warn bg-warn",
-  danger: "border-danger bg-danger",
+  destructive: "border-destructive bg-destructive",
   leer: "border-border",
 };
 
@@ -49,7 +49,7 @@ export const Anteile = (props: { teile: { name: string; anzahl: number; ton: Ton
 const BALKEN: Record<Ton, string> = {
   ok: "bg-ok",
   warn: "bg-warn",
-  danger: "bg-danger",
+  destructive: "bg-destructive",
   leer: "bg-border",
 };
 

@@ -15,19 +15,22 @@
   --muted: #fafafa;
   --accent: #f4f4f5;
   --border: #e4e4e7;
+  --input: #71717a;
+  --overlay: rgb(0 0 0 / 0.4);
   --foreground: #09090b;
-  --muted-foreground: #71717a;
+  --muted-foreground: #52525b;
   --primary: #18181b;
   --primary-foreground: #fafafa;
-  --success: #15803d;
-  --warning: #b45309;
-  --warning-surface: #fef3c7;
-  --danger: #b91c1c;
-  /* The state colours of DESIGN.md ("Farben"); as text they keep 4.5:1 on background and muted */
+  /* The state colours of DESIGN.md ("Farben"); as text they keep 4.5:1 on background and their surface */
   --ok: #15803d;
+  --ok-surface: #f0fdf4;
   --warn: #b45309;
+  --warn-surface: #fffbeb;
   --destructive: #b91c1c;
+  --destructive-surface: #fef2f2;
+  --destructive-foreground: #ffffff;
   --info: #1d4ed8;
+  --info-surface: #eff6ff;
   --sidebar: #fafafa;
   color-scheme: light;
 }
@@ -38,18 +41,21 @@
     --muted: #18181b;
     --accent: #27272a;
     --border: #27272a;
+    --input: #71717a;
+    --overlay: rgb(0 0 0 / 0.7);
     --foreground: #fafafa;
     --muted-foreground: #a1a1aa;
     --primary: #fafafa;
     --primary-foreground: #18181b;
-    --success: #4ade80;
-    --warning: #fbbf24;
-    --warning-surface: #422006;
-    --danger: #f87171;
     --ok: #4ade80;
+    --ok-surface: #052e16;
     --warn: #fbbf24;
+    --warn-surface: #422006;
     --destructive: #f87171;
+    --destructive-surface: #450a0a;
+    --destructive-foreground: #09090b;
     --info: #60a5fa;
+    --info-surface: #172554;
     --sidebar: #0f0f11;
     color-scheme: dark;
   }
@@ -60,18 +66,21 @@
   --muted: #18181b;
   --accent: #27272a;
   --border: #27272a;
+  --input: #71717a;
+  --overlay: rgb(0 0 0 / 0.7);
   --foreground: #fafafa;
   --muted-foreground: #a1a1aa;
   --primary: #fafafa;
   --primary-foreground: #18181b;
-  --success: #4ade80;
-  --warning: #fbbf24;
-  --warning-surface: #422006;
-  --danger: #f87171;
   --ok: #4ade80;
+  --ok-surface: #052e16;
   --warn: #fbbf24;
+  --warn-surface: #422006;
   --destructive: #f87171;
+  --destructive-surface: #450a0a;
+  --destructive-foreground: #09090b;
   --info: #60a5fa;
+  --info-surface: #172554;
   --sidebar: #0f0f11;
   color-scheme: dark;
 }
@@ -81,18 +90,21 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-border: var(--border);
+  --color-input: var(--input);
+  --color-overlay: var(--overlay);
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --color-warning-surface: var(--warning-surface);
-  --color-danger: var(--danger);
   --color-ok: var(--ok);
+  --color-ok-surface: var(--ok-surface);
   --color-warn: var(--warn);
+  --color-warn-surface: var(--warn-surface);
   --color-destructive: var(--destructive);
+  --color-destructive-surface: var(--destructive-surface);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
   --color-sidebar: var(--sidebar);
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
@@ -111,7 +123,8 @@
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    font-size: 13px;
+    font-size: 14px;
+    line-height: 20px;
   }
   :focus-visible {
     outline: 2px solid var(--foreground);
@@ -121,5 +134,23 @@
     margin: 0;
     inset: auto;
     color: inherit;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      /* biome-ignore lint/complexity/noImportantStyles: the user's setting must beat every component style */
+      animation-duration: 0.01ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: the user's setting must beat every component style */
+      animation-iteration-count: 1 !important;
+      /* biome-ignore lint/complexity/noImportantStyles: the user's setting must beat every component style */
+      transition-duration: 0.01ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: the user's setting must beat every component style */
+      scroll-behavior: auto !important;
+    }
+    .animate-spin {
+      /* biome-ignore lint/complexity/noImportantStyles: the user's setting must beat every component style */
+      animation: none !important; /* the text "Läuft ..." stays beside the symbol */
+    }
   }
 }

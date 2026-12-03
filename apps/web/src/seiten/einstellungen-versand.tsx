@@ -64,7 +64,7 @@ export const VersandLesen = (props: { b: Benachrichtigungen }) => (
 );
 
 const feld =
-  "h-8 w-full rounded-lg border bg-background px-2.5 focus-visible:outline-2 focus-visible:outline-foreground";
+  "h-8 w-full rounded-lg border border-input bg-background px-2.5 focus-visible:outline-2 focus-visible:outline-foreground";
 
 const SicherheitWahl = (props: { wert: Sicherheit }) => {
   const id = createUniqueId();

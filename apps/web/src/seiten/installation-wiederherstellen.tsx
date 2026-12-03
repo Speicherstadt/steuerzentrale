@@ -121,7 +121,7 @@ export const WiederherstellenDialog = (props: {
           <Fehler text={fehler()} />
           <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button onClick={schliessen}>{m.knopf_abbrechen()}</Button>
-            <Button type="submit" variant="danger" disabled={laeuft()}>
+            <Button type="submit" variant="destructive" disabled={laeuft()}>
               {m.wh_knopf()}
             </Button>
           </div>

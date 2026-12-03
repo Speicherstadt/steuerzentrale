@@ -42,7 +42,7 @@ const EinstellungsFeld = (props: { f: Feld; bestand: Bestand | undefined; praefi
   <Show
     when={props.f.typ !== "ja_nein"}
     fallback={
-      <label class="flex items-center gap-2 text-[13px]">
+      <label class="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
           name={feldName(props.f.name, props.praefix)}

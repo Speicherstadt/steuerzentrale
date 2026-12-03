@@ -164,7 +164,7 @@ describe("signed in, against a Zentrale without data", () => {
     expect(root.textContent).toContain("In den nächsten 7 Tagen ist nichts geplant.");
     expect(root.textContent).toContain("Seit gestern Abend nichts.");
     expect(root.textContent).toContain("0 Updates möglich");
-    expect(root.textContent).toContain("Backups heute Nacht0/0");
+    expect(root.textContent).toContain("Backups heute Nachtjede Nacht0/0");
     expect(root.textContent).not.toContain("Ohne Eile");
   });
 

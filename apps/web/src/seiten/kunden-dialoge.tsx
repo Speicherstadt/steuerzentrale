@@ -61,7 +61,11 @@ const Formular = (props: {
       <Fehler text={fehler()} />
       <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button onClick={() => props.onClose()}>{m.knopf_abbrechen()}</Button>
-        <Button type="submit" variant={props.gefahr ? "danger" : "primary"} disabled={laeuft()}>
+        <Button
+          type="submit"
+          variant={props.gefahr ? "destructive" : "primary"}
+          disabled={laeuft()}
+        >
           {props.knopf}
         </Button>
       </div>

@@ -7,7 +7,7 @@ import { m } from "../paraglide/messages.js";
 import { Icon } from "./icon.tsx";
 
 const fieldClass =
-  "h-8 w-full rounded-lg border border-border bg-background px-2.5 text-[13px] placeholder:text-muted-foreground disabled:opacity-50";
+  "h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm placeholder:text-muted-foreground disabled:opacity-50";
 
 export type InputProps = JSX.InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -96,7 +96,7 @@ export const SearchInput = (props: Omit<InputProps, "hint" | "type"> & { shortcu
       <Show when={props.shortcut}>
         {(key) => (
           <kbd
-            class="absolute top-1/2 right-2 -translate-y-1/2 rounded border border-border px-1 font-mono text-[11px] text-muted-foreground"
+            class="absolute top-1/2 right-2 -translate-y-1/2 rounded border border-border px-1 font-mono text-xs text-muted-foreground"
             title={m.ui_search_shortcut({ key: key() })}
           >
             {key()}

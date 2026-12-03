@@ -161,7 +161,7 @@
   "bak_text": "The parts come from the manifest (pg_dump, volume or command), per installation into a restic repository of its own on the operator's S3 target, daily as a timer on the server, also without the Zentrale.",
   "bak_ziel": "Target under Settings → Backup",
   "bewertung_grund_health": "Health: {text}",
-  "bewertung_grund_keine_meldung": "No report from the agent for 90 s",
+  "bewertung_grund_keine_meldung": "No report from the agent for 90 s",
   "bewertung_grund_keine_units": "No units reported",
   "bewertung_grund_noch_keine_meldung": "No report from the agent yet",
   "bewertung_grund_nur_units": "All units active; the manifest has no health check",

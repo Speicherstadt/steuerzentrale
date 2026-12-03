@@ -108,7 +108,7 @@ const Befehl = (props: { angelegt: Angelegt; onFertig: () => void }) => {
       <p role="status" class={["text-xs text-ok", { hidden: !kopiert() }]}>
         {m.server_befehl_kopiert()}
       </p>
-      <ul class="grid gap-2 text-[13px] text-muted-foreground">
+      <ul class="grid gap-2 text-sm text-muted-foreground">
         <For each={SCHRITTE}>
           {(schritt) => (
             <li class="flex items-start gap-2">

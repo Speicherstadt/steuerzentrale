@@ -13,7 +13,12 @@ import { buttonClass } from "./button.tsx";
 import { Icon } from "./icon.tsx";
 import { floatingClass } from "./popover.tsx";
 
-export type MenuItem = { label: string; icon?: IconNode; danger?: boolean; onSelect: () => void };
+export type MenuItem = {
+  label: string;
+  icon?: IconNode;
+  destructive?: boolean;
+  onSelect: () => void;
+};
 export type MenuProps = { trigger: JSX.Element; label?: string; items: MenuItem[] };
 
 export const Menu = (props: MenuProps) => {
@@ -75,8 +80,8 @@ export const Menu = (props: MenuProps) => {
               role="menuitem"
               tabindex="-1"
               class={cn(
-                "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] hover:bg-accent focus:bg-accent focus:outline-none",
-                item.danger && "text-danger",
+                "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent focus:bg-accent focus:outline-none",
+                item.destructive && "text-destructive",
               )}
               onClick={() => {
                 close();
