@@ -102,7 +102,15 @@ const AppSeite = () => {
   return (
     <Loading fallback={<p class="text-muted-foreground">{m.inst_laden_eine()}</p>}>
       <Switch fallback={<Fehler text={fehler()} />}>
-        <Match when={app()}>{(a) => <Detail a={a()} neu={() => refresh(antwort)} />}</Match>
+        <Match when={app()}>
+          {(a) => (
+            // keyed by the app: another app builds the page anew, with no dialog left open from the one before;
+            // the callback needs its parameter, Show takes it for a keyed one only then
+            <Show when={a().id} keyed>
+              {(_id) => <Detail a={a()} neu={() => refresh(antwort)} />}
+            </Show>
+          )}
+        </Match>
         <Match when={fehlt()}>
           <NichtGefunden />
         </Match>
