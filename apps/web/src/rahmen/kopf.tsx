@@ -109,7 +109,7 @@ const Abmelden = () => {
       label={m.abmelden()}
       onClick={async () => {
         await abmelden();
-        await navigate({ to: "/anmelden" });
+        await navigate({ to: "/anmelden", ignoreBlocker: true }); // signing out wins: unsaved input is dropped and a save still running is not awaited
       }}
     >
       <Icon icon={LogOut} />
