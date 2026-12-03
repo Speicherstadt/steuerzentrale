@@ -67,14 +67,12 @@ export const angekommen = (ort: string, ziel: string): boolean =>
 
 const klein = (t: string) => t.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("de");
 
+const UMSCHRIFT: Record<string, string> = { ä: "ae", ö: "oe", ü: "ue", ß: "ss" };
+
 /** Two keys for one text: German spelling (ä→ae, ß→ss) and plain letters (ä→a, é→e) */
 export const schluessel = (t: string) => ({
-  de: klein(t)
-    .replaceAll("ä", "ae")
-    .replaceAll("ö", "oe")
-    .replaceAll("ü", "ue")
-    .replaceAll("ß", "ss"),
-  schlicht: klein(t).replaceAll("ß", "ss").normalize("NFD").replace(/\p{M}/gu, ""),
+  de: klein(t).replace(/[äöüß]/g, (z) => UMSCHRIFT[z] ?? z),
+  schlicht: klein(t).replace(/ß/g, "ss").normalize("NFD").replace(/\p{M}/gu, ""),
 });
 
 type Schluessel = ReturnType<typeof schluessel>;
