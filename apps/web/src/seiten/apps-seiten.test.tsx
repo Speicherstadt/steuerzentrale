@@ -115,6 +115,16 @@ describe("the page of an app", () => {
     expect(dialog().textContent).toContain("0.12.0");
   });
 
+  it("closes the dialog of an app when the page changes to another app", async () => {
+    const { root, router } = await oeffne("/apps/weber-haben");
+    knopf(root, "Neustart")?.click();
+    await warten();
+    expect(dialog().textContent).toContain("Praxis Weber");
+    await router.navigate({ to: "/apps/$id", params: { id: "sonne-haben" } });
+    await warten();
+    expect(document.querySelector("dialog[open]")).toBeNull();
+  });
+
   it("keeps the tab in the URL", async () => {
     const { root, router } = await oeffne("/apps/weber-haben");
     const tabs = [...root.querySelectorAll('main [role="tab"]')].map((t) => t.textContent);
