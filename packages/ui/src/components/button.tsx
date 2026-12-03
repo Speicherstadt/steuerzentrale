@@ -12,7 +12,8 @@ export const buttonClass = variants(
       ghost: "hover:bg-accent",
       destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
     },
-    size: { sm: "h-7 px-2.5 text-xs", md: "h-8 px-3 text-sm", icon: "size-8" },
+    // "touch" is 44 px for the search button of a phone's header; Kennwort's copy of packages/ui lacks it, carry it over there
+    size: { sm: "h-7 px-2.5 text-xs", md: "h-8 px-3 text-sm", icon: "size-8", touch: "size-11" },
   },
   { variant: "outline", size: "md" },
 );

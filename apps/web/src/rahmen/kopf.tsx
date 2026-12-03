@@ -5,6 +5,7 @@ import { createEffect, createSignal, For, Show } from "solid-js";
 import { abmelden } from "../anmeldung/sitzung.ts";
 import { bestand } from "../daten/quelle.ts";
 import { pfadStufen } from "./navigation.ts";
+import { PaletteKnopf } from "./palette-ausloeser.tsx";
 import { Seitenleiste } from "./seitenleiste.tsx";
 import { aktuellesThema, geraetIstDunkel, umgeschaltet, waehleThema } from "./theme.ts";
 
@@ -126,6 +127,7 @@ export const Kopf = () => (
         <Icon icon={ShieldCheck} size={14} />
         {m.kopf_vpn()}
       </span>
+      <PaletteKnopf />
       <IconButton
         label={m.kopf_thema()}
         onClick={() => waehleThema(umgeschaltet(aktuellesThema(), geraetIstDunkel()))}

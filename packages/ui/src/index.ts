@@ -5,7 +5,7 @@
 export { Badge, type BadgeProps } from "./components/badge.tsx";
 export { Button, type ButtonProps, buttonClass, IconButton } from "./components/button.tsx";
 export { Combobox, type ComboboxProps, matching } from "./components/combobox.tsx";
-export { Dialog, type DialogProps } from "./components/dialog.tsx";
+export { Dialog, type DialogProps, wrapFocus } from "./components/dialog.tsx";
 export { Icon, type IconProps } from "./components/icon.tsx";
 export {
   Input,

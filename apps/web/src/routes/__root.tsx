@@ -3,6 +3,7 @@ import { createRootRoute, Outlet, redirect, useLocation } from "@tanstack/solid-
 import { Show } from "solid-js";
 import { ohneRahmen, zielVor } from "../anmeldung/sitzung.ts";
 import { Kopf } from "../rahmen/kopf.tsx";
+import { Palette } from "../rahmen/palette.tsx";
 import { Seitenleiste } from "../rahmen/seitenleiste.tsx";
 import { NichtGefunden } from "../teile/nicht-gefunden.tsx";
 
@@ -22,10 +23,15 @@ const Rahmen = () => (
     </aside>
     <div class="relative flex min-w-0 flex-1 flex-col bg-background md:m-2 md:ml-0 md:rounded-xl md:border">
       <Kopf />
-      <main class="grid flex-1 grid-cols-[minmax(0,1fr)] content-start px-4 py-4 md:py-6 lg:px-6">
+      <main
+        id="inhalt"
+        tabindex="-1"
+        class="grid flex-1 grid-cols-[minmax(0,1fr)] content-start px-4 py-4 outline-none md:py-6 lg:px-6"
+      >
         <Outlet />
       </main>
     </div>
+    <Palette />
   </div>
 );
 

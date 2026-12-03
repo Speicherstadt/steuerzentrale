@@ -8,6 +8,7 @@ import { bestand } from "../daten/quelle.ts";
 import { brauchtAufmerksamkeit } from "../daten/zu-tun.ts";
 import { zaehler } from "../daten/zustand.ts";
 import { GRUPPEN, heimat, type Zaehler } from "./navigation.ts";
+import { PaletteFeld } from "./palette-ausloeser.tsx";
 import { rolleName } from "./texte.ts";
 import { VERSION } from "./version.ts";
 
@@ -141,6 +142,7 @@ export const Seitenleiste = () => {
       <div class="p-2">
         <Marke ich={ich()} />
       </div>
+      <PaletteFeld />
       <div class="flex min-h-0 flex-1 flex-col gap-1 overflow-auto">
         <Bereiche />
       </div>
