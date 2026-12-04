@@ -1,4 +1,4 @@
-import { setLocale } from "@steuerzentrale/ui";
+import { m, setLocale } from "@steuerzentrale/ui";
 import { flush } from "solid-js";
 import { benachrichtigungsQuelleEinsetzen } from "../daten/benachrichtigungen.ts";
 import { dnsQuelleEinsetzen } from "../daten/dns.ts";
@@ -21,8 +21,8 @@ import { warten } from "./test-dom.tsx";
 // What the tests of the settings' save state (Issue #96) share: the demo sources and the readers
 // of a card's status and alert
 
-export const GESPEICHERT = "Alle Änderungen gespeichert";
-export const UNGESPEICHERT = "Ungespeicherte Änderungen";
+export const GESPEICHERT: string = m.speicher_gespeichert({}, { locale: "de" });
+export const UNGESPEICHERT: string = m.speicher_ungespeichert({}, { locale: "de" });
 
 export const rolle = (r: Rolle) =>
   rollenQuelleEinsetzen(async () => ({ ok: true, status: 200, daten: r }));
