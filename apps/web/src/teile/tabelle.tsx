@@ -95,7 +95,7 @@ export const Liste = (props: { name: string; children: JSX.Element }) => (
 
 /** The link of an entry: its `after` covers the whole row, the focus ring is the row's */
 export const EintragVerweis =
-  "min-w-0 break-words text-base/6 font-semibold focus-visible:outline-hidden after:absolute after:inset-0 after:content-['']";
+  "max-w-full min-w-0 break-words text-base/6 font-semibold focus-visible:outline-hidden after:absolute after:inset-0 after:content-['']";
 
 export type Angabe = { name: string; wert: JSX.Element };
 
