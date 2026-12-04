@@ -26,7 +26,7 @@ Vor jedem Push dieselben Prüfungen wie in der CI; die Befehle stehen im Skill [
 
 ## Etwas übernehmen { #etwas-uebernehmen }
 
-Ein Board gibt es für die Steuerzentrale noch nicht; was gebaut wird, steht in der [Bauliste](https://github.com/Speicherstadt/steuerzentrale/blob/main/BAULISTE.md), die der [Agenten-Loop](#agenten-loop) abarbeitet. Wer selbst mitbauen will, schlägt im Issue vor, was er übernimmt; ein Vorschlag ohne Issue bekommt zuerst ein Issue. Sobald das Board da ist, gilt:
+Wer mitbauen will, sucht sich eine Aufgabe im [Board](https://github.com/orgs/Speicherstadt/projects/12) aus. Projekt: Die Punkte der [Bauliste](https://github.com/Speicherstadt/steuerzentrale/blob/main/BAULISTE.md) arbeitet der [Agenten-Loop](#agenten-loop) ab; sie stehen nicht im Board.
 
 1. **Aussuchen:** eine Karte aus „Geplant“, am liebsten weit oben, denn die Reihenfolge ist die Priorität. Für den Einstieg eignen sich Issues mit dem Label `einstieg`. Ein Vorschlag ohne Issue bekommt zuerst ein Issue.
 2. **Übernehmen:** im Issue eine Zeile `/übernehmen` kommentieren, gern mit einem kurzen Plan darunter. Der Workflow „Übernehmen“ weist dir das Issue zu, schiebt die Karte nach „In Arbeit“ und bestätigt es im Issue; Schreibrecht brauchst du dafür nicht. Er lehnt mit Begründung ab, wenn das Issue schon vergeben ist, noch keine Karte hat oder schon umgesetzt ist.
@@ -45,7 +45,7 @@ Ein Board gibt es für die Steuerzentrale noch nicht; was gebaut wird, steht in 
 
 ### Vom Issue zum Release { #vom-issue-zum-release }
 
-Das Board zieht die Karte mit, nie zurück: Issue zugewiesen oder Pull Request mit `Refs`/`Umgesetzt` geöffnet → „In Arbeit“; mit `Umgesetzt` gemergt → „Im nächsten Release“; eine fertige Version (kein Release Candidate) schließt das Issue mit Link auf das Release → „Erledigt“. Was die Automatik nicht sieht, erledigt der Skill `board-pflegen`. Projekt: Bis das Board da ist, schließt nur der Release die Issues ([Release](release.md)).
+Das Board zieht die Karte mit, nie zurück: Issue zugewiesen oder Pull Request mit `Refs`/`Umgesetzt` geöffnet → „In Arbeit“; mit `Umgesetzt` gemergt → „Im nächsten Release“; eine fertige Version (kein Release Candidate) schließt das Issue mit Link auf das Release → „Erledigt“. Was die Automatik nicht sieht, erledigt der Skill `board-pflegen`. Projekt: Wie der Release die Issues schließt, steht unter [Release](release.md).
 
 ## Mit KI-Werkzeugen { #ki-werkzeuge }
 
