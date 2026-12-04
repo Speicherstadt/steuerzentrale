@@ -79,9 +79,18 @@ test.describe("backups", { tag: "@phone" }, () => {
       await page.goto("/backups");
       const zeile = page
         .getByRole("row")
+        .or(page.getByRole("listitem"))
         .filter({ has: page.locator(`a[href="/apps/${i.installationId}"]`) });
-      await expect(zeile).toContainText("volume daten");
-      await expect(zeile).toContainText("eingerichtet");
+      // the parts and the S3 access are columns of the table (from 768 px), the phone's list shows the run
+      if ((page.viewportSize()?.width ?? 0) >= 768) {
+        await expect(zeile).toContainText("volume daten");
+        await expect(zeile).toContainText("eingerichtet");
+      } else {
+        await expect(zeile).toContainText("Letztes Backup:");
+        await expect(zeile).toContainText("In Ordnung");
+        // the state as symbol and word, never colour alone
+        await expect(zeile.locator("svg").first()).toBeVisible();
+      }
       await ohneBefund(page);
 
       await page.goto(`/apps/${i.installationId}`);
@@ -106,9 +115,17 @@ test.describe("backups", { tag: "@phone" }, () => {
       await ohneBefund(page);
 
       await page.goto("/backups");
-      await expect(
-        page.getByRole("row").filter({ has: page.locator(`a[href="/apps/${i.installationId}"]`) }),
-      ).toContainText(", gelungen");
+      const zeile2 = page
+        .getByRole("row")
+        .or(page.getByRole("listitem"))
+        .filter({ has: page.locator(`a[href="/apps/${i.installationId}"]`) });
+      // the test restore is a column of the table (from 768 px); the phone's list has no room for it
+      if ((page.viewportSize()?.width ?? 0) >= 768)
+        await expect(zeile2).toContainText(", gelungen");
+      else {
+        await expect(zeile2).toContainText("Letztes Backup:");
+        await expect(zeile2).toContainText("In Ordnung");
+      }
       await ohneBefund(page);
     } finally {
       i.agent.trennen();

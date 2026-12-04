@@ -86,6 +86,16 @@ describe("the customer pages", () => {
     expect(root.textContent).not.toContain("Basis");
   });
 
+  it("name a cancellation once in a phone entry: the badge says it, the fact gives the day", async () => {
+    const { root } = await oeffne("/kunden");
+    const eintrag = [...root.querySelectorAll('ul[aria-label="Alle Kunden"] > li')].find((li) =>
+      li.textContent?.includes("Gekündigt"),
+    );
+    expect(eintrag?.textContent).toContain("Vertragsende");
+    expect(eintrag?.textContent).toContain("30.11.2026");
+    expect(eintrag?.textContent?.match(/Gekündigt/g)).toHaveLength(1);
+  });
+
   it("list customers without an SLA (Z-1202)", async () => {
     const { root } = await oeffne("/kunden");
     const kopf = [...root.querySelectorAll("main thead th")].map((th) => th.textContent);

@@ -149,7 +149,7 @@ Geist bleibt, Geist Mono für Versionen, Adressen, Prüfsummen und Befehle. Grun
 
 | Breite | Verhalten |
 | --- | --- |
-| 375 px | eine Spalte; Seitenleiste als Schublade; Tabellen als Liste (geplant); „Zu tun“ vor den Kennzahlen, Kennzahlen kompakt (**geplant (eigener PR)**; **Ist:** Kennzahlen zuerst, etwa 1,5 Bildschirme); Dialog als Blatt von unten über volle Breite, Knöpfe untereinander, Hauptaktion oben |
+| 375 px | eine Spalte; Seitenleiste als Schublade; Tabellen als Liste (siehe „Tabelle auf dem Handy“); „Zu tun“ vor den Kennzahlen, Kennzahlen kompakt (**geplant (eigener PR)**; **Ist:** Kennzahlen zuerst, etwa 1,5 Bildschirme); Dialog als Blatt von unten über volle Breite, Knöpfe untereinander, Hauptaktion oben |
 | 768 px | Kennzahlen in 2 Spalten; Tabellen mit allen Spalten (**Ist:** breite Tabellen scrollen in ihrem Rahmen); Seitenleiste als Schublade |
 | 1440 px | Seitenleiste fest; Inhalt höchstens 1280 px; Kennzahlen in 4 Spalten; Zu tun und Als Nächstes nebeneinander |
 
@@ -352,8 +352,8 @@ auslöste. Nie Dekoration, nie Dauerschleife außer dem Drehen des Ladesymbols.
 | Karte | Titel 16/24, Innenabstand aus der Skala; gruppiert zusammengehörige Dinge, nie verschachtelt |
 | Reiter | Teile einer Seite (`Tabs`, der Reiter in der Adresse, wo man ihn verlinkt) oder eigene Seiten eines Bereichs als Links im selben Aussehen |
 | Kennzahl | vier oben in der Übersicht, mit Badge, kleinem Diagramm (`teile/diagramme.tsx`: ein Segment je Server oder Backup, Anteile der Zustände als Balken, Fortschritt als Ring mit Prozent) und zwei Zeilen Erklärung; Zahl 24/32 mit Tabellenziffern; Farbe nur mit Bedeutung (ok, warn, destructive), das Diagramm wiederholt nur, was als Text dasteht, wie in Belegt |
-| Tabelle | Kopf in `muted`, Zeile hover; Server-Gruppierung als graue Zwischenzeile; Zahlen rechtsbündig mit Tabellenziffern; **Ist:** auf dem Handy seitlich scrollbar in ihrem Rahmen, die Seite nie |
-| Tabelle auf dem Handy | **geplant (eigener PR)**: unter 768 px eine Liste; je Eintrag Name (16/600) mit Zustands-Badge, zwei weitere Angaben als „Name: Wert“, die ganze Zeile ein Verweis von mindestens 44 px; kein seitliches Scrollen |
+| Tabelle | Kopf in `muted`, Zeile hover; Server-Gruppierung als graue Zwischenzeile; Zahlen rechtsbündig mit Tabellenziffern |
+| Tabelle auf dem Handy | unter 768 px zeigen Apps, Server, Kunden und Backups eine Liste statt der Tabelle (`Liste` und `Eintrag` in `teile/tabelle.tsx`, Prop `liste` an `Tabelle`); ein Rahmen um die Liste, Trennlinien zwischen den Einträgen; je Eintrag Name (16/24, 600), darunter in eigener Zeile das Zustands-Badge, dann zwei Angaben als „Name: Wert“ (14/20); die ganze Zeile ein Verweis von mindestens 44 px, der Fokusring liegt um die Zeile; Apps nach Kunde oder Server mit Zwischenüberschrift (16/24, 600); Leerzustand wie die Tabelle; kein seitliches Scrollen. **Ist:** das Badge der Apps ist der Zustand in Worten (`ZustandWorte`), nicht das umrandete `Zustand`, weil dessen `nowrap` lange Gründe aus der Zeile drückt; die übrigen Tabellen (Reiter, Updates, Einstellungen) scrollen auf dem Handy seitlich in ihrem Rahmen, die Seite nie |
 | Zustands-Badge | umrandet, Symbol in Zustandsfarbe, Text grau (Abschnitt „Zustände und Meldungen“) |
 | Badge | gefüllt, nur Zähler und Marker |
 | Hinweis-Kasten | **geplant (eigener PR)**: vier Töne; **Ist** `Hinweisbox` mit zwei |
@@ -414,7 +414,8 @@ Jede Zeile ist ein geplanter Baustein-PR; mit ihm verschwindet sein **Ist** oder
 - [ ] Fehlerseite
 - [ ] Dialog: Beschreibung 14/20, drei Zeilen und Fokus bei Stufe 3
 - [ ] Toast: ein Toast, 8 s, Fehler bleiben
-- [ ] Tabelle auf dem Handy; „Zu tun“ vor den Kennzahlen
+- [x] Tabelle auf dem Handy
+- [ ] „Zu tun“ vor den Kennzahlen
 - [ ] Trefferfläche 44 px mit Touch
 - [ ] Rohcodes nur im Reiter Technik
 - [ ] Mehrschritt-Abläufe, Sitzungsablauf-Hinweis, „Zu tun“ auf fünf Einträge

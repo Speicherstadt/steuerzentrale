@@ -65,7 +65,8 @@ export const angeboteneVersion = (
 ): string | null =>
   updateZiel(a, angebot) === null ? (angebot?.angeboten[0]?.version ?? null) : null;
 
-const backupZustand = (b: BackupZeile | undefined, jetzt: number): AppZustand | null => {
+/** What speaks against a backup: an old last success, a failed run or a failed test restore (the one rule of the table and the phone's list) */
+export const backupZustand = (b: BackupZeile | undefined, jetzt: number): AppZustand | null => {
   if (!b) return null;
   if (b.letzterErfolg !== null && jetzt - b.letzterErfolg > BACKUP_FRIST_MS)
     return { art: "backup_alt", tage: Math.floor((jetzt - b.letzterErfolg) / TAG_MS) };

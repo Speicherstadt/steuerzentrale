@@ -1,5 +1,5 @@
 import { Button, Icon, m, SearchInput } from "@steuerzentrale/ui";
-import { UserPlus } from "@steuerzentrale/ui/icons";
+import { CalendarX, UserPlus } from "@steuerzentrale/ui/icons";
 import { createFileRoute, useNavigate } from "@tanstack/solid-router";
 import { createMemo, createSignal, For, Loading, Match, refresh, Show, Switch } from "solid-js";
 import { suche } from "../daten/ableitungen.ts";
@@ -12,9 +12,9 @@ import { datum } from "../format/zeit.ts";
 import { Fehler, fehlerText } from "../seiten/anmeldung-teile.tsx";
 import { KundeAnlegen } from "../seiten/kunden-dialoge.tsx";
 import { Seitenkopf } from "../teile/karte.tsx";
-import { Reihe, Tabelle } from "../teile/tabelle.tsx";
+import { Eintrag, EintragVerweis, Liste, Reihe, Tabelle } from "../teile/tabelle.tsx";
 import { ZuKunde, ZuServer } from "../teile/verweise.tsx";
-import { AppZeichen, Marke } from "../teile/zeichen.tsx";
+import { AppZeichen, Marke, Zustand } from "../teile/zeichen.tsx";
 
 /**
  * Customers with contract, apps and servers (BAULISTE.md, Z-801); they never sign in here.
@@ -87,6 +87,45 @@ const Zeilen = (props: { kunden: Kunde[]; installationen: InstallationAnsicht[] 
   );
 };
 
+/** The customers on a phone: name and, if cancelled, that; then their apps and contract */
+const KundenEintraege = (props: { kunden: Kunde[]; installationen: InstallationAnsicht[] }) => (
+  <Liste name={m.kunden_tabelle()}>
+    <For each={props.kunden}>
+      {(k) => (
+        <Eintrag
+          name={
+            <ZuKunde id={k.id} class={EintragVerweis}>
+              {k.name}
+            </ZuKunde>
+          }
+          badge={
+            <Show when={k.vertrag.ende}>
+              <Zustand
+                icon={CalendarX}
+                farbe="text-muted-foreground"
+                text={m.health_gekuendigt()}
+              />
+            </Show>
+          }
+          angaben={[
+            {
+              name: m.nav_apps(),
+              wert:
+                desKunden(props.installationen, k.id)
+                  .map((i) => i.appName)
+                  .join(", ") || m.server_keine(),
+            },
+            // the badge already says "cancelled", so the entry gives only the day
+            k.vertrag.ende
+              ? { name: m.kunden_spalte_ende(), wert: datum(k.vertrag.ende) }
+              : { name: m.kunden_spalte_vertrag(), wert: <Vertrag k={k} /> },
+          ]}
+        />
+      )}
+    </For>
+  </Liste>
+);
+
 const Kunden = () => {
   const navigate = useNavigate();
   const [frage, setFrage] = createSignal("");
@@ -144,6 +183,7 @@ const Kunden = () => {
               { name: m.nav_server() },
               { name: m.kunden_spalte_vertrag() },
             ]}
+            liste={() => <KundenEintraege kunden={treffer()} installationen={liste()} />}
           >
             <Zeilen kunden={treffer()} installationen={liste()} />
           </Tabelle>

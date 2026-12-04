@@ -67,6 +67,15 @@ const pruefen = async (page: Page) => {
   expect(breite[0]).toBeLessThanOrEqual(breite[1] ?? 0);
 };
 
+// Under 768 px Apps, Server, Kunden and Backups show a list of entries instead of the wide table
+// (DESIGN.md, "Tabelle auf dem Handy"); each entry is one link of at least 44 px to its page.
+const LISTEN = [
+  { pfad: "/apps", liste: "Apps", ziel: /\/apps\/[^/]+$/ },
+  { pfad: "/server", liste: "Alle Server", ziel: /\/server\/[^/]+$/ },
+  { pfad: "/kunden", liste: "Alle Kunden", ziel: /\/kunden\/[^/]+$/ },
+  { pfad: "/backups", liste: "Backups je Installation", ziel: /\/apps\/[^/]+$/ },
+] as const;
+
 for (const theme of ["light", "dark"] as const) {
   test.describe(`in ${theme}`, () => {
     test.beforeEach(async ({ page }) => {
@@ -92,6 +101,84 @@ for (const theme of ["light", "dark"] as const) {
         await pruefen(page);
       });
     }
+
+    for (const { pfad, liste, ziel } of LISTEN) {
+      test(`${pfad} is a list of entries on a phone @phone`, async ({ page }) => {
+        // at phone width in both projects, as the drawer test below
+        await page.setViewportSize({ width: 390, height: 844 });
+        await installationAnlegen(page.request);
+        await page.goto(pfad);
+        const eintraege = page
+          .getByRole("list", { name: liste, exact: true })
+          .getByRole("listitem");
+        await expect(eintraege.first()).toBeVisible();
+        await expect(page.getByRole("region", { name: liste, exact: true })).toHaveCount(0);
+        const li = eintraege.first();
+        await expect(li.getByRole("link")).toHaveCount(1);
+        await expect(li.locator("dt")).toHaveCount(2);
+        for (const dt of await li.locator("dt").allTextContents()) expect(dt).toMatch(/:$/);
+        const box = await li.boundingBox();
+        expect(box?.height).toBeGreaterThanOrEqual(44);
+        expect(box?.x ?? 0).toBeGreaterThanOrEqual(0);
+        expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(390);
+        const ul = page.getByRole("list", { name: liste, exact: true });
+        expect(await ul.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+        // a state badge (icon and words, not colour alone); customers and backups without a run have none
+        if (pfad === "/apps" || pfad === "/server") {
+          await expect(li.locator("svg").first()).toBeVisible();
+          await expect(li.locator("div").first().locator("> :nth-child(2)")).toHaveText(/\S/);
+        }
+        await pruefen(page);
+        // by keyboard the first link takes the focus, and the entry shows the ring
+        await page.keyboard.press("Tab");
+        for (
+          let n = 0;
+          n < 40 && !(await li.getByRole("link").evaluate((el) => el === document.activeElement));
+          n++
+        )
+          await page.keyboard.press("Tab");
+        await expect(li.getByRole("link")).toBeFocused();
+        const ring = await li.evaluate((el) => {
+          const c = getComputedStyle(el);
+          return [c.outlineStyle, c.outlineWidth];
+        });
+        expect(ring).toEqual(["solid", "2px"]);
+        // a tap at the right edge, far from the name, opens the page
+        await li.click({ position: { x: (box?.width ?? 2) - 4, y: 4 } });
+        await expect(page).toHaveURL(ziel);
+      });
+    }
+
+    test("the list gives way to the table at 768 px @phone", async ({ page }) => {
+      await installationAnlegen(page.request);
+      await page.goto("/apps");
+      await page.setViewportSize({ width: 767, height: 1024 });
+      await expect(page.getByRole("list", { name: "Apps", exact: true })).toBeVisible();
+      const tabelle = page.getByRole("region", { name: "Apps", exact: true });
+      await expect(tabelle).toBeHidden();
+      await page.setViewportSize({ width: 768, height: 1024 });
+      await expect(tabelle).toBeVisible();
+      await expect(page.getByRole("list", { name: "Apps", exact: true })).toHaveCount(0);
+    });
+
+    test("the apps grouped by customer have a heading and a list each @phone", async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const i = await installationAnlegen(page.request);
+      await page.goto("/apps");
+      await page.getByRole("button", { name: "nach Kunde" }).click();
+      const gruppe = page.getByRole("heading", { level: 2, name: i.kunde.name });
+      await expect(gruppe).toBeVisible();
+      await expect(page.getByRole("list", { name: i.kunde.name })).toBeVisible();
+      await pruefen(page);
+    });
+
+    test("an empty search leaves no list of customers @phone", async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto("/kunden");
+      await page.getByRole("searchbox", { name: "Kunden suchen" }).fill("zzz-gibt-es-nicht");
+      await expect(page.getByRole("paragraph").filter({ hasText: "Keine Kunden." })).toBeVisible();
+      await expect(page.getByRole("list", { name: "Alle Kunden" })).toHaveCount(0);
+    });
 
     test("axe finds nothing in the navigation drawer", async ({ page }) => {
       // At phone width in both projects: the drawer replaces the sidebar below md

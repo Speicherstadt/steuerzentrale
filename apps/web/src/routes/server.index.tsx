@@ -5,12 +5,13 @@ import { uebersichtLaden } from "../daten/installationen-laden.ts";
 import { bestand } from "../daten/quelle.ts";
 import { lastGemessen, type ServerZeile, serverZeilen } from "../daten/server-liste.ts";
 import { PLATTE_STOERUNG, PLATTE_WARNUNG } from "../daten/zustand.ts";
+import { prozent } from "../format/zahl.ts";
 import { Fehler, fehlerText } from "../seiten/anmeldung-teile.tsx";
 import { ServerHinzufuegen } from "../seiten/server-hinzufuegen.tsx";
 import { appsText, StandWorte } from "../seiten/server-zustand.tsx";
 import { Mini } from "../teile/balken.tsx";
 import { Seitenkopf } from "../teile/karte.tsx";
-import { Reihe, Tabelle } from "../teile/tabelle.tsx";
+import { Eintrag, EintragVerweis, Liste, Reihe, Tabelle } from "../teile/tabelle.tsx";
 import { ZuServer } from "../teile/verweise.tsx";
 
 /**
@@ -68,6 +69,25 @@ const Zeile = (props: { z: ServerZeile; mitLast: boolean; jetzt: number }) => (
   </Reihe>
 );
 
+/** One server on a phone: name and state, then its apps and how full its disk is */
+const ServerEintrag = (props: { z: ServerZeile; jetzt: number }) => (
+  <Eintrag
+    name={
+      <ZuServer id={props.z.a.id} class={EintragVerweis}>
+        {props.z.a.name}
+      </ZuServer>
+    }
+    badge={<StandWorte stand={props.z.stand} jetzt={props.jetzt} />}
+    angaben={[
+      { name: m.nav_apps(), wert: String(props.z.apps) },
+      {
+        name: m.server_spalte_platte(),
+        wert: props.z.a.platte === null ? "–" : prozent(props.z.a.platte),
+      },
+    ]}
+  />
+);
+
 const ServerListe = () => {
   const antwort = createMemo(() => uebersichtLaden());
   const zeilen = createMemo(() => {
@@ -103,6 +123,11 @@ const ServerListe = () => {
           leer={m.server_keine()}
           anzahl={zeilen().length}
           spalten={spalten()}
+          liste={() => (
+            <Liste name={m.server_tabelle()}>
+              <For each={zeilen()}>{(z) => <ServerEintrag z={z} jetzt={bestand().jetzt} />}</For>
+            </Liste>
+          )}
         >
           <For each={zeilen()}>
             {(z) => <Zeile z={z} mitLast={lastGemessen(zeilen())} jetzt={bestand().jetzt} />}

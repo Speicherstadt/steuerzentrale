@@ -14,7 +14,14 @@ import { grundText } from "../daten/bewertung.ts";
 import { prozent, speicher } from "../format/zahl.ts";
 import { datum, zeitpunkt } from "../format/zeit.ts";
 import { appIcon } from "../teile/app-icon.ts";
-import { Reihe, Tabelle, Zwischenzeile } from "../teile/tabelle.tsx";
+import {
+  Eintrag,
+  EintragVerweis,
+  Liste,
+  Reihe,
+  Tabelle,
+  Zwischenzeile,
+} from "../teile/tabelle.tsx";
 import { ZuInstallation, ZuKunde, ZuServer } from "../teile/verweise.tsx";
 
 /*
@@ -194,6 +201,48 @@ const Gruppenkopf = (props: { g: Gruppe; spalten: number }) => (
   </Zwischenzeile>
 );
 
+/** One app on a phone: name and state, then customer and server */
+const AppEintrag = (props: { z: AppZeile }) => (
+  <Eintrag
+    name={
+      <ZuInstallation id={props.z.a.id} class={EintragVerweis}>
+        {props.z.a.appName}
+      </ZuInstallation>
+    }
+    badge={<ZustandWorte z={props.z.zustand} />}
+    angaben={[
+      { name: m.inst_spalte_kunde(), wert: props.z.a.kundeName },
+      { name: m.server_spalte_server(), wert: props.z.a.serverName },
+    ]}
+  />
+);
+
+/** A group on a phone: its head as a link to the customer or server, then its apps */
+const AppGruppe = (props: { g: Gruppe }) => (
+  <section>
+    <h2 class="mb-2 flex flex-wrap items-center gap-x-2 text-base/6 font-semibold">
+      <Show
+        when={props.g.art === "server"}
+        fallback={
+          <ZuKunde id={props.g.id} class="inline-flex min-h-11 items-center">
+            {props.g.name}
+          </ZuKunde>
+        }
+      >
+        <ZuServer id={props.g.id} class="inline-flex min-h-11 items-center">
+          {props.g.name}
+        </ZuServer>
+      </Show>
+      <span class="text-xs font-normal text-muted-foreground">
+        {m.apps_anzahl({ anzahl: props.g.zeilen.length })}
+      </span>
+    </h2>
+    <Liste name={props.g.name}>
+      <For each={props.g.zeilen}>{(z) => <AppEintrag z={z} />}</For>
+    </Liste>
+  </section>
+);
+
 /** The table: the rows as they come, or under the heads of their groups */
 export const AppsTabelle = (props: {
   zeilen: AppZeile[];
@@ -223,6 +272,18 @@ export const AppsTabelle = (props: {
       leer={m.installationen_keine()}
       anzahl={props.zeilen.length}
       spalten={spalten()}
+      liste={() => (
+        <Show
+          when={props.gruppen}
+          fallback={
+            <Liste name={m.inst_tabelle()}>
+              <For each={props.zeilen}>{(z) => <AppEintrag z={z} />}</For>
+            </Liste>
+          }
+        >
+          {(gruppen) => <For each={gruppen()}>{(g) => <AppGruppe g={g} />}</For>}
+        </Show>
+      )}
     >
       <Show
         when={props.gruppen}
