@@ -242,16 +242,30 @@ Tokens (`neutral`, `ok`, `warn`, `destructive`), Schrift 12 px.
   Erfolg lassen sich schließen. Höchstens drei sichtbar.
 - **Nicht**: nicht für Bestätigungen nach einer Aktion (Toast), nicht für Feldfehler.
 
-### Speicherstand (**geplant (eigener PR)**)
+### Speicherstand (gibt es: `apps/web/src/teile/speicherleiste.tsx`)
 
-- **Wann**: jedes Formular und jede Einstellungsseite, die man ändert.
-- **Zustände**, immer an derselben Stelle (Fuß des Formulars, sichtbar mit der Speicherleiste):
-  „Alle Änderungen gespeichert“ (neutral, `CircleCheck`), „Ungespeicherte Änderungen“ (warn),
-  „Speichert …“ (info, `LoaderCircle`, erst nach 400 ms gezeigt), „Speichern fehlgeschlagen: {Grund}.
-  Deine Eingaben sind noch da.“ (destructive, mit „Erneut versuchen“).
-- **Verlassen mit ungespeicherten Änderungen**: Dialog „Änderungen verwerfen?“ mit „Weiter
-  bearbeiten“ (Hauptaktion, Fokus) und „Verwerfen“; zusätzlich `beforeunload` beim Schließen des
-  Tabs. Wer nichts geändert hat, wird nie gefragt.
+- **Wann**: jedes Formular und jede Einstellungsseite, die man ändert. **Ist:** die vier Formulare der Einstellungen
+  (Werte für Apps, Backup, DNS, Versand); Dialoge wie „Empfänger anlegen“ haben ihn nicht.
+- **Zustände**, immer an derselben Stelle (links in der Speicherleiste am Fuß des Formulars), jeder mit Symbol und Wort:
+  „Alle Änderungen gespeichert“ (neutral, `CircleCheck`), „Ungespeicherte Änderungen“ (warn, `TriangleAlert`),
+  „Speichert …“ (info, `LoaderCircle`, erst nach 400 ms gezeigt), „Speichern fehlgeschlagen: {Grund} Deine Eingaben sind
+  noch da.“ (destructive, `CircleX`, mit „Erneut versuchen“). Das Symbol trägt die Zustandsfarbe, der Text steht in
+  `foreground` (gespeichert: `muted-foreground`).
+- **Geändert** heißt: die Felder unterscheiden sich vom gespeicherten Stand; wer etwas ändert und zurückändert, hat nichts
+  geändert. Ein Geheimnis (immer leer, leer behält den Wert) zählt erst, wenn etwas drinsteht.
+- **Verwerfen** (links neben „Speichern“) setzt die Felder ohne Rückfrage auf den gespeicherten Stand zurück und nimmt einen
+  Fehler weg.
+- **Verlassen mit ungespeicherten Änderungen** (anderer Abschnitt, andere Seite, anderer App-Reiter): Dialog „Änderungen
+  verwerfen?“ mit „Weiter bearbeiten“ (Hauptaktion, Fokus beim Öffnen) und „Verwerfen“. Escape und Schließen bedeuten „Weiter
+  bearbeiten“. Der Text nennt, was ungespeichert ist, was beim Weitergehen passiert und wie man hierbleibt. **Ausnahme zu
+  „Wichtige oder gefährliche Aktion“, Stufe 3:** „Verwerfen“ ist hier nicht `destructive` und der Dialog hat nicht die drei
+  Zeilen, denn es geht nur um eigene, noch nicht gesendete Eingaben und nicht um Daten der Zentrale oder eines Servers; der
+  sichere Weg „Weiter bearbeiten“ ist die Hauptaktion und hat den Fokus, was dem Fokus auf „Abbrechen“ der Stufe 3 entspricht.
+  Während ein Speichern läuft, wird der Wechsel nicht gefragt, sondern abgelehnt: ein „Verwerfen“ ließe die Anfrage weiterlaufen,
+  ihr Fehler bliebe unsichtbar. Beim Schließen oder
+  Neuladen des Tabs fragt der Browser (`beforeunload`). Wer nichts geändert hat, wird nie gefragt.
+- **Für Screenreader**: der Zustand steht in `role="status"`, ein Fehler in `role="alert"`; ein Speichern bestätigt der
+  Speicherstand, nicht zusätzlich ein Toast.
 - **Nicht**: kein automatisches Speichern ohne Anzeige; kein Verlust der Eingaben bei einem Fehler.
 
 ### Feldfehler (**geplant (eigener PR)**)
@@ -279,7 +293,8 @@ Tokens (`neutral`, `ok`, `warn`, `destructive`), Schrift 12 px.
 
 Drei Stufen, die Oberfläche wählt sie aus dem, was die Aktion tut:
 
-1. **Rückgängig und folgenlos** (Reiter wechseln, Filter): direkt, kein Dialog.
+1. **Rückgängig und folgenlos** (Reiter wechseln, Filter): direkt, kein Dialog; hat ein Formular auf der Seite ungespeicherte
+   Änderungen, fragt der Wechsel (siehe „Speicherstand“).
 2. **Schreibend** (Neu starten, Update starten): Dialog mit Ziel, Grund (Pflicht), Abbrechen und
    Hauptaktion; danach Toast und Eintrag im Protokoll.
 3. **Zerstörend oder nicht rückgängig** (Entfernen, Löschen, Wiederherstellen über Vorhandenes):
@@ -357,7 +372,7 @@ auslöste. Nie Dekoration, nie Dauerschleife außer dem Drehen des Ladesymbols.
 | Zustands-Badge | umrandet, Symbol in Zustandsfarbe, Text grau (Abschnitt „Zustände und Meldungen“) |
 | Badge | gefüllt, nur Zähler und Marker |
 | Hinweis-Kasten | **geplant (eigener PR)**: vier Töne; **Ist** `Hinweisbox` mit zwei |
-| Speicherleiste | **geplant (eigener PR)**: am Fuß eines Formulars fest sichtbar, links der Speicherstand, rechts „Speichern“ (Hauptaktion) und „Verwerfen“; unter 768 px über volle Breite mit sicherem Rand unten |
+| Speicherleiste | am Fuß eines Formulars fest sichtbar (`sticky`), links der Speicherstand, rechts „Verwerfen“ und „Speichern“ (Hauptaktion); unter 768 px zwei Zeilen: oben der Speicherstand, darunter beide Knöpfe je halbe Breite, mit sicherem Rand unten (`env(safe-area-inset-bottom)`, wirkt erst mit `viewport-fit=cover`); Zielgröße 44 px bei Touch (`teile/speicherleiste.tsx`) |
 | Dialog | Titel, ein Satz in Text 14/20 `foreground`, was passiert; Felder; Grund; Abbrechen und Hauptaktion; Stufen siehe oben |
 | Toast | nur Bestätigungen, ein Toast zugleich |
 | Prüfzeile | Symbol, Name, Detail, Zustandswort (In Ordnung, Warnung, Störung, Unbekannt) |
@@ -409,7 +424,7 @@ Jede Zeile ist ein geplanter Baustein-PR; mit ihm verschwindet sein **Ist** oder
 
 - [ ] Schwere aus `daten/bewertung.ts` in allen Ansichten, Zustandswörter statt Grün, Gelb, Rot
 - [ ] Hinweis-Kasten in vier Tönen
-- [ ] Speicherstand und Speicherleiste
+- [x] Speicherstand und Speicherleiste
 - [ ] Feldfehler mit `aria-describedby`
 - [ ] Fehlerseite
 - [ ] Dialog: Beschreibung 14/20, drei Zeilen und Fokus bei Stufe 3

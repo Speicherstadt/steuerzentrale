@@ -14,6 +14,8 @@ export type TabsProps = {
   tabs: Tab[];
   initial?: string;
   onChange?: (id: string) => void;
+  /** Asked before another tab is shown: return false to stay and call `proceed` later (or never) */
+  beforeChange?: (id: string, proceed: () => void) => boolean;
   /** Beside the tab list, about the tab shown (e.g. what its panel applies to) */
   aside?: (id: string) => JSX.Element;
 };
@@ -29,9 +31,13 @@ export const Tabs = (props: TabsProps) => {
   const choose = (index: number) => {
     const tab = props.tabs[index];
     if (!tab) return;
-    setCurrent(tab.id);
-    buttons.get(tab.id)?.focus();
-    props.onChange?.(tab.id);
+    const show = () => {
+      setCurrent(tab.id);
+      buttons.get(tab.id)?.focus();
+      props.onChange?.(tab.id);
+    };
+    if (tab.id !== current() && props.beforeChange && !props.beforeChange(tab.id, show)) return;
+    show();
   };
   const onKeyDown = (event: KeyboardEvent, index: number) => {
     const next = nextIndex(event.key, index, props.tabs.length, "horizontal");

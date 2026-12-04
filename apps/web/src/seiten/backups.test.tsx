@@ -108,7 +108,7 @@ describe("the S3 target", () => {
     k.querySelector("form")?.requestSubmit();
     await warten();
     const neu = karte(root, "Backup");
-    expect(neu.textContent).toContain("Backup-Ziel gespeichert.");
+    expect(neu.textContent).toContain("Alle Änderungen gespeichert");
     expect(feld<HTMLInputElement>("Bucket", neu).value).toBe("sz-backups");
     expect(feld<HTMLInputElement>("Secret Key des Admins", neu).value).toBe("");
     expect(neu.textContent).toContain("gesetzt; beide leer lassen behält den Zugang");

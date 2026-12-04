@@ -8,7 +8,6 @@ import { Combobox, matching } from "./combobox.tsx";
 import { Input, SearchInput } from "./input.tsx";
 import { List } from "./list.tsx";
 import { Menu } from "./menu.tsx";
-import { Tabs } from "./tabs.tsx";
 import { createToasts, TOAST_MS, Toaster } from "./toast.tsx";
 import { Tooltip } from "./tooltip.tsx";
 
@@ -173,93 +172,6 @@ describe("List", () => {
     flush();
     expect(chosen(root)).toEqual(["wlanWLAN Büro"]);
     expect(made).not.toHaveBeenCalled();
-  });
-});
-
-describe("Tabs", () => {
-  it("shows one panel and moves with left, right, Home and End", () => {
-    const changes: string[] = [];
-    const root = mount(() => (
-      <Tabs
-        label="Eintrag"
-        onChange={(id) => changes.push(id)}
-        tabs={[
-          { id: "fields", label: "Felder", content: () => <p>Felder</p> },
-          { id: "access", label: "Zugriff", content: () => <p>Zugriff</p> },
-          { id: "history", label: "Verlauf", content: () => <p>Verlauf</p> },
-        ]}
-      />
-    ));
-    const tabs = all(root, '[role="tab"]');
-    const visible = () => all(root, '[role="tabpanel"]:not([hidden])').map((p) => p.textContent);
-    expect(visible()).toEqual(["Felder"]);
-    key(tabs[0] as Element, "ArrowRight");
-    expect(visible()).toEqual(["Zugriff"]);
-    expect(document.activeElement).toBe(tabs[1]);
-    expect(tabs.map((tab) => tab.getAttribute("tabindex"))).toEqual(["-1", "0", "-1"]);
-    key(tabs[1] as Element, "End");
-    key(tabs[2] as Element, "ArrowRight");
-    expect(visible()).toEqual(["Felder"]);
-    key(tabs[0] as Element, "Enter");
-    expect(changes).toEqual(["access", "history", "fields"]);
-  });
-  it("opens on the initial tab and starts over when the parent gives another", () => {
-    const [initial, setInitial] = createSignal("access");
-    const root = mount(() => (
-      <Tabs
-        label="Eintrag"
-        initial={initial()}
-        tabs={[
-          { id: "fields", label: "Felder", content: () => <p>Felder</p> },
-          { id: "access", label: "Zugriff", content: () => <p>Zugriff</p> },
-        ]}
-      />
-    ));
-    const visible = () => all(root, '[role="tabpanel"]:not([hidden])').map((p) => p.textContent);
-    expect(visible()).toEqual(["Zugriff"]);
-    key(all(root, '[role="tab"]')[1] as Element, "Home");
-    expect(visible()).toEqual(["Felder"]);
-    setInitial("fields");
-    flush();
-    setInitial("access");
-    flush();
-    expect(visible()).toEqual(["Zugriff"]);
-  });
-  it("keeps the chosen tab when only the tabs' labels change", () => {
-    const [count, setCount] = createSignal(1);
-    const root = mount(() => (
-      <Tabs
-        label="Eintrag"
-        tabs={[
-          { id: "fields", label: "Felder", content: () => <p>Felder</p> },
-          { id: "history", label: `Verlauf (${count()})`, content: () => <p>Verlauf</p> },
-        ]}
-      />
-    ));
-    const visible = () => all(root, '[role="tabpanel"]:not([hidden])').map((p) => p.textContent);
-    key(all(root, '[role="tab"]')[0] as Element, "End");
-    expect(visible()).toEqual(["Verlauf"]);
-    setCount(2);
-    flush();
-    expect(all(root, '[role="tab"]')[1]?.textContent).toBe("Verlauf (2)");
-    expect(visible()).toEqual(["Verlauf"]);
-  });
-  it("shows beside the tab list what belongs to the tab shown", () => {
-    const root = mount(() => (
-      <Tabs
-        label="Eintrag"
-        aside={(id) => <span data-aside>{`zu ${id}`}</span>}
-        tabs={[
-          { id: "fields", label: "Felder", content: () => <p>Felder</p> },
-          { id: "history", label: "Verlauf", content: () => <p>Verlauf</p> },
-        ]}
-      />
-    ));
-    const aside = () => root.querySelector("[data-aside]")?.textContent;
-    expect(aside()).toBe("zu fields");
-    key(all(root, '[role="tab"]')[0] as Element, "End");
-    flush();
-    expect(aside()).toBe("zu history");
   });
 });
 

@@ -1,9 +1,11 @@
-import { Button, Input, m } from "@steuerzentrale/ui";
-import { createMemo, createSignal, Loading, refresh, Show } from "solid-js";
+import { Input, m } from "@steuerzentrale/ui";
+import { createMemo, Loading, refresh, Show } from "solid-js";
 import type { Antwort } from "../anmeldung/api.ts";
 import { type DnsEinstellungen, dnsQuelle } from "../daten/dns.ts";
 import { Angaben, Karte, KartenInhalt, KartenKopf } from "../teile/karte.tsx";
-import { Fehler, felder } from "./anmeldung-teile.tsx";
+import { createSpeicher } from "../teile/speicher.ts";
+import { Speicherformular, VerwerfenDialog } from "../teile/speicherleiste.tsx";
+import { Fehler } from "./anmeldung-teile.tsx";
 import { MitInstallationsRecht } from "./recht.tsx";
 
 /*
@@ -42,67 +44,63 @@ const NurLesen = (props: { e: DnsEinstellungen }) => (
   />
 );
 
-const Formular = (props: { e: DnsEinstellungen; gespeichert: () => void }) => {
-  const [fehler, setFehler] = createSignal("");
-  const [laeuft, setLaeuft] = createSignal(false);
-  const senden = async (event: SubmitEvent) => {
-    const formular = event.currentTarget as HTMLFormElement;
-    const werte = felder(event);
-    setLaeuft(true);
+const Formular = (props: { e: DnsEinstellungen; gespeichert: () => Promise<unknown> }) => {
+  const speicher = createSpeicher();
+  const senden = async (werte: Record<string, string>, formular: HTMLFormElement) => {
     const antwort = await dnsQuelle().setzen({
       domain: werte.domain ?? "",
       zoneId: werte.zone ?? "",
       ...(werte.token ? { token: werte.token } : {}),
     });
-    setLaeuft(false);
-    setFehler(fehlerText(antwort));
-    if (!antwort.ok) return;
+    if (!antwort.ok) return fehlerText(antwort);
     // the token stays in the Zentrale; the field starts empty again, as after a reload
     const token = formular.elements.namedItem("token");
     if (token instanceof HTMLInputElement) token.value = "";
-    props.gespeichert();
+    await props.gespeichert(); // the form stays inert until the reload landed
+    return "";
   };
   return (
-    <form class="grid max-w-xl gap-4" onSubmit={senden}>
-      <Input
-        label={m.einst_dns_domain()}
-        name="domain"
-        required
-        autocomplete="off"
-        placeholder={m.einst_dns_domain_platzhalter()}
-        value={props.e.domain ?? ""}
-        hint={m.einst_dns_domain_hinweis()}
-      />
-      <Input
-        label={m.einst_dns_zone()}
-        name="zone"
-        required
-        autocomplete="off"
-        pattern="[0-9a-f]{32}"
-        value={props.e.zoneId ?? ""}
-        hint={m.einst_dns_zone_hinweis()}
-      />
-      <Input
-        label={m.einst_token()}
-        name="token"
-        type="password"
-        autocomplete="off"
-        required={!props.e.tokenGesetzt}
-        hint={props.e.tokenGesetzt ? m.einst_dns_token_gesetzt() : m.einst_dns_token_neu()}
-      />
-      <Fehler text={fehler()} />
-      <div class="flex justify-end">
-        <Button type="submit" variant="primary" disabled={laeuft()}>
-          {m.knopf_speichern()}
-        </Button>
-      </div>
-    </form>
+    <>
+      <Speicherformular
+        speicher={speicher}
+        daten={() => props.e}
+        class="max-w-xl gap-4"
+        senden={senden}
+      >
+        <Input
+          label={m.einst_dns_domain()}
+          name="domain"
+          required
+          autocomplete="off"
+          placeholder={m.einst_dns_domain_platzhalter()}
+          value={props.e.domain ?? ""}
+          hint={m.einst_dns_domain_hinweis()}
+        />
+        <Input
+          label={m.einst_dns_zone()}
+          name="zone"
+          required
+          autocomplete="off"
+          pattern="[0-9a-f]{32}"
+          value={props.e.zoneId ?? ""}
+          hint={m.einst_dns_zone_hinweis()}
+        />
+        <Input
+          label={m.einst_token()}
+          name="token"
+          type="password"
+          autocomplete="off"
+          required={!props.e.tokenGesetzt}
+          hint={props.e.tokenGesetzt ? m.einst_dns_token_gesetzt() : m.einst_dns_token_neu()}
+        />
+      </Speicherformular>
+      <VerwerfenDialog speicher={speicher} bereich={m.einst_dns()} />
+    </>
   );
 };
 
 export const Dns = () => {
   const antwort = createMemo(() => dnsQuelle().lesen());
-  const [hinweis, setHinweis] = createSignal("");
   const gelesen = () => {
     const a = antwort();
     return a.ok ? a.daten : undefined;
@@ -113,19 +111,10 @@ export const Dns = () => {
       <KartenInhalt class="grid gap-4">
         <Loading fallback={<p class="text-muted-foreground">{m.inst_laden()}</p>}>
           <Fehler text={fehlerText(antwort())} />
-          <p role="status" class="text-xs text-muted-foreground">
-            {hinweis()}
-          </p>
           <Show when={gelesen()}>
             {(e) => (
               <MitInstallationsRecht sonst={<NurLesen e={e()} />}>
-                <Formular
-                  e={e()}
-                  gespeichert={() => {
-                    setHinweis(m.einst_dns_gespeichert());
-                    refresh(antwort);
-                  }}
-                />
+                <Formular e={e()} gespeichert={() => refresh(antwort).catch(() => undefined)} />
               </MitInstallationsRecht>
             )}
           </Show>
