@@ -32,9 +32,10 @@ const tabbable = (root: HTMLElement) =>
 
 /**
  * Tab and Shift+Tab wrap around inside the dialog (WAI-ARIA APG): showModal() makes the page
- * inert, but Chromium still lets the focus leave to the browser's own controls
+ * inert, but Chromium still lets the focus leave to the browser's own controls. Exported for the
+ * search palette, a <dialog> of its own; carry the export over to Kennwort's copy of packages/ui.
  */
-const wrapFocus = (event: KeyboardEvent, dialog: HTMLElement) => {
+export const wrapFocus = (event: KeyboardEvent, dialog: HTMLElement) => {
   if (event.key !== "Tab") return;
   const items = tabbable(dialog);
   const first = items[0];

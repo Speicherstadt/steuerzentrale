@@ -82,4 +82,11 @@ describe("Tabelle with a phone list", () => {
     expect(root.querySelector("div.md\\:hidden")).toBeNull();
     expect(root.querySelector("section")?.className).not.toContain("hidden");
   });
+
+  it("constrains the entry link width so unbroken long names wrap inside flex-col items-start", () => {
+    const root = tabelle(1, () => <Liste name="Kunden">{eintrag("A".repeat(150))}</Liste>);
+    const link = root.querySelector("li a");
+    expect(link?.className).toContain("max-w-full");
+    expect(link?.className).toContain("break-words");
+  });
 });

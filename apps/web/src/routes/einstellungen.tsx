@@ -1,11 +1,7 @@
 import { m } from "@steuerzentrale/ui";
 import { createFileRoute, redirect } from "@tanstack/solid-router";
-import {
-  ABSCHNITTE,
-  type Abschnitt,
-  AbschnittInhalt,
-  AbschnittListe,
-} from "../seiten/einstellungen-abschnitte.tsx";
+import { ABSCHNITTE, type Abschnitt } from "../seiten/einstellungen-abschnitt-namen.ts";
+import { AbschnittInhalt, AbschnittListe } from "../seiten/einstellungen-abschnitte.tsx";
 import { Seitenkopf } from "../teile/karte.tsx";
 
 /**

@@ -124,6 +124,8 @@ Geist bleibt, Geist Mono für Versionen, Adressen, Prüfsummen und Befehle. Grun
   (`max-w-[70ch]`); Tabellen und Felder sind davon ausgenommen. **Ist:** der Seitenkopf-Untertitel (`max-w-3xl`) wird
   etwa 95 Zeichen breit.
 - Feldbeschriftung ist Text 14/20 (**Ist:** `text-xs` in `packages/ui/src/components/input.tsx`).
+- Eingabefelder sind unter 768 px 16 px hoch gesetzt (`text-base`), weil iOS Safari bei kleinerer Schrift beim Fokus die Seite zoomt; ab 768 px gilt
+  Text 14/20. **Ist:** nur das Suchfeld der Kommandopalette; `Input` in `packages/ui` bleibt bei 14 px (**geplant (eigener PR)**).
 - Zahlen in Spalten, Kennzahlen, Uhrzeiten und Zählern mit `tabular-nums`, rechtsbündig in Spalten.
 - Fließtext linksbündig, nie Blocksatz, nie zentriert über mehr als zwei Zeilen. Lange Wörter und
   Adressen brechen um (`break-words`), nie abgeschnitten ohne volle Fassung zum Aufklappen.
@@ -149,7 +151,7 @@ Geist bleibt, Geist Mono für Versionen, Adressen, Prüfsummen und Befehle. Grun
 
 | Breite | Verhalten |
 | --- | --- |
-| 375 px | eine Spalte; Seitenleiste als Schublade; Tabellen als Liste (siehe „Tabelle auf dem Handy“); „Zu tun“ vor den Kennzahlen, Kennzahlen kompakt (**geplant (eigener PR)**; **Ist:** Kennzahlen zuerst, etwa 1,5 Bildschirme); Dialog als Blatt von unten über volle Breite, Knöpfe untereinander, Hauptaktion oben |
+| 375 px | eine Spalte; Seitenleiste als Schublade; Tabellen als Liste (siehe „Tabelle auf dem Handy“); „Zu tun“ vor den Kennzahlen, Kennzahlen kompakt (**geplant (eigener PR)**; **Ist:** Kennzahlen zuerst, etwa 1,5 Bildschirme); Dialog als Blatt von unten über volle Breite, Knöpfe untereinander, Hauptaktion oben; die Suche (Kommandopalette) als Vollbild mit dem Feld oben, weil die Tastatur ein Blatt von unten verdeckt |
 | 768 px | Kennzahlen in 2 Spalten; Tabellen mit allen Spalten (**Ist:** breite Tabellen scrollen in ihrem Rahmen); Seitenleiste als Schublade |
 | 1440 px | Seitenleiste fest; Inhalt höchstens 1280 px; Kennzahlen in 4 Spalten; Zu tun und Als Nächstes nebeneinander |
 
@@ -341,6 +343,23 @@ nennt die Oberfläche den Grund in einem Satz, statt den Knopf wortlos auszugrau
 - **Laufende Vorgänge** (Update, Backup): Zähler und Satz („1 von 3 Apps fertig“), nicht nur ein
   Ring (**geplant (eigener PR)**).
 
+### Kommandopalette (gibt es: `apps/web/src/rahmen/palette.tsx`)
+
+- **Wann**: Der Mensch weiß, wohin er will: eine Seite, eine App, einen Server, einen Kunden oder eine Aktion finden. Sie ersetzt weder die
+  Seitenleiste noch die Suchfelder der Listen.
+- **Öffnen**: ⌘K am Mac, sonst Strg+K, auf jeder Seite nach der Anmeldung, auch aus einem Eingabefeld. Ab 768 px steht dazu das Feld „Suchen“
+  oben in der Seitenleiste; unter 768 px steht an seiner Stelle ein Symbolknopf im Seitenkopf (44 × 44 px), nur dort. Ein offener Dialog hat Vorrang: Dann tut das Kürzel nichts. Esc, das Kürzel und
+  „Schließen“ schließen; der Fokus kehrt dorthin zurück, wo er war.
+- **Aussehen**: Ab 768 px eine Box, 576 px breit, oben mittig; darunter Vollbild. Oben das Feld, darunter Gruppen: Seiten (mit den Abschnitten der
+  Einstellungen), Apps, Server, Kunden, Aktionen. Eine Zeile ist mindestens 44 px hoch und zeigt Symbol, Name und eine Angabe zur
+  Unterscheidung (bei einer App Kunde und Server). Die gewählte Zeile trägt Fläche und Balken, nie Farbe allein.
+- **Verhalten**: Der Fokus bleibt im Feld. ↑ und ↓ wählen im Kreis, Enter öffnet, Esc schließt. Gesucht wird im Browser in dem, was die Seiten ohnehin
+  laden, ohne Rücksicht auf Groß- und Kleinschreibung und Umlaute. Eine Aktion (Neustart, Log-Auszug, Nur lesen) erscheint nur, wenn die App
+  läuft, das Manifest sie anbietet und die Rolle sie darf, und nur, wenn die Frage ihr Verb nennt („Neustart Haben“). Ein Treffer öffnet die Seite oder
+  den Dialog der Aktion; ausgeführt wird erst dort, nach Bestätigung. Aktionen werden für höchstens 8 laufende Apps gesucht, die zur Frage
+  passen; wer mehr hat, grenzt mit dem App-Namen ein.
+- **Nicht**: kein „zuletzt benutzt“, kein Eintrag im Browser-Speicher, kein Katalog, kein Protokoll, keine Aktion ohne Dialog.
+
 ## Bewegung
 
 Bewegung ist nur Rückmeldung auf eine Handlung oder auf einen Zustandswechsel, den der Mensch
@@ -362,7 +381,7 @@ auslöste. Nie Dekoration, nie Dauerschleife außer dem Drehen des Ladesymbols.
 
 | Baustein | Wofür |
 | --- | --- |
-| Seitenleiste | acht Einträge in zwei Gruppen, jedes Ding hat ein Zuhause: **Betrieb** (Übersicht, Apps, Server, Kunden, Updates) und **Verwaltung** (Katalog, Protokoll, Einstellungen); Zähler nur, wo es etwas zu tun gibt (Übersicht: was Aufmerksamkeit braucht, Updates); unten das eigene Konto. Installationen heißen „Apps“, die Manifeste „Katalog“; Seiten ohne eigenen Eintrag sind Reiter ihres Bereichs (Backups bei Apps, Ereignisse, Aufträge und Änderungen im Protokoll) und markieren ihn in der Seitenleiste |
+| Seitenleiste | acht Einträge in zwei Gruppen, jedes Ding hat ein Zuhause: **Betrieb** (Übersicht, Apps, Server, Kunden, Updates) und **Verwaltung** (Katalog, Protokoll, Einstellungen); Zähler nur, wo es etwas zu tun gibt (Übersicht: was Aufmerksamkeit braucht, Updates); unten das eigene Konto. Oben das Feld „Suchen“ (Abschnitt „Kommandopalette“). Installationen heißen „Apps“, die Manifeste „Katalog“; Seiten ohne eigenen Eintrag sind Reiter ihres Bereichs (Backups bei Apps, Ereignisse, Aufträge und Änderungen im Protokoll) und markieren ihn in der Seitenleiste |
 | Seitenkopf | Titel 24/32, ein bis zwei Sätze, rechts die eine Hauptaktion (`teile/karte.tsx`) |
 | Karte | Titel 16/24, Innenabstand aus der Skala; gruppiert zusammengehörige Dinge, nie verschachtelt |
 | Reiter | Teile einer Seite (`Tabs`, der Reiter in der Adresse, wo man ihn verlinkt) oder eigene Seiten eines Bereichs als Links im selben Aussehen |
@@ -376,7 +395,7 @@ auslöste. Nie Dekoration, nie Dauerschleife außer dem Drehen des Ladesymbols.
 | Dialog | Titel, ein Satz in Text 14/20 `foreground`, was passiert; Felder; Grund; Abbrechen und Hauptaktion; Stufen siehe oben |
 | Toast | nur Bestätigungen, ein Toast zugleich |
 | Prüfzeile | Symbol, Name, Detail, Zustandswort (In Ordnung, Warnung, Störung, Unbekannt) |
-| Kommandopalette | **geplant (eigener PR)**: Strg+K oder Cmd+K öffnet eine Suche über Seiten, Apps, Server und die Aktionen, die ein Manifest anbietet; ein Treffer öffnet die Seite oder den Dialog der Aktion und führt nie selbst etwas Schreibendes aus; ohne Animation; ersetzt die Seitenleiste nicht |
+| Kommandopalette | eine Suche über Seiten, Apps, Server, Kunden und die Aktionen, die ein Manifest anbietet; ein Treffer öffnet die Seite oder den Dialog der Aktion und führt nie selbst etwas Schreibendes aus (Abschnitt „Kommandopalette“) |
 
 ## Sprache
 
@@ -415,8 +434,9 @@ Originale, keine Blogs.
 - Gesetze: Hick (1952), Fitts (1954), Miller (1956), Doherty und Thadani (IBM, 1982); die
   Schwellenwerte sind Faustregeln, im Zweifel am Bildschirm prüfen.
 - W3C: Web Content Accessibility Guidelines (WCAG) 2.2, insbesondere 1.4.1 Benutzung von Farbe,
-  1.4.3 Kontrast, 2.2.1 Zeitbegrenzung, 2.5.8 Zielgröße, 3.3.1 Fehlererkennung, 3.3.3
+  1.4.3 Kontrast, 2.1.1 Tastatur, 2.2.1 Zeitbegrenzung, 2.5.8 Zielgröße, 3.3.1 Fehlererkennung, 3.3.3
   Fehlerempfehlung, 3.3.4 Fehlervermeidung.
+- W3C: WAI-ARIA Authoring Practices Guide, Muster Combobox (mit Listbox) und Listbox mit Gruppen.
 
 ## Offene Vermerke
 
@@ -436,4 +456,5 @@ Jede Zeile ist ein geplanter Baustein-PR; mit ihm verschwindet sein **Ist** oder
 - [ ] Mehrschritt-Abläufe, Sitzungsablauf-Hinweis, „Zu tun“ auf fünf Einträge
 - [ ] Schrift: Kartentitel 16/24, Feldbeschriftung 14/20, Kennzahl 24/32, kein `uppercase`
 - [ ] Abstandsskala ohne halbe Stufen; Sie-Texte in `messages/de.json`
-- [ ] Kommandopalette; Druck-Rückmeldung `scale(0.98)`
+- [x] Kommandopalette
+- [ ] Druck-Rückmeldung `scale(0.98)`
