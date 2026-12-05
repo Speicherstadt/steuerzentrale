@@ -182,9 +182,10 @@ Regeln:
 - Auf einer Zustandsfläche sind Symbol und Titel in der Zustandsfarbe, der Fließtext in
   `foreground` (über 13:1). `muted-foreground` steht nicht auf Zustandsflächen.
 - Text mindestens 4.5:1, Symbole und Rahmen von Bedienelementen mindestens 3:1, in hell und dunkel
-  einzeln geprüft. `--muted-foreground` hell ist `#52525b` (7.0:1 und besser auf allen Flächen;
-  `#71717a` hatte nur 4.40:1 auf `accent`). Gefüllter Zerstören-Knopf: `--destructive-foreground`
-  (hell `#ffffff`, dunkel `#09090b`), weil Weiß auf `#f87171` nur etwa 2.8:1 hat.
+  einzeln geprüft (`scripts/kontrast.ts` in `bun run lint`). `--muted-foreground` hell ist
+  `#52525b` (7.0:1 und besser auf allen Flächen; `#71717a` hatte nur 4.40:1 auf `accent`).
+  Gefüllter Zerstören-Knopf: `--destructive-foreground` (hell `#ffffff`, dunkel `#09090b`), weil
+  Weiß auf `#f87171` nur etwa 2.8:1 hat.
 - Eine Zustandsfarbe je Ding, nie zwei. Höchstens ein Hauptakzent je Ansicht: der dunkle
   Hauptknopf. Keine reine Farbe `#000` oder `#fff` als Text, Zinc-Werte nehmen.
 - **`--input`** ist der Rand von Bedienelementen (Felder, umrandete Knöpfe, Combobox): hell `#71717a`
