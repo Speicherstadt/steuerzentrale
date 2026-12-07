@@ -68,6 +68,7 @@ describe("auth baseline (@speicherstadt/auth-baseline)", () => {
       );
       statuses.push(res.status);
     }
+    expect(statuses.slice(0, 5)).not.toContain(429);
     expect(statuses[5]).toBe(429);
   });
 });

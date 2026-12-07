@@ -153,7 +153,8 @@ const andereSitzungenBeenden = createAuthMiddleware(async (ctx) => {
  * Better Auth with one organization per operator, passkeys and TOTP (docs/plan.md, "Anmeldung an
  * der Zentrale"). It owns its tables and writes them on the writable connection; the Zentrale's own
  * rows (operator, membership) go through `schreiben`. Configured after Speicherstadt/soll,
- * apps/server/src/auth/auth.ts, and Speicherstadt/kennwort, apps/server/src/auth/better-auth.ts.
+ * apps/server/src/auth/auth.ts, and Speicherstadt/kennwort, apps/server/src/auth/better-auth.ts;
+ * security baseline from Speicherstadt/bausteine, packages/auth-baseline/src/baseline.ts.
  */
 const betterAuthFuer = ({ schreibDb, url, geheimnis }: AuthDeps) =>
   betterAuth({
@@ -191,6 +192,7 @@ const betterAuthFuer = ({ schreibDb, url, geheimnis }: AuthDeps) =>
       },
       { clientIpHeader: CLIENT_HEADER },
     ),
+    // plugins stay inline on betterAuth(...) so Better Auth preserves plugin endpoint types (e.g. zentraleKontoAnlegen)
     plugins: [
       passkey({
         rpID: new URL(url).hostname,
