@@ -146,4 +146,33 @@ describe("mailText", () => {
       .join("");
     expect(dekodiert).toBe("Ä".repeat(40));
   });
+
+  it("attack: strips CRLF from Subject so no forged header line can be injected", () => {
+    const text = mailText("a@b.test", {
+      ...MAIL,
+      betreff: "Alarm\r\nBcc: attacker@evil.test",
+    });
+    const kopfTeil = text.split("\r\n\r\n")[0] ?? "";
+    expect(kopfTeil).not.toMatch(/\r\nBcc:/i);
+    expect(kopfTeil).toContain("Subject: Alarm Bcc: attacker@evil.test\r\n");
+  });
+
+  it("attack: encodes ASCII subjects containing =? so RFC 2047 encoded-words cannot be spoofed", () => {
+    const text = mailText("a@b.test", {
+      ...MAIL,
+      betreff: "=?UTF-8?B?RmFrZQ==?=",
+    });
+    const betreff = /Subject: ([^\r\n]+)/.exec(text)?.[1] ?? "";
+    expect(betreff).toMatch(/^=\?UTF-8\?B\?.+\?=$/);
+    expect(Buffer.from(betreff.slice(10, -2), "base64").toString("utf8")).toBe(
+      "=?UTF-8?B?RmFrZQ==?=",
+    );
+  });
+
+  it("wraps Base64 body at 76 characters without a trailing CRLF on exact multiples", () => {
+    const text = mailText("a@b.test", { ...MAIL, text: "a".repeat(57) });
+    const koerper = text.split("\r\n\r\n")[1] ?? "";
+    expect(koerper).toHaveLength(76);
+    expect(koerper.endsWith("\r\n")).toBe(false);
+  });
 });
