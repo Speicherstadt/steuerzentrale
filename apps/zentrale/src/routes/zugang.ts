@@ -1,3 +1,4 @@
+import { createOriginCheck } from "@speicherstadt/auth-security/origin";
 import type { Handler, Hono, MiddlewareHandler } from "hono";
 import type { Auth } from "../auth/auth.ts";
 import { darf, type Recht } from "../auth/rollen.ts";
@@ -217,44 +218,32 @@ const agentWache =
   };
 
 /**
- * Whether a write with the session cookie comes from a page of another origin (docs/sicherheit.md
- * B-39): a browser sends Origin with every cross-origin write ("null" for an opaque one), so a
- * foreign value is refused; without Origin (a client that is no browser) Sec-Fetch-Site decides,
- * if the client sends it. SameSite=Lax alone lets an app under the same domain through.
- */
-const fremderUrsprung = (request: Request, ursprung: string): boolean => {
-  if (request.method === "GET" || request.method === "HEAD") return false;
-  const origin = request.headers.get("origin");
-  if (origin !== null) return origin !== ursprung;
-  const seite = request.headers.get("sec-fetch-site");
-  return seite !== null && seite !== "same-origin" && seite !== "none";
-};
-
-/**
  * The guard of one route; the role comes from `mitglieder`, so a removed member loses access at
- * once. `ursprung` is the interface's origin (STEUERZENTRALE_URL), the only one a write may come from.
+ * once. `ursprung` is the interface's origin (STEUERZENTRALE_URL), the only one a write may come
+ * from (docs/sicherheit.md B-28; checked via @speicherstadt/auth-security/origin).
  */
-export const wache =
-  (auth: Auth, db: Db, socketAdresse: SocketAdresse, ursprung: string) =>
-  (zugang: Zugang): MiddlewareHandler<Anfrage> =>
-  async (c, next) => {
-    if (zugang.art === "oeffentlich" || zugang.art === "better-auth") return next();
-    if (zugang.art === "agent") return agentWache(db, socketAdresse)(c, next);
-    if (fremderUrsprung(c.req.raw, ursprung)) return c.json({ fehler: "fremder_ursprung" }, 403);
-    const sitzung = await auth.sitzung(c.req.raw.headers);
-    if (!sitzung) return c.json({ fehler: "nicht_angemeldet" }, 401);
-    c.set("nutzerId", sitzung.nutzerId);
-    if (zugang.art === "einrichtung") return next();
-    if (!zweiterFaktorVorhanden(faktorenVon(db, sitzung.nutzerId)))
-      return c.json({ fehler: "zweiter_faktor_fehlt" }, 403);
-    const betreiberId = betreiberDerSitzung(db, sitzung);
-    const mitglied = betreiberId ? mitgliedVon(db, betreiberId, sitzung.nutzerId) : undefined;
-    if (!mitglied) return c.json({ fehler: "kein_betreiber" }, 403);
-    if (!darf(mitglied.rolle, zugang.recht)) return c.json({ fehler: "keine_berechtigung" }, 403);
-    c.set("betreiberId", mitglied.betreiberId);
-    c.set("rolle", mitglied.rolle);
-    return next();
-  };
+export const wache = (auth: Auth, db: Db, socketAdresse: SocketAdresse, ursprung: string) => {
+  const ursprungPruefen = createOriginCheck({ allowed: [ursprung] });
+  return (zugang: Zugang): MiddlewareHandler<Anfrage> =>
+    async (c, next) => {
+      if (zugang.art === "oeffentlich" || zugang.art === "better-auth") return next();
+      if (zugang.art === "agent") return agentWache(db, socketAdresse)(c, next);
+      if (!ursprungPruefen(c.req.raw).ok) return c.json({ fehler: "fremder_ursprung" }, 403);
+      const sitzung = await auth.sitzung(c.req.raw.headers);
+      if (!sitzung) return c.json({ fehler: "nicht_angemeldet" }, 401);
+      c.set("nutzerId", sitzung.nutzerId);
+      if (zugang.art === "einrichtung") return next();
+      if (!zweiterFaktorVorhanden(faktorenVon(db, sitzung.nutzerId)))
+        return c.json({ fehler: "zweiter_faktor_fehlt" }, 403);
+      const betreiberId = betreiberDerSitzung(db, sitzung);
+      const mitglied = betreiberId ? mitgliedVon(db, betreiberId, sitzung.nutzerId) : undefined;
+      if (!mitglied) return c.json({ fehler: "kein_betreiber" }, 403);
+      if (!darf(mitglied.rolle, zugang.recht)) return c.json({ fehler: "keine_berechtigung" }, 403);
+      c.set("betreiberId", mitglied.betreiberId);
+      c.set("rolle", mitglied.rolle);
+      return next();
+    };
+};
 
 export type Registrar = (name: RoutenName, handler: Handler<Anfrage>) => void;
 

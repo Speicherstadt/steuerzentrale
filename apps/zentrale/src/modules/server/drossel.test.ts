@@ -22,16 +22,20 @@ describe("drossel", () => {
 });
 
 describe("drosselSchluessel", () => {
-  it("counts an IPv6 address by its /64", () => {
+  it("counts an IPv6 address by its /64 in canonical RFC 5952 form", () => {
     expect(drosselSchluessel("2001:db8:1:2::1")).toBe("2001:db8:1:2::/64");
     expect(drosselSchluessel("2001:0db8:0001:0002:ffff:eeee:dddd:cccc")).toBe("2001:db8:1:2::/64");
-    expect(drosselSchluessel("2001:db8::1")).toBe("2001:db8:0:0::/64");
-    expect(drosselSchluessel("::1")).toBe("0:0:0:0::/64");
+    expect(drosselSchluessel("2001:db8::1")).toBe("2001:db8::/64");
+    expect(drosselSchluessel("::1")).toBe("::/64");
   });
 
   it("keeps an IPv4 address, also IPv4-mapped", () => {
     expect(drosselSchluessel("198.51.100.7")).toBe("198.51.100.7");
     expect(drosselSchluessel("::ffff:198.51.100.7")).toBe("198.51.100.7");
+  });
+
+  it("attack: maps hex IPv4-mapped IPv6 to the same IPv4 bucket", () => {
+    expect(drosselSchluessel("::ffff:c633:6407")).toBe("198.51.100.7");
   });
 
   it("leaves what is no address as it is", () => {

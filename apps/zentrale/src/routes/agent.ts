@@ -61,8 +61,7 @@ export const agentRouten = (
   });
 
   route("POST /api/v1/agent/beitreten", async (c) => {
-    const adresse =
-      clientAdresse(deps.socketAdresse(c.req.raw, c.env), c.req.header("x-forwarded-for")) ?? "";
+    const adresse = clientAdresse(c.req.raw.headers, deps.socketAdresse(c.req.raw, c.env)) ?? "";
     if (!begrenzt(drosselSchluessel(adresse), deps.now()))
       return c.json({ fehler: "zu_viele_versuche" }, 429);
     const anfrage = BeitrittAnfrage.safeParse(await koerper(c));

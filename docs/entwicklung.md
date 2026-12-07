@@ -171,8 +171,9 @@ Verhalten.
 
 `bun run lint` prüft, dass jede Laufzeit-Abhängigkeit in `allowed-dependencies.json` steht, mit Grund und der dort
 festgelegten Hauptversion (TanStack Router 2, Query 6, Solid 2), dass keines der verbotenen Pakete aus Solid 1
-auftaucht und dass kein Code Muster aus Solid 1.x nutzt. Die Oberfläche ist Solid 2.0; dessen Doku liegt als Kopie
-in `docs/solid-2.0/` (Einstieg: `MIGRATION.md`).
+auftaucht und dass kein Code Muster aus Solid 1.x nutzt. Für gemeinsame Bausteine (`@speicherstadt/*`) sind neben
+exakten Registry-Versionen auch gepinnte Release-Tarballs aus `Speicherstadt/bausteine` erlaubt. Die Oberfläche ist
+Solid 2.0; dessen Doku liegt als Kopie in `docs/solid-2.0/` (Einstieg: `MIGRATION.md`).
 
 `bun add` installiert das `latest` von npm, für TanStack Router und Query noch die Linie für Solid 1: die Version
 nennen (`bun add @tanstack/solid-router@2.0.0-rc.11 --exact`).

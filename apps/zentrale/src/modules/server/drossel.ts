@@ -1,4 +1,4 @@
-import { isIPv6 } from "node:net";
+import { rateLimitKey } from "@speicherstadt/auth-security/ip";
 
 /**
  * A rate limit (BAULISTE.md Z-302, refined in Z-303): at most `grenze` attempts per key in a window
@@ -36,18 +36,4 @@ export const drossel = (grenze: number, fensterMs: number, hoechstens = 10_000):
  * IPv6 address by its /64, the smallest network a provider hands out; otherwise one client could
  * try with every address of its network
  */
-export const drosselSchluessel = (adresse: string): string => {
-  const v4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(adresse);
-  if (v4) return v4[1] ?? adresse;
-  if (!isIPv6(adresse)) return adresse;
-  const [vorne = "", hinten = ""] = adresse.toLowerCase().split("::");
-  const links = vorne === "" ? [] : vorne.split(":");
-  const rechts = hinten === "" ? [] : hinten.split(":");
-  const gruppen = adresse.includes("::")
-    ? [...links, ...Array(8 - links.length - rechts.length).fill("0"), ...rechts]
-    : links;
-  return `${gruppen
-    .slice(0, 4)
-    .map((g) => Number.parseInt(g, 16).toString(16))
-    .join(":")}::/64`;
-};
+export const drosselSchluessel = (adresse: string): string => rateLimitKey(adresse) ?? adresse;

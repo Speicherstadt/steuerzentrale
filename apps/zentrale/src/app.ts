@@ -86,12 +86,12 @@ const AUTH_BASIS = "/api/auth";
 const betterAuthRoute = (deps: AppDeps) => (c: Context<Anfrage>) => {
   const pfad = new URL(c.req.url).pathname.slice(AUTH_BASIS.length);
   if (!(`${c.req.method} ${pfad}` in AUTH_PFADE)) return c.json({ fehler: "nicht_gefunden" }, 404);
-  const headers = new Headers(c.req.raw.headers);
-  headers.delete(CLIENT_HEADER);
+  const anfrage = new Request(c.req.raw);
+  anfrage.headers.delete(CLIENT_HEADER);
   const socket = deps.socketAdresse(c.req.raw, c.env);
-  const adresse = clientAdresse(socket, headers.get("x-forwarded-for"));
-  if (adresse) headers.set(CLIENT_HEADER, adresse);
-  return deps.auth.handler(new Request(c.req.raw, { headers }));
+  const adresse = clientAdresse(anfrage.headers, socket);
+  if (adresse) anfrage.headers.set(CLIENT_HEADER, adresse);
+  return deps.auth.handler(anfrage);
 };
 
 /** The HTTP app of the Zentrale; routes stay thin, logic lives in src/modules (docs/plan.md) */
