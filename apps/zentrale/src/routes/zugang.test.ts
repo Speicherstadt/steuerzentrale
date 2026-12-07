@@ -134,6 +134,22 @@ describe("a write from a page of another origin", () => {
       });
     }
   });
+
+  it("attack: refuses Sec-Fetch-Site same-site/cross-site and foreign Referer without Origin", async () => {
+    const { pfad, init } = anfrage("POST /api/v1/kunden");
+    for (const headers of [
+      { "sec-fetch-site": "same-site" },
+      { "sec-fetch-site": "cross-site" },
+      { origin: "", referer: "https://app.kunde.example/form" },
+    ]) {
+      const { status, daten } = await personen.inhaber.json(pfad, { ...init, headers });
+      expect({ headers, status, daten }).toEqual({
+        headers,
+        status: 403,
+        daten: { fehler: "fremder_ursprung" },
+      });
+    }
+  });
 });
 
 describe("the public routes", () => {

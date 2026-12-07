@@ -10,9 +10,10 @@
   },
   "dependencies": {
     "@better-auth/passkey": "1.7.26",
+    "@peculiar/x509": "1.14.3",
+    "@speicherstadt/auth-security": "https://github.com/Speicherstadt/bausteine/releases/download/auth-security-v0.2.11/auth-security.tgz",
     "@steuerzentrale/manifest": "workspace:*",
     "@steuerzentrale/planung": "workspace:*",
-    "@peculiar/x509": "1.14.3",
     "@steuerzentrale/protokoll": "workspace:*",
     "better-auth": "1.7.26",
     "drizzle-orm": "0.45.4",

@@ -19,6 +19,22 @@ export type Workspace = { dir: string; dependencies: Record<string, string> | [s
 
 const isWorkspacePackage = (version: string) => version.startsWith("workspace:");
 const EXACT_VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+const BAUSTEINE_TARBALL =
+  /^https:\/\/github\.com\/Speicherstadt\/bausteine\/releases\/download\/([a-z0-9-]+)-v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\/([a-z0-9-]+)\.tgz$/;
+
+/**
+ * Exact semver version of a dependency: either a plain registry version, or for
+ * `@speicherstadt/<pkg>` a pinned release tarball from Speicherstadt/bausteine whose tag and file
+ * name match `<pkg>`.
+ */
+const pinnedVersion = (name: string, version: string): string | undefined => {
+  if (EXACT_VERSION.test(version)) return version;
+  if (!name.startsWith("@speicherstadt/")) return undefined;
+  const pkg = name.slice("@speicherstadt/".length);
+  const match = BAUSTEINE_TARBALL.exec(version);
+  if (!match || match[1] !== pkg || match[3] !== pkg) return undefined;
+  return match[2];
+};
 
 /** What is wrong with one dependency of one workspace, or nothing */
 const problemOf = (
@@ -26,15 +42,15 @@ const problemOf = (
   dir: string,
   [name, version]: [string, string],
 ): string | undefined => {
-  if (!EXACT_VERSION.test(version))
-    return `${dir}: ${name}@${version} is not an exact registry version`;
+  const pinned = pinnedVersion(name, version);
+  if (pinned === undefined) return `${dir}: ${name}@${version} is not an exact registry version`;
   const entry = allowlist.packages[name];
   if (!entry) return `${dir}: ${name} is not in allowed-dependencies.json`;
   if (entry.reason.trim() === "")
     return `${dir}: ${name} has no reason in allowed-dependencies.json`;
   if (!entry.workspaces.includes(dir))
     return `${dir}: ${name} is allowed only in ${entry.workspaces.join(", ")}`;
-  if (entry.major !== undefined && Number(version.split(".")[0]) !== entry.major)
+  if (entry.major !== undefined && Number(pinned.split(".")[0]) !== entry.major)
     return `${dir}: ${name}@${version} is not major ${entry.major} (allowed-dependencies.json: ${entry.reason})`;
   return undefined;
 };

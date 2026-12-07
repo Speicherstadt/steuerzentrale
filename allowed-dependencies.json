@@ -39,6 +39,11 @@
       "workspaces": ["apps/zentrale"],
       "major": 1
     },
+    "@speicherstadt/auth-security": {
+      "reason": "Shared Speicherstadt security primitives (client IP behind trusted proxies, canonical IP/CIDR rate-limit keys, CSRF origin check) from Speicherstadt/bausteine; zero dependencies, AGPL-3.0-only",
+      "workspaces": ["apps/zentrale"],
+      "major": 0
+    },
     "solid-js": {
       "reason": "Solid 2, the UI of the Zentrale, as in Kennwort and Soll",
       "workspaces": ["packages/ui", "apps/web"],
