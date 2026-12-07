@@ -39,6 +39,11 @@
       "workspaces": ["apps/zentrale"],
       "major": 1
     },
+    "@speicherstadt/auth-baseline": {
+      "reason": "Shared Speicherstadt security baseline for Better Auth (password bounds 12-128, mandatory rate limits, client IP header enforcement, blocked /update-user and /change-email, no implicit account linking or stored provider tokens, safe logger) from Speicherstadt/bausteine; zero runtime dependencies (peer: better-auth), AGPL-3.0-only",
+      "workspaces": ["apps/zentrale"],
+      "major": 0
+    },
     "@speicherstadt/auth-security": {
       "reason": "Shared Speicherstadt security primitives (client IP behind trusted proxies, canonical IP/CIDR rate-limit keys, CSRF origin check) from Speicherstadt/bausteine; zero dependencies, AGPL-3.0-only",
       "workspaces": ["apps/zentrale"],

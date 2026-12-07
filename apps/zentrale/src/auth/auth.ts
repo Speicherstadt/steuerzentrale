@@ -1,4 +1,5 @@
 import { passkey } from "@better-auth/passkey";
+import { withBaseline } from "@speicherstadt/auth-baseline";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import {
@@ -156,39 +157,40 @@ const andereSitzungenBeenden = createAuthMiddleware(async (ctx) => {
  */
 const betterAuthFuer = ({ schreibDb, url, geheimnis }: AuthDeps) =>
   betterAuth({
-    appName: "Steuerzentrale",
-    baseURL: url,
-    basePath: "/api/auth",
-    secret: geheimnis,
-    trustedOrigins: [new URL(url).origin],
-    database: drizzleAdapter(schreibDb.verbindung, {
-      provider: "sqlite",
-      schema: authSchema,
-      transaction: false,
-    }),
-    emailAndPassword: {
-      enabled: true,
-      disableSignUp: true,
-      minPasswordLength: 12,
-      maxPasswordLength: 128,
-    },
-    // whoever holds the Zentrale holds every customer: a working day, renewed while in use
-    session: { expiresIn: 60 * 60 * 12, updateAge: 60 * 60 },
-    rateLimit: {
-      enabled: true,
-      storage: "memory",
-      window: 60,
-      max: 100,
-      customRules: {
-        "/sign-in/email": { window: 60, max: 5 },
-        "/two-factor/*": { window: 60, max: 5 },
-        "/passkey/verify-authentication": { window: 60, max: 10 },
-        "/passkey/generate-authenticate-options": { window: 60, max: 20 },
+    ...withBaseline(
+      {
+        appName: "Steuerzentrale",
+        baseURL: url,
+        basePath: "/api/auth",
+        secret: geheimnis,
+        trustedOrigins: [new URL(url).origin],
+        database: drizzleAdapter(schreibDb.verbindung, {
+          provider: "sqlite",
+          schema: authSchema,
+          transaction: false,
+        }),
+        emailAndPassword: {
+          enabled: true,
+          disableSignUp: true,
+        },
+        // whoever holds the Zentrale holds every customer: a working day, renewed while in use
+        session: { expiresIn: 60 * 60 * 12, updateAge: 60 * 60 },
+        rateLimit: {
+          storage: "memory",
+          window: 60,
+          max: 100,
+          customRules: {
+            "/sign-in/email": { window: 60, max: 5 },
+            "/two-factor/*": { window: 60, max: 5 },
+            "/passkey/verify-authentication": { window: 60, max: 10 },
+            "/passkey/generate-authenticate-options": { window: 60, max: 20 },
+          },
+        },
+        telemetry: { enabled: false },
+        hooks: { before: passkeyErstNachTotp, after: andereSitzungenBeenden },
       },
-    },
-    advanced: { ipAddress: { ipAddressHeaders: [CLIENT_HEADER] } },
-    telemetry: { enabled: false },
-    hooks: { before: passkeyErstNachTotp, after: andereSitzungenBeenden },
+      { clientIpHeader: CLIENT_HEADER },
+    ),
     plugins: [
       passkey({
         rpID: new URL(url).hostname,

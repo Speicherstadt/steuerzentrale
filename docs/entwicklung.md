@@ -59,8 +59,8 @@ starten den Nachbau `apps/zentrale/src/testhilfen/cloudflare.ts`, die E2E-Tests 
 `STEUERZENTRALE_CLOUDFLARE_API` lenkt die Zentrale dorthin; die Variable nimmt nur eine Adresse auf
 localhost an ([Adressen und DNS](dns.md)).
 
-Anmeldung und Rollen: `apps/zentrale/src/auth/` (Better Auth mit Organisationen, Passkeys und TOTP;
-Rollen als Zugriffssteuerung des Organization-Plugins in `rollen.ts`). Jede Route steht mit ihrem
+Anmeldung und Rollen: `apps/zentrale/src/auth/` (Better Auth über `@speicherstadt/auth-baseline`, mit
+Organisationen, Passkeys und TOTP; Rollen als Zugriffssteuerung des Organization-Plugins in `rollen.ts`). Jede Route steht mit ihrem
 Recht in `apps/zentrale/src/routes/zugang.ts` (`ROUTEN`) und wird nur darüber angelegt; `zugang.test.ts`
 fragt jede Route in jeder Rolle ab. Eine neue Route braucht dort einen Eintrag, sonst ist der Test rot.
 Von Better Auths eigenen Pfaden unter `/api/auth` sind nur die in `AUTH_PFADE` erreichbar. Better Auth
