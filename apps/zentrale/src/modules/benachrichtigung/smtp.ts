@@ -1,5 +1,6 @@
 import { connect as tcp } from "node:net";
 import { connect as tls } from "node:tls";
+import { base64Text, headerValue } from "@speicherstadt/mail/encoding";
 
 /*
  * A small SMTP client for the notifications (BAULISTE.md Z-703; RFC 5321, RFC 3207 STARTTLS,
@@ -110,27 +111,16 @@ const befehl = async (l: Leitung, zeile: string, schritt: string, codes: number[
 
 const b64 = (text: string) => Buffer.from(text, "utf8").toString("base64");
 
-/** A header value in UTF-8 per RFC 2047, as one encoded word per 45 bytes */
-const kodiert = (text: string): string => {
-  if (/^[\x20-\x7e]*$/.test(text)) return text;
-  const bytes = Buffer.from(text, "utf8");
-  const stuecke: string[] = [];
-  for (let i = 0; i < bytes.length; ) {
-    let ende = Math.min(i + 45, bytes.length);
-    // never cut inside a character: back to the start of a UTF-8 sequence
-    while (ende < bytes.length && ((bytes[ende] ?? 0) & 0xc0) === 0x80) ende -= 1;
-    stuecke.push(`=?UTF-8?B?${bytes.subarray(i, ende).toString("base64")}?=`);
-    i = ende;
-  }
-  return stuecke.join("\r\n ");
-};
-
-/** The message as sent after DATA: headers, a blank line, the body as base64 in lines of 76 */
+/**
+ * The message as sent after DATA: headers, a blank line, the body as base64 in lines of 76.
+ * Header and body encoding come from Speicherstadt/bausteine (`@speicherstadt/mail/encoding`,
+ * packages/mail/src/encoding.ts).
+ */
 export const mailText = (absender: string, mail: Mail): string => {
   const kopf = {
     From: absender,
     To: mail.an,
-    Subject: kodiert(mail.betreff),
+    Subject: headerValue(mail.betreff),
     Date: new Date(mail.datum).toUTCString().replace("GMT", "+0000"),
     "Message-ID": `<${mail.nachrichtId}>`,
     "MIME-Version": "1.0",
@@ -140,7 +130,7 @@ export const mailText = (absender: string, mail: Mail): string => {
     ...mail.kopf,
   };
   const zeilen = Object.entries(kopf).map(([name, wert]) => `${name}: ${wert}`);
-  const text = b64(mail.text.replace(/\r?\n/g, "\r\n")).replace(/(.{76})/g, "$1\r\n");
+  const text = base64Text(mail.text);
   return `${zeilen.join("\r\n")}\r\n\r\n${text}`;
 };
 

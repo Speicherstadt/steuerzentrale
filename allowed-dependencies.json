@@ -49,6 +49,11 @@
       "workspaces": ["apps/zentrale"],
       "major": 0
     },
+    "@speicherstadt/mail": {
+      "reason": "Shared Speicherstadt RFC 2047 header encoding (with CRLF and encoded-word injection protection) and RFC 2045 Base64 body wrapping for the Zentrale's own SMTP client, from Speicherstadt/bausteine; zero dependencies, AGPL-3.0-only",
+      "workspaces": ["apps/zentrale"],
+      "major": 0
+    },
     "solid-js": {
       "reason": "Solid 2, the UI of the Zentrale, as in Kennwort and Soll",
       "workspaces": ["packages/ui", "apps/web"],
