@@ -220,7 +220,7 @@ const agentWache =
 /**
  * The guard of one route; the role comes from `mitglieder`, so a removed member loses access at
  * once. `ursprung` is the interface's origin (STEUERZENTRALE_URL), the only one a write may come
- * from (docs/sicherheit.md B-39; checked via @speicherstadt/auth-security/origin).
+ * from (docs/sicherheit.md B-28; checked via @speicherstadt/auth-security/origin).
  */
 export const wache = (auth: Auth, db: Db, socketAdresse: SocketAdresse, ursprung: string) => {
   const ursprungPruefen = createOriginCheck({ allowed: [ursprung] });
