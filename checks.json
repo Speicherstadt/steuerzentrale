@@ -21,6 +21,25 @@
       "apps/web/src/demo/**"
     ]
   },
+  "let": {
+    "exclude": [
+      "**/*.test.*",
+      "**/*.spec.*",
+      "**/e2e/**",
+      "**/tests/**",
+      "**/test/**",
+      "**/*.gen.ts",
+      "**/*.d.ts",
+      "**/paraglide/**",
+      "**/node_modules/**",
+      "**/testhilfen/**",
+      "**/test*.{ts,tsx}",
+      "apps/web/src/rahmen/palette-test-hilfen.ts",
+      "apps/web/src/seiten/speicherstand-hilfen.tsx",
+      "packages/protokoll/src/beispiele-v1.ts"
+    ],
+    "requireList": true
+  },
   "pages": {
     "routeTree": "apps/web/src/routeTree.gen.ts",
     "specs": ["e2e/accessibility.spec.ts"]
