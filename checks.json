@@ -35,7 +35,8 @@
       "**/testhilfen/**",
       "**/test*.{ts,tsx}",
       "apps/web/src/rahmen/palette-test-hilfen.ts",
-      "apps/web/src/seiten/speicherstand-hilfen.tsx"
+      "apps/web/src/seiten/speicherstand-hilfen.tsx",
+      "packages/protokoll/src/beispiele-v1.ts"
     ],
     "requireList": true
   },
