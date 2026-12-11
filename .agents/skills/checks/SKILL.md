@@ -19,8 +19,8 @@ shellcheck --shell=sh install/install.sh   # wenn install/ geändert ist
 ```
 
 Die geteilten Prüfungen aus firsttris/workflows (`checks.json`: Dateien über 400 Zeilen, Funktionen über 80,
-Zyklen zwischen Paketen, Texte, jede Route in `e2e/accessibility.spec.ts`) installiert die CI ohne Eintrag in
-`bun.lock`:
+Zyklen zwischen Paketen, kein `let` außerhalb von `.checks/let.txt`, Texte, jede Route in
+`e2e/accessibility.spec.ts`) installiert die CI ohne Eintrag in `bun.lock`:
 
 ```sh
 bun add --dev --no-save "github:firsttris/workflows#v1" && bunx checks && bunx checks pr

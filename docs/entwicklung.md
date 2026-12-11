@@ -140,7 +140,9 @@ Clean Code, funktional geschrieben: klare Namen, kleine Funktionen, die eine Sac
 übergeben, keine Doppelungen und kein toter Code, Kommentare sagen warum; keine Klassen, keine Vererbung, keine
 Klassenhierarchien. Reine Funktionen, die Daten nehmen und Daten zurückgeben, Seiteneffekte am Rand; Fehler als Werte.
 Eine Datei tut eine Sache: über ~400 Zeilen wird sie geteilt, eine Funktion über ~80. Ein Refactor ändert kein
-Verhalten.
+Verhalten. Kein `let` im Produktionscode (Tests und Testhilfen ausgenommen): zuerst eine Funktion extrahieren, die
+den Wert zurückgibt, sonst `const` mit Ausdrücken, map/filter/reduce oder Array.from. Mutation über Umwege, etwa ein
+leeres `{} as …`, das später `Object.assign` oder Zuweisungen füllen, ersetzt `const` nicht.
 
 ### Besonderheiten der Steuerzentrale { #besonderheiten }
 
