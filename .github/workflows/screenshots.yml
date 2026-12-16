@@ -1,7 +1,9 @@
 # The pictures of README.md and docs/ (docs/assets/screenshots/): the demo build with its fixtures
 # (e2e/screenshots/screenshots.shot.ts, playwright.screenshots.config.ts), German, light and dark,
-# desktop and phone, at deviceScaleFactor 2, turned into WebP. Only by hand
-# (Actions → Update screenshots → Run workflow), never in CI.
+# desktop and phone, at deviceScaleFactor 2, turned into WebP. Runs after each successful release,
+# but only if something that shapes the pictures changed since the last ones (job due); otherwise the
+# run ends after a few seconds without a commit. Started by hand (Actions → Update screenshots → Run
+# workflow) it always takes pictures. Never on a pull request.
 #
 # As in Kennwort: the workflow commits changed pictures straight to main as "Screenshots erneuert".
 # The ruleset on main refuses pushes with GITHUB_TOKEN; the deploy key BUMP_DEPLOY_KEY is on its
@@ -10,6 +12,9 @@ name: Update screenshots
 
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
 
 permissions:
   contents: read
@@ -19,7 +24,56 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Whether pictures are due, as job due in firsttris/workflows .github/workflows/screenshots.yml:
+  # by hand always; after a release only if it succeeded and something under WATCH changed since the
+  # last commit to the pictures. Without this brake every release would take all pictures again.
+  due:
+    # workflow_run goes by the name, which a workflow from a fork can carry too: never after a pull request
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.event != 'pull_request_target')
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.due.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name != 'workflow_dispatch'
+        with:
+          # The history without file contents, to find the last commit with pictures
+          fetch-depth: 0
+          filter: blob:none
+      - id: due
+        env:
+          EVENT: ${{ github.event_name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          PICTURES: docs/assets/screenshots
+          # What the pictures show: the web app and the packages it builds on, its texts, the demo's
+          # apps from manifeste/ (apps/web/src/demo/manifeste.ts) and the shots themselves
+          WATCH: |
+            apps/web
+            packages
+            messages
+            project.inlang
+            manifeste
+            e2e/screenshots
+            playwright.screenshots.config.ts
+        run: |
+          set -euo pipefail
+          due() { echo "run=$1" >> "$GITHUB_OUTPUT"; echo "$2" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          if [[ "$EVENT" == workflow_dispatch ]]; then due true "Started by hand: pictures."; exit 0; fi
+          if [[ "$CONCLUSION" != success ]]; then due false "Release ended with $CONCLUSION: no pictures."; exit 0; fi
+          mapfile -t watch < <(printf '%s\n' "$WATCH" | sed '/^[[:space:]]*$/d')
+          last=$(git log -1 --format=%H -- "$PICTURES")
+          if [[ -z "$last" ]]; then due true "No pictures yet: pictures."; exit 0; fi
+          if git diff --quiet "$last" HEAD -- "${watch[@]}"; then
+            due false "Nothing that shapes the pictures changed since ${last:0:7}: no pictures."
+          else
+            due true "Changed since ${last:0:7}: pictures."
+          fi
+
   screenshots:
+    needs: due
+    if: needs.due.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

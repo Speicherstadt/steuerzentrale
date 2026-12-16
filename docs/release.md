@@ -69,5 +69,7 @@ Zentrale. Der Workflow `Docs` baut sie mit `bun run --cwd apps/web build:demo` b
 Oberfläche oder Texten neu und legt sie unter
 `/steuerzentrale/demo/` neben die Doku.
 
-Die Bilder in README und Doku (`docs/assets/screenshots/`) entstehen aus derselben Demo:
-**Actions → Update screenshots → Run workflow**, lokal `bun run screenshots`.
+Die Bilder in README und Doku (`docs/assets/screenshots/`) entstehen aus derselben Demo, nach jedem
+erfolgreichen Release von selbst, wenn sich seit den letzten Bildern etwas geändert hat, das sie zeigen (Oberfläche,
+Pakete, Texte, Manifeste, die Aufnahmen selbst). Zwischendurch: **Actions → Update screenshots → Run workflow**
+(macht immer Bilder), lokal `bun run screenshots`.

@@ -83,8 +83,8 @@ Mitziehen, was die Änderung berührt, im selben Pull Request, und nur das:
 - `README.md`, wenn eine Funktion, die Nutzer sehen, dazukommt, sich ändert oder wegfällt;
 - die Texte in `messages/de.json` und `messages/en.json`;
 - die Demodaten in `apps/web/src/demo/`, wenn sich die API ändert;
-- nach einer Änderung am Aussehen die Screenshots: **Actions → Update screenshots → Run workflow**, dann die neuen
-  Bilder ansehen.
+- nach einer Änderung am Aussehen die Screenshots: Sie laufen nach dem nächsten Release von selbst; wer sie eher
+  braucht: **Actions → Update screenshots → Run workflow**. Danach die neuen Bilder ansehen.
 
 Dazu: jede berührte Datei sauberer hinterlassen, ohne das Verhalten zu ändern, und unter „Aufgeräumt“ nennen; Issues
 mit `Umgesetzt #…` oder `Refs #…`, nie `Closes`/`Fixes`; Prüfungen grün vor jedem Push (Skill `checks`),
