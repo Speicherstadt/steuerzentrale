@@ -9,9 +9,7 @@ import {
   kuerzel,
   namen,
   rolle,
-  schlaf,
   stand,
-  suche,
   taste,
   tippe,
 } from "./palette-test-hilfen.ts";
@@ -23,11 +21,11 @@ einrichten();
 const mitNurLesen = () =>
   installationenQuelleEinsetzen({
     ...stand.apps,
-    installation: async (id) => {
-      const r = await stand.apps.installation(id);
-      return r.ok
-        ? { ...r, daten: { ...r.daten, aktionen: { ...r.daten.aktionen, nur_lesen: true } } }
-        : r;
+    liste: async () => {
+      const r = await stand.apps.liste();
+      if (!r.ok) return r;
+      const daten = r.daten.map((i) => ({ ...i, aktionen: { ...i.aktionen, nur_lesen: true } }));
+      return { ...r, daten };
     },
   });
 
@@ -35,7 +33,7 @@ describe("actions", () => {
   it("offers the restart for a running app that the query names", async () => {
     await oeffne("/");
     kuerzel();
-    await suche("neustart");
+    await tippe("neustart");
     const gruppe = [...document.querySelectorAll('dialog[open] [role="group"]')].find((g) =>
       g.textContent?.startsWith("Aktionen"),
     );
@@ -48,42 +46,28 @@ describe("actions", () => {
     mitNurLesen();
     await oeffne("/");
     kuerzel();
-    await suche("nur lesen");
+    await tippe("nur lesen");
     expect(namen()).toContain("Nur lesen");
     kuerzel();
     rolle("mitglied");
     kuerzel();
-    await suche("nur lesen");
+    await tippe("nur lesen");
     expect(namen()).not.toContain("Nur lesen");
-    await suche("neustart");
+    await tippe("neustart");
     expect(namen()).toContain("Neustart");
-    await suche("log");
+    await tippe("log");
     expect(namen()).toContain("Log-Auszug");
   });
 
-  it("asks each app's manifest once while open, and again after reopening", async () => {
-    const gelesen: string[] = [];
-    installationenQuelleEinsetzen({
-      ...stand.apps,
-      installation: (id) => {
-        gelesen.push(id);
-        return stand.apps.installation(id);
-      },
-    });
+  it("takes the actions from the list, without a request for an app (#110)", async () => {
     await oeffne("/");
+    const einzeln = vi.spyOn(installationenQuelle(), "installation");
     kuerzel();
-    await warten();
-    const davor = gelesen.length;
-    await suche("neustart");
-    const erst = gelesen.length - davor;
-    expect(erst).toBeGreaterThan(0);
-    expect(erst).toBeLessThanOrEqual(8);
-    await suche("neustar");
-    expect(gelesen).toHaveLength(davor + erst);
-    kuerzel();
-    kuerzel();
-    await suche("neustart");
-    expect(gelesen.length - davor).toBeGreaterThanOrEqual(2 * erst);
+    await tippe("neustart");
+    expect(namen()).toContain("Neustart");
+    await tippe("log");
+    expect(namen()).toContain("Log-Auszug");
+    expect(einzeln).not.toHaveBeenCalled();
   });
 
   it("writes nothing for a hit: the dialog of the page opens, and only 'Ausführen' makes the job", async () => {
@@ -91,7 +75,7 @@ describe("actions", () => {
     const schreiben = vi.spyOn(installationenQuelle(), "aktion");
     kuerzel();
     const kunde = demo.kunden.find((k) => k.id === "atelier-nord")?.name ?? "";
-    await suche(`neustart ${kunde}`);
+    await tippe(`neustart ${kunde}`);
     expect(namen()[0]).toBe("Neustart");
     taste(feld() as HTMLElement, "Enter");
     await warten();
@@ -111,26 +95,6 @@ describe("actions", () => {
 });
 
 describe("closing", () => {
-  it("reads no manifest after closing, when the typing had not rested yet", async () => {
-    const gelesen: string[] = [];
-    installationenQuelleEinsetzen({
-      ...stand.apps,
-      installation: (id) => {
-        gelesen.push(id);
-        return stand.apps.installation(id);
-      },
-    });
-    await oeffne("/");
-    kuerzel();
-    await warten();
-    const davor = gelesen.length;
-    await tippe("neustart");
-    kuerzel();
-    await schlaf(400);
-    await warten();
-    expect(gelesen).toHaveLength(davor);
-  });
-
   it("does not offer a role from a late answer of an earlier opening", async () => {
     mitNurLesen();
     let spaet: (r: { ok: true; status: number; daten: "inhaber" }) => void = () => {};
@@ -151,7 +115,7 @@ describe("closing", () => {
     expect(lesungen).toBe(2);
     spaet({ ok: true, status: 200, daten: "inhaber" });
     await warten();
-    await suche("nur lesen");
+    await tippe("nur lesen");
     expect(namen()).not.toContain("Nur lesen");
   });
 
@@ -165,11 +129,11 @@ describe("closing", () => {
     );
     await oeffne("/");
     kuerzel();
-    await suche("nur lesen");
+    await tippe("nur lesen");
     expect(namen()).toContain("Nur lesen");
     kuerzel();
     kuerzel();
-    await suche("nur lesen");
+    await tippe("nur lesen");
     expect(lesungen).toBe(2);
     expect(namen()).not.toContain("Nur lesen");
   });
@@ -178,7 +142,7 @@ describe("closing", () => {
     const name = demo.kunden[0]?.name ?? "";
     await oeffne("/");
     kuerzel();
-    await suche(name);
+    await tippe(name);
     const palette = feld()?.closest("dialog");
     expect(palette?.textContent).toContain(name);
     kuerzel();

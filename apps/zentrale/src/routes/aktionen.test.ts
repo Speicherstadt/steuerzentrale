@@ -1,6 +1,7 @@
 import { AKTIONS_AUFTRAEGE } from "@steuerzentrale/manifest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { auditLog, auftraege } from "../db/schema.ts";
+import { auditLog, auftraege, installationen } from "../db/schema.ts";
+import { schreiben } from "../modules/audit/index.ts";
 import { logAuszugAnnehmen } from "../modules/auftraege/log-auszug.ts";
 import { kundeAnlegen, serverMitAgent } from "../testhilfen/installationen-api.ts";
 import { allesErledigt as erledigt, laufendeInstallation } from "../testhilfen/laufend.ts";
@@ -69,6 +70,36 @@ describe("the actions of an installation", () => {
       log_auszug: true,
       nur_lesen: true,
     });
+  });
+
+  it("are named by the list as by the page, for each manifest its own (#110)", async () => {
+    const probe = await laufend("probe", "liste-a.kanzlei.test");
+    const ohneNeustart = await laufend("aktionen", "liste-b.kanzlei.test");
+    const alle = await laufend("aktionen", "liste-c.kanzlei.test");
+    // no signed test manifest offers all three: the stored text of this one does
+    const text = server.db
+      .select()
+      .from(installationen)
+      .all()
+      .find((i) => i.installationId === alle)?.manifest;
+    const manifest = String(text).replace("neustart: nicht_unterstuetzt", "neustart: angeboten");
+    expect(manifest).not.toBe(text);
+    schreiben(
+      server.schreibDb,
+      { betreiberId: teufel.betreiberId, akteur: "test", jetzt: 1, grund: "Test" },
+      "test",
+      (w) => w.aendern("installationen", { installationId: alle }, { manifest }),
+    );
+    const { daten } = await json(mitglied, "/api/v1/installationen");
+    const liste = daten.installationen as { installationId: string; aktionen: unknown }[];
+    const inListe = (id: string) => liste.find((i) => i.installationId === id)?.aktionen;
+    expect(inListe(probe)).toEqual({ neustart: true, log_auszug: true, nur_lesen: false });
+    expect(inListe(ohneNeustart)).toEqual({ neustart: false, log_auszug: true, nur_lesen: true });
+    expect(inListe(alle)).toEqual({ neustart: true, log_auszug: true, nur_lesen: true });
+    for (const i of liste)
+      expect(i.aktionen).toEqual(
+        (await json(mitglied, `/api/v1/installationen/${i.installationId}`)).daten.aktionen,
+      );
   });
 
   it("become jobs with their reason in the audit log", async () => {

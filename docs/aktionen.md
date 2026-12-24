@@ -59,8 +59,8 @@ der Eintrag im Audit-Log mit leerem Grund. Weitere
 Antworten: 404 `keine_installation` (auch für eine Installation eines anderen Betreibers), 409
 `laeuft_nicht`, `sperrzeit` (mit dem Grund der Sperrzeit als `detail`) oder `auftrag_offen`, 422
 `nicht_angeboten` oder `nicht_ausfuehrbar`. Die Seite einer Installation
-(`GET /api/v1/installationen/:id`) nennt unter `aktionen` (`neustart`, `log_auszug`, `nur_lesen`),
-was ihr Manifest anbietet.
+(`GET /api/v1/installationen/:id`) und jeder Eintrag der Liste (`GET /api/v1/installationen`) nennen
+unter `aktionen` (`neustart`, `log_auszug`, `nur_lesen`), was das Manifest anbietet.
 
 ## Auf dem Server
 

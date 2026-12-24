@@ -51,6 +51,8 @@ export type InstallationDerZentrale = {
   zustand: InstallationsZustand;
   /** The state the agent reported, unknown 90 s after its last report (Z-403) */
   health: HealthDerZentrale;
+  /** Which actions its manifest offers (Z-405) */
+  aktionen: Record<InstallationsAktion, boolean>;
   angelegtVon: string;
   angelegtAm: number;
   geaendertAm: number;
@@ -94,8 +96,6 @@ export type InstallationMitAuftraegen = InstallationDerZentrale & {
   verlauf: Verlaufseintrag[];
   /** For "Einstellungen ändern" (Z-404) */
   formular: InstallationsFormular;
-  /** Which actions its manifest offers (Z-405) */
-  aktionen: Record<InstallationsAktion, boolean>;
 };
 
 /** What the dialog asks the placement about: app and version of an imported manifest (Z-501) */

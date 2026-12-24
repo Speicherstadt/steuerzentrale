@@ -11,7 +11,6 @@ import {
   schlaf,
   stand,
   status,
-  suche,
   taste,
   tippe,
 } from "./palette-test-hilfen.ts";
@@ -60,7 +59,7 @@ describe("choosing a hit", () => {
   it("says 'Keine Treffer' as a status outside the listbox, and shows no listbox", async () => {
     await oeffne("/");
     kuerzel();
-    await suche("zzzqq");
+    await tippe("zzzqq");
     expect(status()).toContain("Keine Treffer für „zzzqq“. Versuche einen kürzeren Namen.");
     expect(document.querySelector('dialog[open] [role="listbox"]')).toBeNull();
     expect(feld()?.getAttribute("aria-expanded")).toBe("false");
@@ -69,7 +68,7 @@ describe("choosing a hit", () => {
   it("keeps the status and the footer out of the listbox, the footer hidden", async () => {
     await oeffne("/");
     kuerzel();
-    await suche("a");
+    await tippe("a");
     const liste = document.querySelector('dialog[open] [role="listbox"]') as HTMLElement;
     expect(liste.querySelector('[role="status"]')).toBeNull();
     const fuss = [...document.querySelectorAll('dialog[open] [aria-hidden="true"]')].find((e) =>
@@ -111,7 +110,7 @@ describe("what it reads", () => {
     await oeffne("/");
     const speicher = vi.spyOn(Storage.prototype, "setItem");
     kuerzel();
-    await suche("zzz");
+    await tippe("zzz");
     kuerzel();
     kuerzel();
     expect(feld()?.value).toBe("");

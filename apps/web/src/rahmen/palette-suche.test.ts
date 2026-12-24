@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { InstallationAnsicht } from "../daten/installation-ansicht.ts";
 import type { ServerAnsicht } from "../daten/server-ansicht.ts";
 import type { Kunde } from "../daten/typen.ts";
-import type { Adressaktion } from "../seiten/aktion-adresse.ts";
 import {
   aktionsKandidaten,
   angekommen,
@@ -11,7 +10,6 @@ import {
   schluessel,
   suchen,
   zielAdresse,
-  zuPruefen,
 } from "./palette-suche.ts";
 
 beforeEach(() => setLocale("de", { reload: false }));
@@ -27,6 +25,7 @@ const app = (id: string, angaben: Partial<InstallationAnsicht> = {}) =>
     host: `${id}.lind.test`,
     version: "1.0.0",
     zustand: "laeuft",
+    aktionen: { neustart: true, log_auszug: true, nur_lesen: true },
     ...angaben,
   }) as InstallationAnsicht;
 
@@ -43,9 +42,8 @@ const kunde = (id: string, name: string, angaben: Partial<Kunde> = {}) =>
   }) as Kunde;
 
 const leer: Quellen = { apps: [], server: [], kunden: [] };
-const keine = new Map<string, Adressaktion[]>();
-const finde = (q: Partial<Quellen>, frage: string, erlaubt = keine) =>
-  suchen({ ...leer, ...q }, frage, erlaubt);
+const finde = (q: Partial<Quellen>, frage: string, inhaber = true) =>
+  suchen({ ...leer, ...q }, frage, inhaber);
 const namen = (g: ReturnType<typeof suchen>, id: string) =>
   g.find((x) => x.id === id)?.treffer.map((t) => t.name) ?? [];
 
@@ -230,11 +228,8 @@ describe("actions", () => {
     app("d", { appName: "Haben", kundeName: "Roth", zustand: "wird_eingerichtet" }),
     app("e", { appName: "Haben", kundeName: "Aust", zustand: "entfernt" }),
   ];
-  const alle = new Map<string, Adressaktion[]>(
-    apps.map((a) => [a.id, ["neustart", "log", "nur_lesen"]]),
-  );
-  const zeilen = (frage: string, erlaubt = alle) =>
-    finde({ apps }, frage, erlaubt)
+  const zeilen = (frage: string, inhaber = true, liste = apps) =>
+    finde({ apps: liste }, frage, inhaber)
       .find((g) => g.id === "aktionen")
       ?.treffer.map((t) => `${t.name}|${t.zusatz}`) ?? [];
 
@@ -252,31 +247,39 @@ describe("actions", () => {
   });
 
   it("only offers running apps, never one being set up, failed or removed", () => {
-    const ids = aktionsKandidaten(apps, "neustart").map((k) => k.a.id);
+    const ids = aktionsKandidaten(apps, "neustart", true).map((k) => k.a.id);
     expect(ids.sort()).toEqual(["a", "b"]);
   });
 
   it("leaves out what the manifest or the role does not allow", () => {
-    const mitglied = new Map<string, Adressaktion[]>([
-      ["a", ["neustart", "log"]],
-      ["b", []],
-    ]);
-    expect(zeilen("nur lesen", mitglied)).toEqual([]);
-    expect(zeilen("neustart", mitglied)).toEqual(["Neustart|Haben · Lind"]);
-    expect(zeilen("neustart", new Map())).toEqual([]);
+    const nurLog = { neustart: false, log_auszug: true, nur_lesen: false };
+    const liste = apps.map((a) => (a.id === "b" ? { ...a, aktionen: nurLog } : a));
+    expect(zeilen("neustart", true, liste)).toEqual(["Neustart|Haben · Lind"]);
+    expect(zeilen("nur lesen", true, liste)).toEqual(["Nur lesen|Haben · Lind"]);
+    expect(zeilen("nur lesen", false, liste)).toEqual([]);
+    expect(zeilen("neustart", false, liste)).toEqual(["Neustart|Haben · Lind"]);
+    expect(zeilen("log", false, liste)).toHaveLength(2);
   });
 
-  it("shows 5 at most, the best match first, and asks the manifests of 8 apps at most", () => {
+  it("shows 5 at most, the best match first", () => {
     const viele = Array.from({ length: 12 }, (_, i) => app(`n${i}`, { kundeName: `K${i}` }));
-    const erlaubt = new Map<string, Adressaktion[]>(viele.map((a) => [a.id, ["neustart"]]));
-    const g = finde({ apps: viele }, "neustart", erlaubt).find((x) => x.id === "aktionen");
-    expect(g?.treffer).toHaveLength(5);
+    const g = finde({ apps: viele }, "neustart").find((x) => x.id === "aktionen");
+    expect(g?.treffer.map((t) => t.zusatz)).toEqual([0, 1, 2, 3, 4].map((i) => `Haben · K${i}`));
     expect(g?.titel).toBe("Aktionen");
-    expect(zuPruefen(aktionsKandidaten(viele, "ne"))).toHaveLength(8);
+  });
+
+  it("finds the action of any running app, however many others the query names (#110)", () => {
+    const viele = Array.from({ length: 12 }, (_, i) =>
+      app(`n${i}`, {
+        kundeName: `K${i}`,
+        aktionen: { neustart: i === 11, log_auszug: false, nur_lesen: false },
+      }),
+    );
+    expect(zeilen("neustart", true, viele)).toEqual(["Neustart|Haben · K11"]);
   });
 
   it("leads to the page of the app with the action named", () => {
-    const t = finde({ apps }, "neustart haben", alle).find((g) => g.id === "aktionen")?.treffer[0];
+    const t = finde({ apps }, "neustart haben").find((g) => g.id === "aktionen")?.treffer[0];
     expect(t && zielAdresse(t.ziel)).toBe("/apps/a?aktion=neustart");
   });
 });

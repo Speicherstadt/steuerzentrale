@@ -76,7 +76,6 @@ test.describe("Kommandopalette, Aktionen", () => {
       const schreibend = schreibende(page);
       await oeffnen(page);
       await feld(page).fill(`log ${eindeutig(i.kunde.name)}`);
-      // the actions arrive after the manifest was read: until then the first hit is the app
       await expect(zeilen(page).filter({ hasText: "Log-Auszug" })).toHaveCount(1);
       await page.keyboard.press("Enter");
       const log = page.getByRole("dialog", { name: "Log-Auszug" });

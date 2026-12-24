@@ -1,6 +1,6 @@
 import { getLocale, m, nextIndex } from "@steuerzentrale/ui";
 import { createEffect, createMemo, createSignal } from "solid-js";
-import { createAktionspruefung, createQuellen } from "./palette-daten.ts";
+import { createQuellen } from "./palette-daten.ts";
 import { istMac, kuerzelGedrueckt } from "./palette-steuerung.ts";
 import { type Gruppenansicht, suchen, type Treffer, type Ziel } from "./palette-suche.ts";
 
@@ -123,7 +123,6 @@ const createTreffer = (
 /** What the palette says: a failed source, the wait, the help or "no hits", and the count for a screen reader */
 const createMeldungen = (
   daten: ReturnType<typeof createQuellen>,
-  pruefung: ReturnType<typeof createAktionspruefung>,
   frage: () => string,
   zeilen: () => Treffer[],
 ) => {
@@ -132,7 +131,6 @@ const createMeldungen = (
     const namen = [
       ...(daten.ausfall().apps ? [m.nav_apps(), m.nav_server()] : []),
       ...(daten.ausfall().kunden ? [m.nav_kunden()] : []),
-      ...(pruefung.ausgefallen() ? [m.palette_gruppe_aktionen()] : []),
     ];
     const was = new Intl.ListFormat(getLocale(), { type: "conjunction" }).format(namen);
     return namen.length > 0 ? m.palette_fehler({ was }) : "";
@@ -143,7 +141,7 @@ const createMeldungen = (
     if (daten.wartend() > 0 && daten.spaet() >= 1)
       return daten.spaet() >= 2 ? m.palette_laedt_lang() : m.palette_laedt();
     if (!f) return m.palette_hilfe();
-    const nichts = zeilen().length === 0 && daten.wartend() === 0 && !pruefung.ausstehend();
+    const nichts = zeilen().length === 0 && daten.wartend() === 0;
     return nichts ? m.palette_keine({ frage: f }) : "";
   });
 
@@ -209,8 +207,7 @@ export const createPalette = (hilfen: PaletteHilfen) => {
   const [frage, setFrage] = createSignal("");
   const [aktiv, setAktiv] = createSignal<string>();
   const daten = createQuellen();
-  const pruefung = createAktionspruefung(() => daten.quellen().apps, frage, daten.inhaber);
-  const gruppen = createMemo(() => suchen(daten.quellen(), frage(), pruefung.erlaubt()));
+  const gruppen = createMemo(() => suchen(daten.quellen(), frage(), daten.inhaber()));
   const treffer = createTreffer(gruppen, frage, aktiv);
   const { zeilen, gewaehlt, gewaehltIndex } = treffer;
   const sperre = { an: false };
@@ -219,19 +216,16 @@ export const createPalette = (hilfen: PaletteHilfen) => {
       sperre.an = false;
       setFrage("");
       setAktiv(undefined);
-      pruefung.zuruecksetzen();
       daten.starten();
     },
     () => {
       daten.beenden();
       setFrage("");
-      // the typing's pending read of manifests and the running ones end with the palette
-      pruefung.zuruecksetzen();
     },
   );
   const { waehlen, taste } = createWahl(hilfen, dialog, treffer, setAktiv, sperre);
 
-  const { fehler, status, ansage } = createMeldungen(daten, pruefung, frage, zeilen);
+  const { fehler, status, ansage } = createMeldungen(daten, frage, zeilen);
 
   /** Ctrl+K or ⌘K: toggles, unless another dialog is open, which keeps the key to itself */
   const kuerzel = (e: KeyboardEvent) => {
@@ -242,8 +236,8 @@ export const createPalette = (hilfen: PaletteHilfen) => {
     dialog.oeffnen();
   };
 
-  /** A source or a manifest check is still being read: the list may still grow */
-  const laedt = () => daten.wartend() > 0 || pruefung.ausstehend();
+  /** A source is still being read: the list may still grow */
+  const laedt = () => daten.wartend() > 0;
 
   return {
     laedt,
@@ -269,7 +263,6 @@ export const createPalette = (hilfen: PaletteHilfen) => {
     feldRef: dialog.feldRef,
     erneut: () => {
       daten.erneut();
-      pruefung.erneut();
       // the line with the button goes away: the focus goes back to the field
       dialog.fokusInsFeld();
     },

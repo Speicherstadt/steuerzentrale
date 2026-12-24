@@ -2,6 +2,7 @@ import type { HealthDerZentrale } from "./bewertung.ts";
 import type {
   Einstellungswert,
   InstallationDerZentrale,
+  InstallationsAktion,
   InstallationsZustand,
 } from "./installationen.ts";
 import type { ServerDerZentrale } from "./server.ts";
@@ -45,6 +46,8 @@ export type InstallationAnsicht = {
   werte: Record<string, Einstellungswert>;
   zustand: InstallationsZustand;
   health: HealthDerZentrale;
+  /** Which actions its manifest offers (Z-405) */
+  aktionen: Record<InstallationsAktion, boolean>;
   angelegtAm: number;
   geaendertAm: number;
   demo: Installation | undefined;
@@ -75,6 +78,7 @@ export const installationAnsicht = (i: InstallationDerZentrale, n: Namen): Insta
     werte: i.einstellungen.installation,
     zustand: i.zustand,
     health: i.health,
+    aktionen: i.aktionen,
     angelegtAm: i.angelegtAm,
     geaendertAm: i.geaendertAm,
     demo: n.demo.find((d) => d.id === i.installationId),

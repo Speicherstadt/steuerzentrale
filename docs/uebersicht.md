@@ -43,7 +43,6 @@ Alte Adressen führen weiter: `/installationen` und `/installationen/<id>` zu `/
 - ⌘K am Mac, sonst Strg+K, öffnet auf jeder Seite nach der Anmeldung die Suche nach Seiten, Apps, Servern und Kunden.
 - Ab 768 px steht dazu oben in der Seitenleiste das Feld „Suchen“; auf dem Handy ein Knopf in der Kopfzeile.
 - Eine Aktion einer laufenden App („Neustart Haben“) öffnet nur ihren Dialog; ausgeführt wird erst dort.
-- Aktionen werden für höchstens 8 laufende Apps gesucht, die zur Frage passen; wer mehr hat, grenzt mit dem App-Namen ein.
 - Esc schließt die Suche.
 
 Alle Tasten und Regeln: [`DESIGN.md`](https://github.com/Speicherstadt/steuerzentrale/blob/main/DESIGN.md), Abschnitt „Kommandopalette“.

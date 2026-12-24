@@ -356,8 +356,7 @@ nennt die Oberfläche den Grund in einem Satz, statt den Knopf wortlos auszugrau
 - **Verhalten**: Der Fokus bleibt im Feld. ↑ und ↓ wählen im Kreis, Enter öffnet, Esc schließt. Gesucht wird im Browser in dem, was die Seiten ohnehin
   laden, ohne Rücksicht auf Groß- und Kleinschreibung und Umlaute. Eine Aktion (Neustart, Log-Auszug, Nur lesen) erscheint nur, wenn die App
   läuft, das Manifest sie anbietet und die Rolle sie darf, und nur, wenn die Frage ihr Verb nennt („Neustart Haben“). Ein Treffer öffnet die Seite oder
-  den Dialog der Aktion; ausgeführt wird erst dort, nach Bestätigung. Aktionen werden für höchstens 8 laufende Apps gesucht, die zur Frage
-  passen; wer mehr hat, grenzt mit dem App-Namen ein.
+  den Dialog der Aktion; ausgeführt wird erst dort, nach Bestätigung.
 - **Nicht**: kein „zuletzt benutzt“, kein Eintrag im Browser-Speicher, kein Katalog, kein Protokoll, keine Aktion ohne Dialog.
 
 ## Bewegung

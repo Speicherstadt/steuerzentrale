@@ -10,7 +10,6 @@ import {
 } from "./installation-ansicht.ts";
 import {
   type AuftragDerInstallation,
-  type InstallationsAktion,
   type InstallationsFormular,
   installationenQuelle,
 } from "./installationen.ts";
@@ -91,7 +90,6 @@ export type Einzelansicht = InstallationAnsicht & {
   auftraege: AuftragDerInstallation[];
   verlauf: Verlaufseintrag[];
   formular: InstallationsFormular;
-  aktionen: Record<InstallationsAktion, boolean>;
   /** Its customer and server, for the cards of the tab "Überblick" */
   kunde: Kunde | undefined;
   server: ServerAnsicht | undefined;
@@ -109,7 +107,6 @@ export const einzelansichtLaden = async (id: string): Promise<Antwort<Einzelansi
       auftraege: eine.daten.auftraege,
       verlauf: eine.daten.verlauf,
       formular: eine.daten.formular,
-      aktionen: eine.daten.aktionen,
       kunde: namen.daten.kunden.find((k) => k.id === eine.daten.kundeId),
       server: namen.daten.serverAnsichten.find((sv) => sv.id === eine.daten.serverId),
     },

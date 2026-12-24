@@ -11,7 +11,7 @@ import {
 import type { InstallationAnsicht } from "../daten/installation-ansicht.ts";
 import type { ServerAnsicht } from "../daten/server-ansicht.ts";
 import type { Kunde } from "../daten/typen.ts";
-import { ADRESSAKTIONEN, type Adressaktion, AKTIONSNAME } from "../seiten/aktion-adresse.ts";
+import { type Adressaktion, AKTIONSNAME, erlaubteAktionen } from "../seiten/aktion-adresse.ts";
 import {
   ABSCHNITT_TEXTE,
   ABSCHNITTE,
@@ -189,24 +189,24 @@ const AKTION_ICON: Record<Adressaktion, IconNode> = {
   nur_lesen: Lock,
 };
 
-/** An action of a running app that the query names; whether the manifest and role allow it is checked later */
+/** An action of an app that the query names */
 export type AktionsKandidat = { a: InstallationAnsicht; aktion: Adressaktion };
 
 /** The longest query taken; the field has the same `maxlength` */
 export const MAX_FRAGE = 100;
 const MIN_AKTION = 2;
 
-/** The actions the query names, for every running app, the best match first */
+/** The actions the query names and the app may offer now (state, manifest, role), the best match first */
 export const aktionsKandidaten = (
   apps: InstallationAnsicht[],
   frage: string,
+  inhaber: boolean,
 ): AktionsKandidat[] => {
   const q = schluessel(frage.slice(0, MAX_FRAGE));
   if (q.schlicht.length < MIN_AKTION) return [];
   return apps
-    .filter((a) => a.zustand === "laeuft")
     .flatMap((a) =>
-      ADRESSAKTIONEN.flatMap((aktion) => {
+      erlaubteAktionen(a, inhaber).flatMap((aktion) => {
         const rang = rangVon(AKTIONSNAME[aktion](), [a.appName, a.kundeName], q, true);
         return rang === undefined ? [] : [{ a, aktion, rang }];
       }),
@@ -219,16 +219,6 @@ export const aktionsKandidaten = (
     )
     .map(({ a, aktion }) => ({ a, aktion }));
 };
-
-const PRUEFEN = 8;
-
-/**
- * The installations whose manifest is read to see which actions it offers: the first ones of the
- * candidates. shortcut: only the first 8 are asked (each one is a request for a manifest), so "neustart"
- * alone shows the actions of 8 apps at most; upgrade when the list of installations carries `aktionen` itself.
- */
-export const zuPruefen = (kandidaten: AktionsKandidat[]): string[] =>
-  [...new Set(kandidaten.map((k) => k.a.id))].slice(0, PRUEFEN);
 
 const SEITEN_MAX = 8;
 const GRUPPE_MAX = 5;
@@ -250,15 +240,10 @@ const gruppe = (
 
 /**
  * What the query finds, in the fixed order pages, apps, servers, customers, actions; a group
- * without a hit is missing. `erlaubt` says per installation which actions its manifest and the
- * role allow (read by the palette for the candidates of `zuPruefen`). An empty query lists the
- * areas of the sidebar only.
+ * without a hit is missing. `inhaber`: the role may do what only the owner does. An empty query
+ * lists the areas of the sidebar only.
  */
-export const suchen = (
-  quellen: Quellen,
-  frage: string,
-  erlaubt: ReadonlyMap<string, Adressaktion[]>,
-): Gruppenansicht[] => {
+export const suchen = (quellen: Quellen, frage: string, inhaber: boolean): Gruppenansicht[] => {
   const text = frage.slice(0, MAX_FRAGE);
   const q = schluessel(text);
   const seiten = m.palette_gruppe_seiten();
@@ -266,24 +251,22 @@ export const suchen = (
     const bereiche = seitenEintraege().filter((e) => e.ziel.art === "bereich");
     return gruppe("seiten", seiten, bereiche, bereiche.length);
   }
-  const aktionen = aktionsKandidaten(quellen.apps, text)
-    .filter((k) => erlaubt.get(k.a.id)?.includes(k.aktion))
-    .map(
-      ({ a, aktion }): Eintrag => ({
-        id: `aktion:${a.id}:${aktion}`,
-        icon: AKTION_ICON[aktion],
-        name: AKTIONSNAME[aktion](),
-        zusatz: `${a.appName} · ${a.kundeName}`,
-        felder: [],
-        ziel: { art: "app", id: a.id, aktion },
-      }),
-    );
+  const aktionen = aktionsKandidaten(quellen.apps, text, inhaber).map(
+    ({ a, aktion }): Eintrag => ({
+      id: `aktion:${a.id}:${aktion}`,
+      icon: AKTION_ICON[aktion],
+      name: AKTIONSNAME[aktion](),
+      zusatz: `${a.appName} · ${a.kundeName}`,
+      felder: [],
+      ziel: { art: "app", id: a.id, aktion },
+    }),
+  );
   return [
     ...gruppe("seiten", seiten, gefunden(seitenEintraege(), q), SEITEN_MAX),
     ...gruppe("apps", m.nav_apps(), gefunden(appEintraege(quellen.apps), q), GRUPPE_MAX),
     ...gruppe("server", m.nav_server(), gefunden(serverEintraege(quellen.server), q), GRUPPE_MAX),
     ...gruppe("kunden", m.nav_kunden(), gefunden(kundenEintraege(quellen.kunden), q), GRUPPE_MAX),
-    // the number of actions is not named: they arrive late and change with the manifests
+    // the number of actions is not named: the query narrows them, no page lists them all
     ...gruppe("aktionen", m.palette_gruppe_aktionen(), aktionen, GRUPPE_MAX, false),
   ];
 };

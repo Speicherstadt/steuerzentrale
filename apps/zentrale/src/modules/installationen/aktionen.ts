@@ -103,7 +103,7 @@ export const aktionAusloesen = (
   };
 };
 
-/** Which actions the installation's manifest offers, for its page */
+/** Which actions the installation's manifest offers, for the list and its page */
 export const angeboteneAktionen = (i: Installation): Record<InstallationsAktion, boolean> => {
   const m = manifestPruefen(i.manifest);
   const angeboten = (a: InstallationsAktion) => m.ok && aktionAngeboten(m.manifest, a);

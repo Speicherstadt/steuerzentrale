@@ -188,6 +188,7 @@ describe("an installation over the API", () => {
         gemeldetAm: null,
         units: [],
       },
+      aktionen: { neustart: true, log_auszug: true, nur_lesen: false },
       angelegtVon: inhaber2.nutzerId,
       angelegtAm: server.jetzt(),
       geaendertAm: server.jetzt(),

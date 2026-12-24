@@ -74,11 +74,5 @@ export const tippe = async (text: string) => {
   f.dispatchEvent(new Event("input", { bubbles: true }));
   await warten();
 };
-/** Types, then waits for the manifests of the apps the query names to be read (150 ms of rest) */
-export const suche = async (text: string) => {
-  await tippe(text);
-  await schlaf(300);
-  await warten();
-};
 export const gewaehlt = () => optionen().filter((o) => o.getAttribute("aria-selected") === "true");
 export const aktivId = () => feld()?.getAttribute("aria-activedescendant");

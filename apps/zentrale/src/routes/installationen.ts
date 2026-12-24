@@ -115,6 +115,7 @@ export const installationAntwort = (i: Installation, jetzt: number) => ({
   einstellungen: JSON.parse(i.einstellungen) as unknown,
   zustand: i.zustand,
   health: healthAntwort(i, jetzt),
+  aktionen: angeboteneAktionen(i),
   angelegtVon: i.angelegtVon,
   angelegtAm: i.angelegtAm,
   geaendertAm: i.geaendertAm,
@@ -159,7 +160,6 @@ export const installationenRouten = (route: Registrar, deps: RoutenDeps): void =
     auftraege: auftraegeAntwort(deps, i),
     verlauf: verlaufLesen(deps.db, i.betreiberId, i.installationId),
     formular: installationsFormular(deps.schluessel, i),
-    aktionen: angeboteneAktionen(i),
   });
 
   route("GET /api/v1/installationen", (c) =>

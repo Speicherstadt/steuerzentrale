@@ -9,7 +9,6 @@ import {
   offen,
   optionen,
   plattform,
-  suche,
   taste,
   tippe,
 } from "./palette-test-hilfen.ts";
@@ -125,7 +124,7 @@ describe("the list", () => {
     expect(f.getAttribute("aria-controls")).toBeTruthy();
     expect(f.getAttribute("aria-activedescendant")).toBeNull();
     expect(optionen()).toHaveLength(8);
-    await suche("a");
+    await tippe("a");
     const liste = document.querySelector('dialog[open] [role="listbox"]') as HTMLElement;
     expect(f.getAttribute("aria-controls")).toBe(liste.id);
     expect(f.getAttribute("aria-expanded")).toBe("true");
