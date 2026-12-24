@@ -64,6 +64,40 @@ const zeigtAuf = (...ips: string[]): Aufloeser => ({
   resolve6: async () => ips.filter((ip) => ip.includes(":")),
 });
 
+const abgelehnt = (code: string) => () => Promise.reject(Object.assign(new Error("x"), { code }));
+
+describe("dnsFragen, a name with records of one type only (#130)", () => {
+  // Bun up to 1.4.5 rejects the missing type with ENOTFOUND, Node and Bun 1.5 with ENODATA
+  it.each(["ENOTFOUND", "ENODATA"])(
+    "takes %s for AAAA as no address of that type",
+    async (code) => {
+      const aufloeser = { resolve4: async () => ["203.0.113.10"], resolve6: abgelehnt(code) };
+      expect(await dnsFragen(aufloeser, "app.example.org", 1_000)).toEqual({
+        ok: true,
+        a: ["203.0.113.10"],
+        aaaa: [],
+      });
+    },
+  );
+
+  it("takes ENOTFOUND for A as no address of that type", async () => {
+    const aufloeser = { resolve4: abgelehnt("ENOTFOUND"), resolve6: async () => ["2001:db8::1"] };
+    expect(await dnsFragen(aufloeser, "app.example.org", 1_000)).toEqual({
+      ok: true,
+      a: [],
+      aaaa: ["2001:db8::1"],
+    });
+  });
+
+  it("still fails when the name server fails for one type", async () => {
+    const aufloeser = { resolve4: async () => ["203.0.113.10"], resolve6: abgelehnt("ESERVFAIL") };
+    expect(await dnsFragen(aufloeser, "app.example.org", 1_000)).toEqual({
+      ok: false,
+      fehler: "ESERVFAIL",
+    });
+  });
+});
+
 describe("sonde, addresses that are not public", () => {
   it.each([
     "127.0.0.1",
