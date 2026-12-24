@@ -55,7 +55,8 @@ export const ergebnisAnnehmen = (
       grund: JSON.stringify(stand.grund),
       seit: stand.seit,
       geprueftAm: stand.geprueftAm,
-      zertifikatBis: probe.tls?.ok ? probe.tls.gueltigBis : (alt?.zertifikatBis ?? null),
+      // none seen: not the last one's end, which may be that of an address the service had before
+      zertifikatBis: probe.tls?.ok ? probe.tls.gueltigBis : null,
     },
     stundeVon(jetzt),
   );

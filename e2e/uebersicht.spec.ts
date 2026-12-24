@@ -23,7 +23,7 @@ test.describe("the overview", { tag: "@phone" }, () => {
   test("shows what a server reports, and its page names version, backup and server", async ({
     page,
   }) => {
-    const { server, instanz, melden } = await serverMeldet(page.request);
+    const { server, instanz } = await serverMeldet(page.request);
     await page.goto("/");
     const zeile = page.getByRole("region", { name: "Server" }).getByRole("row", { name: server });
     await expect(zeile).toContainText("Bitte prüfen");
@@ -34,9 +34,13 @@ test.describe("the overview", { tag: "@phone" }, () => {
     for (const text of ["1.2.3", server, "3,0 GB", "Diesen Dienst meldet sein Server."])
       await expect(main).toContainText(text);
     await ohneBefund(page);
-    await melden({ zustand: "gestoppt" });
-    await page.reload();
-    await expect(main).toContainText("App ist gestoppt");
+  });
+
+  test("a stopped app is named on its service's page", async ({ page }) => {
+    const { instanz } = await serverMeldet(page.request, { zustand: "gestoppt" });
+    await page.goto("/");
+    await page.getByRole("link", { name: instanz }).filter({ visible: true }).click();
+    await expect(page.locator("main")).toContainText("App ist gestoppt");
   });
 });
 

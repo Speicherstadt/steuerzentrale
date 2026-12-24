@@ -69,11 +69,11 @@ gehören nicht hinein.
 | `204` | übernommen |
 | `400` | die Meldung stimmt nicht; `stellen` nennt die Felder, übernommen wurde nichts |
 | `401` `kein_token` | Token fehlt, ist falsch oder erneuert |
+| `429` `zu_oft` | die vorige Meldung ist keine Minute her |
 
 ## Was die Zentrale daraus macht
 
 Jede Meldung ist vollständig: Neue Instanzen kommen dazu, umbenannte heißen anders, fehlende verschwinden (Ereignis
-`dienst_entfernt`). Das betrifft nur die Dienste dieses Servers. Zieht eine Instanz um und meldet
-der neue Server sie erst, wenn der alte seit 15 Minuten schweigt, übernimmt er sie mit ihrer Geschichte; sonst beginnt sie
-neu. Welche Befunde entstehen, steht unter
-[Übersicht](uebersicht.md#was-braucht-dich).
+`dienst_entfernt`). Das betrifft nur die Dienste dieses Servers. Zieht eine Instanz um, übernimmt
+der neue Server sie mit ihrer Geschichte, sobald der alte seit 15 Minuten schweigt; bis dahin steht sie doppelt da, wenn
+beide sie melden. Welche Befunde entstehen, steht unter [Übersicht](uebersicht.md#was-braucht-dich).

@@ -8,6 +8,7 @@ import {
   meldungAnnehmen,
   quelleAnlegen,
   quelleEntfernen,
+  quelleZumToken,
   tokenErneuern,
 } from "../modules/quellen/index.ts";
 import { alsQuelle, quellenZeilen } from "../modules/quellen/lesen.ts";
@@ -45,6 +46,9 @@ const antwort = (c: Context<Anfrage>, e: Ergebnis, status: 200 | 201 = 200) =>
 const ungueltig = (c: Context<Anfrage>) => c.json({ fehler: "ungueltig" }, 400);
 const keineQuelle = (c: Context<Anfrage>) => c.json({ fehler: "keine_quelle" }, 404);
 
+/** Reports are due every five minutes; each may write to the audit log, which is never cleared */
+const MELDUNG_ABSTAND_MS = 60_000;
+
 /** The report of a server; what is wrong with a refused one is named, for whoever writes the sender */
 const meldungRoute = (route: Registrar, deps: RoutenDeps) =>
   route("POST /api/v1/meldung", async (c) => {
@@ -54,7 +58,12 @@ const meldungRoute = (route: Registrar, deps: RoutenDeps) =>
       const stellen = m.error.issues.slice(0, 10).map((i) => `${i.path.join(".")}: ${i.message}`);
       return c.json({ fehler: "ungueltig", stellen }, 400);
     }
-    meldungAnnehmen(deps.db, deps.schreibDb, c.get("quelle"), m.data, deps.now());
+    // removed or its token renewed while the body was on its way
+    const q = quelleZumToken(deps.db, c.req.header("authorization")?.slice(7) ?? "", deps.now());
+    if (!q) return c.json({ fehler: "kein_token" }, 401);
+    if (q.gemeldetAm !== null && deps.now() - q.gemeldetAm < MELDUNG_ABSTAND_MS)
+      return c.json({ fehler: "zu_oft" }, 429);
+    meldungAnnehmen(deps.db, deps.schreibDb, q, m.data, deps.now(), deps.laeuftSeit);
     return c.body(null, 204);
   });
 

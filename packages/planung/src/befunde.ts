@@ -139,6 +139,8 @@ export type QuellenLage = {
   /** The last report, null before the first */
   gemeldetAm: number | null;
   still: boolean;
+  /** The report is old, but the Zentrale itself was away: silent or not cannot be told yet */
+  veraltet?: boolean;
   pruefungen: readonly ServerPruefung[];
 };
 
@@ -158,6 +160,7 @@ export const quellenUrteil = (q: QuellenLage): Urteil => {
       ],
       offen: ["pruefung"],
     };
+  if (q.veraltet) return { befunde: [], offen: ["still", "pruefung"] };
   return {
     befunde: q.pruefungen
       .filter((p) => !p.ok)

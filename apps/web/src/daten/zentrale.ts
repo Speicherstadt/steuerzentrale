@@ -84,7 +84,9 @@ export type Ereignis = {
   text: string;
 };
 
-export type Akteur = { art: "person"; id: string; name: string } | { art: "zentrale"; id: string };
+export type Akteur =
+  | { art: "person" | "quelle"; id: string; name: string }
+  | { art: "zentrale"; id: string };
 
 export type AuditEintrag = {
   nummer: number;

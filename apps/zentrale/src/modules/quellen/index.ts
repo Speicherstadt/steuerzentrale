@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { STILL_NACH_MS } from "@steuerzentrale/planung";
+import { istStill } from "@steuerzentrale/planung";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import { type Kontext, meldungSetzen, type Schreiber, schreiben } from "../audit/index.ts";
 import { type DienstZeile, dienstZeilen, dienstZiel } from "../dienste/lesen.ts";
@@ -68,14 +68,14 @@ export const quelleZumToken = (db: Db, token: string, jetzt: number): QuelleZeil
 };
 
 /** Of the other servers, those that still report: their services are theirs */
-const aktiveAndere = (db: Db, q: QuelleZeile, jetzt: number): Set<string> =>
+const aktiveAndere = (db: Db, q: QuelleZeile, jetzt: number, laeuftSeit: number): Set<string> =>
   new Set(
     quellenZeilen(db, q.betreiberId)
       .filter(
         (z) =>
           z.quelleId !== q.quelleId &&
           z.gemeldetAm !== null &&
-          jetzt - z.gemeldetAm < STILL_NACH_MS,
+          !istStill(z.gemeldetAm, laeuftSeit, jetzt),
       )
       .map((z) => z.quelleId),
   );
@@ -89,8 +89,8 @@ const dienstFuer = (
 ): DienstZeile | undefined => {
   const gleiche = bestand.filter((d) => d.host === host && d.quelleId !== null);
   return (
-    gleiche.find((d) => d.quelleId === q.quelleId) ??
-    gleiche.find((d) => !aktiv.has(d.quelleId as string))
+    gleiche.find((d) => d.quelleId !== q.quelleId && !aktiv.has(d.quelleId as string)) ??
+    gleiche.find((d) => d.quelleId === q.quelleId)
   );
 };
 
@@ -100,9 +100,15 @@ type Abgleich = {
   weg: DienstZeile[];
 };
 
-const abgleichen = (db: Db, q: QuelleZeile, m: Meldung, jetzt: number): Abgleich => {
+const abgleichen = (
+  db: Db,
+  q: QuelleZeile,
+  m: Meldung,
+  jetzt: number,
+  laeuftSeit: number,
+): Abgleich => {
   const bestand = dienstZeilen(db, q.betreiberId);
-  const aktiv = aktiveAndere(db, q, jetzt);
+  const aktiv = aktiveAndere(db, q, jetzt, laeuftSeit);
   const paare = m.instanzen.map((i) => ({ i, d: dienstFuer(bestand, q, aktiv, i.adresse) }));
   const gemeldet = new Set(paare.map(({ d }) => d?.dienstId));
   return {
@@ -123,9 +129,10 @@ export const meldungAnnehmen = (
   q: QuelleZeile,
   m: Meldung,
   jetzt: number,
+  laeuftSeit = 0,
 ): void => {
   const { betreiberId, quelleId } = q;
-  const { neu, geaendert, weg } = abgleichen(db, q, m, jetzt);
+  const { neu, geaendert, weg } = abgleichen(db, q, m, jetzt, laeuftSeit);
   if (neu.length + geaendert.length + weg.length > 0) {
     const kontext = { betreiberId, akteur: `quelle:${quelleId}`, jetzt, grund: "Meldung" };
     schreiben(schreibDb, kontext, "dienst.abgleich", (s) => {

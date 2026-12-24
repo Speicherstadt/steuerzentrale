@@ -43,8 +43,8 @@ Die Tests liegen unter `apps/zentrale/src/`.
 | Eine Route ohne Prüfung, ein Mitglied mit zu viel Rechten | eine Liste aller Routen mit Recht, jede in jeder Rolle geprüft | `routes/zugang.test.ts`, `auth/rollen.test.ts` |
 | Fremde Seite schreibt mit der Sitzung eines Mitglieds (CSRF) | Schreiben nur vom eigenen Origin | `routes/zugang.test.ts` |
 | Einrichtungscode oder Einladung wird erraten oder wiederverwendet | Zufallswert, einmal, befristet, nur als Hash gespeichert | `routes/erster-inhaber.test.ts`, `routes/einladungen.test.ts` |
-| Gestohlenes Token eines Servers | öffnet nur die Meldung dieses Servers; Erneuern sperrt es sofort | `routes/zugang.test.ts`, `modules/quellen/quellen.test.ts` |
-| Ein Server ändert Dienste eines anderen | eine Meldung wirkt nur auf eigene Dienste; übernehmen kann er eine Adresse erst, wenn ihr Server schweigt | `modules/quellen/quellen.test.ts` |
+| Gestohlenes Token eines Servers | öffnet nur die Meldung dieses Servers; Erneuern sperrt es sofort; höchstens eine Meldung je Minute | `routes/zugang.test.ts`, `routes/meldung.test.ts` |
+| Ein Server ändert Dienste eines anderen | eine Meldung wirkt nur auf eigene Dienste; übernehmen kann er eine Adresse erst, wenn ihr Server schweigt, auch nach einer Pause der Zentrale | `modules/quellen/quellen.test.ts`, `routes/meldung.test.ts` |
 | Eine Adresse führt ins eigene Netz (SSRF) | nur öffentliche Adressen, einmal aufgelöst, keine Weiterleitung | `modules/aussen/sonde.test.ts`, `modules/benachrichtigung/webhook.test.ts` |
 | Ein Webhook wird gefälscht oder wiederholt | HMAC-SHA256 über Zeit und Inhalt, fünf Minuten gültig | `modules/benachrichtigung/signatur.test.ts` |
 | Geheimnis in Datenbank, Sicherung, Log oder API | AES-GCM-Spalten, an Zweck und Zeile gebunden; Logs ohne Query; die API zeigt nur „gesetzt“ | `modules/geheim/*.test.ts`, `log.test.ts`, `routes/benachrichtigungen.test.ts` |

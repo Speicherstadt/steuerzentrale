@@ -43,6 +43,8 @@ const lagen = ({ db, laeuftSeit }: BefundDeps, jetzt: number): Lage[] => {
     quellen.find((q) => q.betreiberId === betreiberId && q.quelleId === quelleId);
   const still = (q: QuelleZeile | undefined) =>
     q !== undefined && istStill(q.gemeldetAm, laeuftSeit, jetzt);
+  const veraltet = (q: QuelleZeile | undefined) =>
+    q !== undefined && istStill(q.gemeldetAm, 0, jetzt);
   return [
     ...quellen.map((q) => ({
       betreiberId: q.betreiberId,
@@ -51,6 +53,7 @@ const lagen = ({ db, laeuftSeit }: BefundDeps, jetzt: number): Lage[] => {
         name: q.name,
         gemeldetAm: q.gemeldetAm,
         still: still(q),
+        veraltet: veraltet(q),
         pruefungen: gespeicherteMeldung(q.meldung)?.pruefungen ?? [],
       }),
     })),
@@ -63,7 +66,7 @@ const lagen = ({ db, laeuftSeit }: BefundDeps, jetzt: number): Lage[] => {
         aussen: pruefung?.stand ?? null,
         zertifikatBis: pruefung?.zertifikatBis ?? null,
         meldung: instanzMeldung(q, d),
-        still: still(q),
+        still: veraltet(q),
       };
       return {
         betreiberId: d.betreiberId,

@@ -32,7 +32,8 @@ Oben steht, ob etwas zu tun ist, das Dringendste zuerst. Die Zentrale rechnet di
 | Backup | Warnung | das letzte ist älter als 36 Stunden, oder 36 Stunden nach dem Anlegen gibt es noch keins |
 | Prüfung des Servers | Warnung | eine eigene Prüfung des Servers meldet ein Problem, seit 6 Minuten |
 
-Fehlt die Grundlage, etwa weil ein Server schweigt, bleibt ein Befund stehen, wie er war. Beginn und Ende sind je ein
+Fehlt die Grundlage, etwa weil ein Server schweigt, bleibt ein Befund stehen, wie er war; nur eine
+Störung endet schon, wenn der Dienst von außen erreichbar ist. Beginn und Ende sind je ein
 Ereignis; daraus entstehen die [Benachrichtigungen](benachrichtigungen.md).
 
 ## Protokoll

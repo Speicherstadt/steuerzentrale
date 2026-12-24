@@ -8,7 +8,7 @@ import { ZielLink } from "../teile/verweise.tsx";
 
 /** Every write with actor, time and target; append-only, newest first, page by page */
 
-const wer = (a: Akteur) => (a.art === "person" ? a.name : m.audit_zentrale({ wer: a.id }));
+const wer = (a: Akteur) => (a.art === "zentrale" ? m.audit_zentrale({ wer: a.id }) : a.name);
 
 const Eintraege = (props: { eintraege: AuditEintrag[] }) => (
   <Tabelle

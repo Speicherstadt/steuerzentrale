@@ -163,7 +163,8 @@ Empfänger und schickt, was fällig ist. Die Zustellung hat die ID `<ereignis>.<
 erreicht einen Empfänger einmal, auch nach einem Neustart der Zentrale. Scheitert eine Zustellung
 (der Empfänger antwortet nicht mit `2xx`, der SMTP-Server lehnt ab, die Verbindung bricht), versucht
 die Zentrale es nach 1, 2, 4, 8, 16, 32 Minuten und danach stündlich wieder, insgesamt zehnmal; dann
-gibt sie auf. Bricht die Zentrale genau zwischen Senden und Speichern ab, sendet sie noch einmal: der
+gibt sie auf. War ein Empfänger nicht erreichbar, kann die Entwarnung vor der Störung ankommen: Es zählt der Zeitpunkt in
+der Nachricht. Bricht die Zentrale genau zwischen Senden und Speichern ab, sendet sie noch einmal: der
 Empfänger erkennt die Wiederholung an `X-Steuerzentrale-Zustellung`, eine Mail an derselben
 `Message-ID`.
 

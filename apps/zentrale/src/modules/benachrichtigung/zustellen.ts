@@ -84,7 +84,9 @@ const ergebnisSchreiben = (
   jetzt: number,
   endgueltig = false,
 ) => {
-  const versuche = z.versuche + 1;
+  // without a mail server the mail waits for one: tried every hour, never given up
+  const ohneServer = !g.ok && g.fehler === "no mail server set";
+  const versuche = ohneServer ? Math.min(z.versuche + 1, 7) : z.versuche + 1;
   const werte = g.ok
     ? { zustand: "zugestellt" as const, versuche, fehler: null, erledigtAm: jetzt }
     : endgueltig || versuche >= MAX_VERSUCHE
