@@ -46,10 +46,15 @@ test.describe("manifests and versions", { tag: "@phone" }, () => {
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("status")).toHaveText(`${app} 1.0.0 ist importiert.`);
     await expect(kachel(page, app)).toContainText("Version 1.0.0");
+    // The registry knows 9.0.0 of every test app too: asked by any other test (or here, so it is
+    // always the case), the app has a second row "Manifest fehlt" (#112)
+    expect((await page.request.post("/api/v1/versionen/abfragen")).ok()).toBe(true);
     await kachel(page, app).getByRole("link", { name: app, exact: true }).click();
     await expect(page).toHaveURL(`/katalog/${app}`);
     await expect(page.locator("main h1")).toHaveText(app);
-    await expect(page.getByTestId("app-version")).toContainText("1.0.0verfügbar");
+    await expect(
+      page.getByTestId("app-version").filter({ hasText: "1.0.0verfügbar" }),
+    ).toBeVisible();
     await page.goto("/katalog");
 
     const anders = manifestDateien(`${eigeneApp(app)}hinweis: anders\n`);
