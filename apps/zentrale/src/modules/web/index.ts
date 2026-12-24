@@ -2,13 +2,13 @@ import { existsSync, statSync } from "node:fs";
 import { extname, join, resolve, sep } from "node:path";
 
 /*
- * The built interface (apps/web/dist) from STEUERZENTRALE_WEB (BAULISTE.md Z-1004): the image of
- * the Zentrale carries it, so one process serves API and SPA ("Hono-Server mit SPA", docs/plan.md).
+ * The built interface (apps/web/dist) from STEUERZENTRALE_WEB: the image of
+ * the Zentrale carries it, so one process serves API and SPA ("Hono-Server mit SPA", docs/entwicklung.md).
  * A path without a file extension is a route of the SPA's router and gets index.html; the API's
- * and the agents' paths never come here, and nothing outside the folder is read.
+ * paths never come here, and nothing outside the folder is read.
  */
 
-const NICHT_WEB = ["/api/", "/agent/"];
+const NICHT_WEB = ["/api/"];
 
 const istDatei = (pfad: string): boolean => existsSync(pfad) && statSync(pfad).isFile();
 

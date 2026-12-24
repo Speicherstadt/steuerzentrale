@@ -4,7 +4,7 @@ import { testTls } from "../../testhilfen/tls.ts";
 import { type Mail, mailSenden, mailText, type SmtpZugang } from "./smtp.ts";
 
 /*
- * BAULISTE.md Z-703: the Zentrale's own small SMTP client against a stand-in mail server: plain on
+ * The Zentrale's own small SMTP client against a stand-in mail server: plain on
  * the own machine, STARTTLS with the name checked, AUTH only inside TLS, the body as base64 so no
  * line ends DATA, and a refusal or a broken connection as a value that names no secret.
  */

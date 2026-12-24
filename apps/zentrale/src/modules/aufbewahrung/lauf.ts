@@ -27,7 +27,12 @@ export const aufbewahren = (db: Db, schreibDb: SchreibDb, jetzt: number): Geloes
     dienstVerfuegbarkeit: 0,
   };
   for (const betreiberId of betreiberMitDaten(db)) {
-    const kontext = { betreiberId, akteur: "system", jetzt, grund: "Aufbewahrung (docs/plan.md)" };
+    const kontext = {
+      betreiberId,
+      akteur: "system",
+      jetzt,
+      grund: "Aufbewahrung (docs/entwicklung.md)",
+    };
     schreiben(schreibDb, kontext, "aufbewahrung", (s) => {
       for (const name of Object.keys(grenzen) as AufbewahrteTabelle[])
         summe[name] += s.loeschenVor(name, grenzen[name]);

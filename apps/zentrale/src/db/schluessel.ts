@@ -62,7 +62,7 @@ export const pruefwertErneuern = (sqlite: Database, schluessel: Schluessel): voi
  * made on the first start and kept in the database, encrypted with STEUERZENTRALE_SECRET_KEY.
  * Derived from that key, a rotation would end every session and leave every TOTP secret unreadable
  * once the old key is gone; kept like this it is re-encrypted with the rotation instead
- * (docs/plan.md, "Anmeldung an der Zentrale").
+ * (docs/anmeldung.md).
  */
 const AUTH_ZWECK = "zentrale_anmeldung";
 

@@ -3,7 +3,7 @@ import { benachrichtigungsUmgebung } from "../../testhilfen/benachrichtigung.ts"
 import { smtpZugang } from "./einstellungen.ts";
 
 /*
- * BAULISTE.md Z-703; docs/plan.md, "Geheimnisse der Benachrichtigungen": the SMTP password never
+ * docs/benachrichtigungen.md: the SMTP password never
  * comes back through the API, so it must not be sent elsewhere either: kept without a new one only
  * while host and user stay the same.
  */

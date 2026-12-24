@@ -12,7 +12,7 @@ import type { Gesendet, Mail, SmtpZugang } from "./smtp.ts";
 import type { WebhookZiel } from "./webhook.ts";
 
 /*
- * The delivery of the outbox (BAULISTE.md Z-703; docs/plan.md, "Benachrichtigungen"): every due
+ * The delivery of the outbox (docs/benachrichtigungen.md): every due
  * delivery of every operator is sent, a fault at once, anything else after the operator's quiet
  * hours; a failure waits 1, 2, 4 … minutes, at most an hour, and after 10 attempts the delivery is
  * given up. Each result goes through `schreiben`, so the audit log shows when an operator was told.

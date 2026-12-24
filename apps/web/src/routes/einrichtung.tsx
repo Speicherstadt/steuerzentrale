@@ -6,7 +6,7 @@ import { KartenSeite } from "../seiten/anmeldung-teile.tsx";
 import { PasskeyKarte, TotpKarte } from "../seiten/zweiter-faktor.tsx";
 
 /**
- * The setup of the second factor (docs/plan.md, "Anmeldung an der Zentrale"): the only page an
+ * The setup of the second factor (docs/anmeldung.md): the only page an
  * account reaches without it. A passkey is enough; with a password TOTP is required.
  */
 const EinrichtungSeite = () => {

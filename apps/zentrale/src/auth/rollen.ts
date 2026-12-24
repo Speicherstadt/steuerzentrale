@@ -2,7 +2,7 @@ import { createAccessControl } from "better-auth/plugins/access";
 import { defaultStatements } from "better-auth/plugins/organization/access";
 
 /**
- * The roles of an operator (docs/plan.md, "Anmeldung an der Zentrale") and what each may do, as the
+ * The roles of an operator (docs/anmeldung.md) and what each may do, as the
  * access control of Better Auth's organization plugin (statements and roles, as in
  * Speicherstadt/soll, apps/server/src/auth/rollen.ts). Better Auth stores the role at the member;
  * every route of the Zentrale names the right it needs (src/routes/zugang.ts), checked here.

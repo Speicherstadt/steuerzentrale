@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { benachrichtigungsUmgebung, mitDienst, T0 } from "../../testhilfen/benachrichtigung.ts";
 
 /*
- * BAULISTE.md Z-703, "Fertig, wenn": a fault that lasts 10 checks makes one mail at Mailpit, its
- * fix a second (docs/plan.md, "Was sich in der CI nicht echt testen lässt"). The CI job `unit`
+ * a fault that lasts 10 checks makes one mail at Mailpit, its
+ * fix a second (docs/entwicklung.md). The CI job `unit`
  * runs Mailpit as a service and names it in SZ_TEST_MAILPIT_SMTP (host:port) and
  * SZ_TEST_MAILPIT_API (its HTTP API); without them the test is skipped locally, never in CI, where
  * a missing Mailpit fails it. Each run writes to an address of its own and searches Mailpit for it.

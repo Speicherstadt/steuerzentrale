@@ -177,8 +177,7 @@ for (const signal of ["SIGTERM", "SIGINT"] as const)
     process.exit(0);
   });
 
-// Without any member the first owner comes in with this code (docs/plan.md, "Anmeldung an der
-// Zentrale"): the one secret ever written to the log, once, valid 24 hours and once
+// Without any member the first owner comes in with this code (docs/anmeldung.md): the one secret ever written to the log, once, valid 24 hours and once
 const einrichtung = einrichtungscodeErzeugen(db, schreibDb, Date.now());
 if (einrichtung)
   log(

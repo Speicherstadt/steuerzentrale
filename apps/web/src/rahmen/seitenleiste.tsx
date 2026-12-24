@@ -2,21 +2,18 @@ import { Icon, m } from "@steuerzentrale/ui";
 import { Radar } from "@steuerzentrale/ui/icons";
 import { Link, useLocation } from "@tanstack/solid-router";
 import { createMemo, For, Loading, Show } from "solid-js";
-import { betriebQuelle } from "../daten/betrieb.ts";
-import { type Ich, ichLesen } from "../daten/ich.ts";
-import { bestand } from "../daten/quelle.ts";
-import { brauchtAufmerksamkeit } from "../daten/zu-tun.ts";
-import { zaehler } from "../daten/zustand.ts";
-import { GRUPPEN, heimat, type Zaehler } from "./navigation.ts";
-import { PaletteFeld } from "./palette-ausloeser.tsx";
-import { rolleName } from "./texte.ts";
+import { type Ich, type Rolle, zentrale } from "../daten/zentrale.ts";
+import { BEREICHE, heimat } from "./navigation.ts";
 import { VERSION } from "./version.ts";
 
-/**
- * The sidebar (DESIGN.md, "Bausteine"): eight areas in the groups Betrieb and Verwaltung, a
- * counter only where there is something to do; at the foot the own account, named by the Zentrale
- * (GET /api/v1/ich, Z-406), and the version of this build. Without the operator switch of stage 2 (BAULISTE.md, Z-803).
- */
+/** The sidebar (DESIGN.md, "Bausteine"): the areas, the own account and the version of this build */
+
+const ROLLEN: Record<Rolle, () => string> = {
+  inhaber: () => m.rolle_inhaber(),
+  mitglied: () => m.rolle_mitglied(),
+};
+
+export const rolleName = (rolle: Rolle): string => ROLLEN[rolle]();
 
 const Marke = (props: { ich: Ich | null }) => (
   <div class="flex h-12 items-center gap-2 p-2">
@@ -32,66 +29,28 @@ const Marke = (props: { ich: Ich | null }) => (
   </div>
 );
 
-const Zahl = (props: { n: number }) => (
-  <Show when={props.n}>
-    {(n) => <span class="ml-auto text-xs font-medium tabular-nums">{n()}</span>}
-  </Show>
-);
-
-/**
- * The counters: what needs attention as the overview counts it (GET /api/v1/uebersicht), and the
- * apps with a newer version
- */
-const zahlen = (): ((art: Zaehler) => number) => {
-  const eintraege = createMemo(() => betriebQuelle().uebersicht());
-  return (art) => {
-    if (art === "updates") return zaehler(bestand()).updates;
-    const a = eintraege();
-    return a.ok ? brauchtAufmerksamkeit(a.daten) : 0;
-  };
-};
-
 const Bereiche = () => {
-  const zahl = zahlen();
   const ort = useLocation();
   return (
-    <nav aria-label={m.nav_bereiche()} class="flex flex-col">
-      <Loading fallback="">
-        <For each={GRUPPEN}>
-          {(gruppe) => (
-            <div class="flex flex-col p-2 pt-1">
-              <h2 class="flex h-7 items-center px-2 text-xs font-medium text-muted-foreground">
-                {gruppe.name()}
-              </h2>
-              <ul class="flex flex-col gap-0.5">
-                <For each={gruppe.bereiche}>
-                  {(bereich) => (
-                    <li>
-                      <Link
-                        to={bereich.pfad}
-                        activeOptions={{ exact: bereich.pfad === "/" }}
-                        // a page below an area (Backups under Apps) marks its area too
-                        aria-current={heimat(ort().pathname) === bereich.pfad ? "page" : undefined}
-                        class="flex h-8 items-center gap-2 overflow-hidden rounded-md px-2 hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-medium"
-                      >
-                        <Icon icon={bereich.icon} />
-                        <span class="truncate">{bereich.name()}</span>
-                        <Show when={bereich.zaehler}>
-                          {(z) => (
-                            <Loading fallback={null}>
-                              <Zahl n={zahl(z())} />
-                            </Loading>
-                          )}
-                        </Show>
-                      </Link>
-                    </li>
-                  )}
-                </For>
-              </ul>
-            </div>
+    <nav aria-label={m.nav_bereiche()} class="p-2">
+      <ul class="flex flex-col gap-0.5">
+        <For each={BEREICHE}>
+          {(bereich) => (
+            <li>
+              <Link
+                to={bereich.pfad}
+                activeOptions={{ exact: bereich.pfad === "/" }}
+                // a service's page marks the overview too
+                aria-current={heimat(ort().pathname) === bereich ? "page" : undefined}
+                class="flex h-8 items-center gap-2 overflow-hidden rounded-md px-2 hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-medium"
+              >
+                <Icon icon={bereich.icon} />
+                <span class="truncate">{bereich.name()}</span>
+              </Link>
+            </li>
           )}
         </For>
-      </Loading>
+      </ul>
     </nav>
   );
 };
@@ -136,14 +95,17 @@ const Konto = (props: { ich: Ich | null }) => (
 /** The sidebar's content, on the desktop beside the page and on a phone in the drawer */
 export const Seitenleiste = () => {
   // the signed-in account; null when the Zentrale does not answer
-  const ich = createMemo(() => ichLesen().then((a): Ich | null => (a.ok ? a.daten : null)));
+  const ich = createMemo(() =>
+    zentrale()
+      .ich()
+      .then((a): Ich | null => (a.ok ? a.daten : null)),
+  );
   return (
     <div class="flex h-full min-h-0 flex-col">
       <div class="p-2">
         <Marke ich={ich()} />
       </div>
-      <PaletteFeld />
-      <div class="flex min-h-0 flex-1 flex-col gap-1 overflow-auto">
+      <div class="min-h-0 flex-1 overflow-auto">
         <Bereiche />
       </div>
       <div class="p-2">

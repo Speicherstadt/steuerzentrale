@@ -36,7 +36,7 @@ const alsAntwort = (einladung: Einladung, jetzt: number) => ({
 });
 
 /**
- * Invitations by link (BAULISTE.md Z-104): the owner makes one for a role; the token stands after
+ * Invitations by link: the owner makes one for a role; the token stands after
  * the `#` of the link, so it reaches neither a server log nor a Referer, and the interface sends it
  * in the body, never in a path.
  */

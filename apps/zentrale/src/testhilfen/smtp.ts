@@ -2,7 +2,7 @@ import { createServer, type Server, type Socket } from "node:net";
 import { TLSSocket } from "node:tls";
 
 /*
- * A stand-in for a mail server in the tests of the notifications (BAULISTE.md Z-703; Mailpit is the
+ * A stand-in for a mail server in the tests of the notifications (Mailpit is the
  * real one in CI): SMTP on a free port of localhost, the messages in memory as received after DATA.
  * With `tls` it offers STARTTLS with that certificate and takes AUTH only after it; with `benutzer`
  * it wants AUTH PLAIN with that password; `scheitern(n)` refuses the next n messages with 451.

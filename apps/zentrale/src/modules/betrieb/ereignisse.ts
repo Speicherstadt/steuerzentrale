@@ -6,7 +6,7 @@ import { type Marke, type Seite, seiteBilden } from "./seite.ts";
 import { type ZielVerweis, zielVerweise } from "./ziele.ts";
 
 /*
- * The operator's events page by page (BAULISTE.md Z-406), newest first: by instant, then by id, so
+ * The operator's events page by page, newest first: by instant, then by id, so
  * two events of the same millisecond keep one order.
  */
 

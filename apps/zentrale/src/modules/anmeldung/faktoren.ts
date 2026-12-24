@@ -6,7 +6,7 @@ import type { Db } from "../../db/oeffnen.ts";
 export type Faktoren = { passwort: boolean; totp: boolean; passkeys: number };
 
 /**
- * Whether an account has its second factor (docs/plan.md, "Anmeldung an der Zentrale"): a passkey is
+ * Whether an account has its second factor (docs/anmeldung.md): a passkey is
  * enough; an account with a password needs TOTP as well, whatever passkeys it has, because Better
  * Auth signs in with the password alone otherwise. Without it, an account reaches only the setup of
  * its second factor.

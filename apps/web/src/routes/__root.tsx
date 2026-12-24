@@ -3,7 +3,6 @@ import { createRootRoute, Outlet, redirect, useLocation } from "@tanstack/solid-
 import { Show } from "solid-js";
 import { ohneRahmen, zielVor } from "../anmeldung/sitzung.ts";
 import { Kopf } from "../rahmen/kopf.tsx";
-import { Palette } from "../rahmen/palette.tsx";
 import { Seitenleiste } from "../rahmen/seitenleiste.tsx";
 import { NichtGefunden } from "../teile/nicht-gefunden.tsx";
 
@@ -31,7 +30,6 @@ const Rahmen = () => (
         <Outlet />
       </main>
     </div>
-    <Palette />
   </div>
 );
 

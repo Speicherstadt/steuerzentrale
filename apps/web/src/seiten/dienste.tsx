@@ -1,233 +1,118 @@
-import { Button, Icon, m } from "@steuerzentrale/ui";
+import { m } from "@steuerzentrale/ui";
+import { CircleCheck, CircleHelp, CircleX, type IconNode, Lock } from "@steuerzentrale/ui/icons";
+import { For } from "solid-js";
 import {
-  CircleAlert,
-  CircleCheck,
-  CircleHelp,
-  CircleX,
-  type IconNode,
-  Pencil,
-  Plus,
-  Trash2,
-} from "@steuerzentrale/ui/icons";
-import { createMemo, createSignal, For, Loading, refresh, Show } from "solid-js";
-import { prozentVon } from "../daten/aussen.ts";
-import {
-  type Dienst,
-  type DienstStufe,
-  diensteGeordnet,
-  diensteQuelle,
-  dienstInnenText,
-  dienstStufe,
-  dienstZustandText,
+  geordnet,
+  prozentVon,
+  quelleVon,
+  type Stufe,
+  stufe,
+  zustandText,
 } from "../daten/dienste.ts";
-import { kundenQuelle } from "../daten/kunden.ts";
-import { prozent } from "../format/zahl.ts";
-import { Reihe, Tabelle } from "../teile/tabelle.tsx";
-import { ZuKunde } from "../teile/verweise.tsx";
-import { Fehler } from "./anmeldung-teile.tsx";
-import { DienstDialog, DienstEntfernen, fehlerText } from "./dienst-dialoge.tsx";
-import { inhaberRecht } from "./recht.tsx";
+import { type Dienst, type Quelle, type Uebersicht, zentrale } from "../daten/zentrale.ts";
+import { gbAusBytes, prozent } from "../format/zahl.ts";
+import { vor } from "../format/zeit.ts";
+import { Eintrag, EintragVerweis, Liste, Reihe, Tabelle } from "../teile/tabelle.tsx";
+import { ZuDienst } from "../teile/verweise.tsx";
+import { Zustand } from "../teile/zeichen.tsx";
 
-/*
- * Observed services on the page "Apps" (BAULISTE.md Z-1101): each with the mark "beobachtet", its
- * customer, its state from outside and its availability this month; no version, backup, update or
- * actions, as the Zentrale did not install it. The owner adds, changes and removes one; every role
- * sees them. Nobody is asked for a reason (BAULISTE.md, Stufe 2). Where the agent of an observed
- * server reads its units (Z-1103), the state inside stands below the one from outside, and the
- * units under the address.
- */
+/** Every service with its state, version, last backup, storage and availability, a list on a phone */
 
-const ZEICHEN: Record<DienstStufe, { icon: IconNode; farbe: string; text: string }> = {
-  rot: { icon: CircleX, farbe: "text-destructive", text: "text-destructive" },
-  gelb: { icon: CircleAlert, farbe: "text-warn", text: "" },
-  unbekannt: { icon: CircleHelp, farbe: "text-muted-foreground", text: "" },
-  gut: { icon: CircleCheck, farbe: "text-ok", text: "text-muted-foreground" },
+const ZEICHEN: Record<Stufe, { icon: IconNode; farbe: string }> = {
+  gestoert: { icon: CircleX, farbe: "text-destructive" },
+  unbekannt: { icon: CircleHelp, farbe: "text-muted-foreground" },
+  gesperrt: { icon: Lock, farbe: "text-muted-foreground" },
+  gut: { icon: CircleCheck, farbe: "text-ok" },
 };
 
-const Zustand = (props: { d: Dienst }) => (
-  <span class="inline-flex items-center gap-1.5">
-    <Icon
-      icon={ZEICHEN[dienstStufe(props.d)].icon}
-      size={15}
-      class={`shrink-0 ${ZEICHEN[dienstStufe(props.d)].farbe}`}
-    />
-    <span class="grid gap-0.5">
-      <span class={ZEICHEN[dienstStufe(props.d)].text}>{dienstZustandText(props.d)}</span>
-      <Show when={dienstInnenText(props.d)}>
-        {(text) => <span class="text-xs text-muted-foreground">{text()}</span>}
-      </Show>
-    </span>
-  </span>
-);
-
-/** The units the agent reads, with their user or the system */
-const Units = (props: { d: Dienst }) => (
-  <Show when={props.d.innen}>
-    {(innen) => (
-      <span class="font-mono text-xs text-muted-foreground">
-        {m.dienst_units_von({
-          wer: innen().nutzer ?? m.dienst_system(),
-          units: innen().units.join(", "),
-        })}
-      </span>
-    )}
-  </Show>
-);
-
-const Verfuegbarkeit = (props: { d: Dienst }) => {
-  const p = () => prozentVon(props.d.verfuegbarkeit);
+export const DienstZeichen = (props: { d: Dienst; q: Quelle | undefined }) => {
+  const zeichen = () => ZEICHEN[stufe(props.d, props.q)];
   return (
-    <td class="whitespace-nowrap text-muted-foreground">
-      {p() === undefined ? "–" : prozent(p() ?? 0, 2)}
-    </td>
+    <Zustand icon={zeichen().icon} farbe={zeichen().farbe} text={zustandText(props.d, props.q)} />
   );
 };
 
-const Zeile = (props: {
-  d: Dienst;
-  kundeName: (id: string) => string | undefined;
-  darf: boolean;
-  aendern: (d: Dienst) => void;
-  entfernen: (d: Dienst) => void;
-}) => (
+export const sicherungText = (d: Dienst): string => {
+  if (!d.meldung) return "–";
+  return d.meldung.sicherungAm === null
+    ? m.dienst_kein_backup()
+    : vor(d.meldung.sicherungAm, zentrale().jetzt());
+};
+
+export const speicherText = (d: Dienst): string => {
+  const bytes = d.meldung?.speicherBytes ?? null;
+  return bytes === null ? "–" : gbAusBytes(bytes);
+};
+
+export const verfuegbarText = (v: Dienst["verfuegbarkeit"]): string => {
+  const p = prozentVon(v);
+  return p === undefined ? "–" : prozent(p, 2);
+};
+
+const Zeile = (props: { d: Dienst; q: Quelle | undefined }) => (
   <Reihe class="[&>td]:align-middle">
     <td>
-      <div class="grid gap-0.5">
-        <span class="flex flex-wrap items-center gap-2 font-medium">
-          {props.d.name}
-          <span class="rounded-md border px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
-            {m.dienst_beobachtet()}
-          </span>
-        </span>
-        <span class="font-mono text-xs text-muted-foreground">
-          {props.d.host}
-          {props.d.pfad === "/" ? "" : props.d.pfad}
-        </span>
-        <Units d={props.d} />
-      </div>
+      <ZuDienst id={props.d.id} class="font-medium">
+        {props.d.name}
+      </ZuDienst>
+      <span class="block font-mono text-xs text-muted-foreground">
+        {props.d.adresse.replace("https://", "")}
+      </span>
     </td>
     <td>
-      <Show when={props.d.kundeId} fallback={<span class="text-muted-foreground">–</span>}>
-        {(id) => <ZuKunde id={id()}>{props.kundeName(id()) ?? id()}</ZuKunde>}
-      </Show>
+      <DienstZeichen d={props.d} q={props.q} />
     </td>
-    <td>
-      <Zustand d={props.d} />
+    <td class="text-muted-foreground">{props.q?.name ?? "–"}</td>
+    <td class="font-mono text-xs">{props.d.meldung?.version ?? "–"}</td>
+    <td class="whitespace-nowrap text-muted-foreground">{sicherungText(props.d)}</td>
+    <td class="whitespace-nowrap text-right tabular-nums text-muted-foreground">
+      {speicherText(props.d)}
     </td>
-    <Verfuegbarkeit d={props.d} />
-    <Show when={props.darf}>
-      <td class="whitespace-nowrap text-right">
-        <span class="inline-flex gap-1">
-          <Button
-            size="sm"
-            variant="ghost"
-            aria-label={m.dienst_aendern_name({ name: props.d.name })}
-            onClick={() => props.aendern(props.d)}
-          >
-            <Icon icon={Pencil} size={13} />
-            {m.dienst_knopf_aendern()}
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            aria-label={m.dienst_entfernen_name({ name: props.d.name })}
-            onClick={() => props.entfernen(props.d)}
-          >
-            <Icon icon={Trash2} size={13} />
-            {m.dienst_knopf_entfernen()}
-          </Button>
-        </span>
-      </td>
-    </Show>
+    <td class="whitespace-nowrap text-right tabular-nums text-muted-foreground">
+      {verfuegbarText(props.d.verfuegbarkeit)}
+    </td>
   </Reihe>
 );
 
-/** Title and sentence of the section, and "Dienst beobachten" for the owner */
-const Kopf = (props: { darf: boolean; neu: () => void }) => (
-  <div class="flex flex-wrap items-end justify-between gap-3">
-    <div class="grid gap-1">
-      <h2 class="text-base font-semibold">{m.dienste_titel()}</h2>
-      <p class="text-muted-foreground">{m.dienste_text()}</p>
-    </div>
-    <Show when={props.darf}>
-      <Button onClick={() => props.neu()}>
-        <Icon icon={Plus} size={14} />
-        {m.dienst_anlegen_titel()}
-      </Button>
-    </Show>
-  </div>
-);
-
-/** The section "Beobachtete Dienste" with its table and the owner's dialogs */
-export const Dienste = () => {
-  const antwort = createMemo(() => diensteQuelle().liste());
-  const kundenAntwort = createMemo(() => kundenQuelle().liste());
-  const darf = inhaberRecht();
-  const [neu, setNeu] = createSignal(false);
-  const [bearbeitet, setBearbeitet] = createSignal<Dienst | undefined>(undefined);
-  const [weg, setWeg] = createSignal<Dienst | undefined>(undefined);
-  const dienste = () => {
-    const a = antwort();
-    return a.ok ? diensteGeordnet(a.daten) : [];
-  };
-  const fehler = () => {
-    const a = antwort();
-    return a.ok ? "" : fehlerText(a.fehler);
-  };
-  const kundeName = (id: string) => {
-    const k = kundenAntwort();
-    return k.ok ? k.daten.find((x) => x.id === id)?.name : undefined;
-  };
-  const neuLaden = () => {
-    setNeu(false);
-    setBearbeitet(undefined);
-    setWeg(undefined);
-    refresh(antwort);
-  };
-  const spalten = () => [
-    { name: m.dienst_spalte_dienst() },
-    { name: m.inst_spalte_kunde() },
-    { name: m.server_spalte_zustand() },
-    { name: m.dienst_spalte_verfuegbarkeit() },
-    ...(darf() ? [{ name: m.dienst_spalte_aktionen(), class: "text-right" }] : []),
-  ];
+export const DiensteTabelle = (props: { u: Uebersicht }) => {
+  const dienste = () => geordnet(props.u);
   return (
-    <div class="grid gap-3">
-      <Loading fallback={null}>
-        <Kopf darf={darf()} neu={() => setNeu(true)} />
-      </Loading>
-      <Loading fallback={<p class="text-muted-foreground">{m.inst_laden()}</p>}>
-        <Fehler text={fehler()} />
-        <Tabelle
-          name={m.dienste_titel()}
-          spalten={spalten()}
-          minBreite={640}
-          leer={m.dienste_leer()}
-          anzahl={dienste().length}
-        >
+    <Tabelle
+      name={m.dienste_titel()}
+      spalten={[
+        { name: m.dienst() },
+        { name: m.dienst_zustand() },
+        { name: m.server() },
+        { name: m.dienst_version() },
+        { name: m.dienst_backup() },
+        { name: m.dienst_speicher(), class: "text-right" },
+        { name: m.dienst_verfuegbarkeit(), class: "text-right" },
+      ]}
+      minBreite={900}
+      leer={m.dienste_leer()}
+      anzahl={dienste().length}
+      liste={() => (
+        <Liste name={m.dienste_titel()}>
           <For each={dienste()}>
             {(d) => (
-              <Zeile
-                d={d}
-                kundeName={kundeName}
-                darf={darf()}
-                aendern={setBearbeitet}
-                entfernen={setWeg}
+              <Eintrag
+                name={
+                  <ZuDienst id={d.id} class={EintragVerweis}>
+                    {d.name}
+                  </ZuDienst>
+                }
+                badge={<DienstZeichen d={d} q={quelleVon(props.u, d)} />}
+                angaben={[
+                  { name: m.dienst_version(), wert: d.meldung?.version ?? "–" },
+                  { name: m.dienst_backup(), wert: sicherungText(d) },
+                ]}
               />
             )}
           </For>
-        </Tabelle>
-      </Loading>
-      <DienstDialog
-        open={neu() || bearbeitet() !== undefined}
-        dienst={bearbeitet()}
-        onClose={() => {
-          setNeu(false);
-          setBearbeitet(undefined);
-        }}
-        gespeichert={neuLaden}
-      />
-      <DienstEntfernen dienst={weg()} onClose={() => setWeg(undefined)} entfernt={neuLaden} />
-    </div>
+        </Liste>
+      )}
+    >
+      <For each={dienste()}>{(d) => <Zeile d={d} q={quelleVon(props.u, d)} />}</For>
+    </Tabelle>
   );
 };

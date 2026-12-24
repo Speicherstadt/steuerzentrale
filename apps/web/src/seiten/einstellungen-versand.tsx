@@ -11,8 +11,7 @@ import { createSpeicher } from "../teile/speicher.ts";
 import { Speicherformular, VerwerfenDialog } from "../teile/speicherleiste.tsx";
 
 /*
- * The mail server and the quiet hours of the settings' tab "Benachrichtigungen" (BAULISTE.md
- * Z-703): the owner sets them with a reason, a member reads them. The password never comes
+ * The mail server and the quiet hours of the settings' tab "Benachrichtigungen": the owner sets them, a member reads them. The password never comes
  * back: it shows only as set, and an empty field keeps it. An empty server means webhooks only;
  * both times empty mean no quiet hours.
  */

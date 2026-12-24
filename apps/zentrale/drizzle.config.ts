@@ -6,11 +6,6 @@ export default defineConfig({
   dialect: "sqlite",
   schema: [
     "./src/db/schema.ts",
-    "./src/db/schema-installationen.ts",
-    "./src/db/schema-backups.ts",
-    "./src/db/schema-manifeste.ts",
-    "./src/db/schema-updates.ts",
-    "./src/db/schema-aussen.ts",
     "./src/db/schema-dienste.ts",
     "./src/db/schema-benachrichtigungen.ts",
     "./src/db/auth-schema.ts",

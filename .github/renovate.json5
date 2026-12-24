@@ -1,12 +1,11 @@
 // Renovate (GitHub App, https://github.com/apps/renovate): the shared settings of firsttris/workflows
 // (renovate/default.json5): minor and patch updates once a month in one pull request that merges
 // itself when CI is green, majors on request in the "Dependency Dashboard" issue.
-// The packages that verify signatures (@noble/*) and Bun get pull requests of their own that never
-// merge themselves. Check with `bunx --package renovate renovate-config-validator .github/renovate.json5`.
+// Bun gets a pull request of its own that never merges itself. Check with `bunx --package renovate renovate-config-validator .github/renovate.json5`.
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["github>firsttris/workflows//renovate/default.json5"],
-  // Every commit needs a sign-off (DCO, scripts/pr-regeln), Renovate's too; Dependabot adds its own
+  // Every commit needs a sign-off (DCO, job projekt in pr-regeln.yml), Renovate's too; Dependabot adds its own
   commitBody: "Signed-off-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
   customManagers: [
     {
@@ -17,24 +16,8 @@
       depNameTemplate: "bun",
       datasourceTemplate: "npm",
     },
-    {
-      // The images of the Steuerzentrale itself (packages/manifest/src/system.ts): tag and digest
-      customType: "regex",
-      managerFilePatterns: ["/^packages/manifest/src/system\\.ts$/"],
-      matchStrings: [
-        '// renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*tag: "(?<currentValue>[^"]+)",\\n\\s*digest: "(?<currentDigest>sha256:[0-9a-f]{64})"',
-      ],
-    },
   ],
   packageRules: [
-    {
-      // The agent trusts a manifest only through these: every change is read before it is merged
-      matchPackageNames: ["@noble/**"],
-      groupName: "noble",
-      schedule: ["at any time"],
-      automerge: false,
-      dependencyDashboardApproval: false,
-    },
     {
       matchPackageNames: ["bun", "oven/bun", "docker.io/oven/bun"],
       groupName: "Bun",

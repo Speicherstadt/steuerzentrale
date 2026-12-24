@@ -13,7 +13,7 @@ import {
 } from "./tabellen.ts";
 
 /**
- * Who writes, for which operator, when and why (docs/plan.md, "Sicherheit": every write with a
+ * Who writes, for which operator, when and why (docs/entwicklung.md: every write with a
  * reason)
  */
 export type Kontext = {

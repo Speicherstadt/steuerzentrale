@@ -4,8 +4,7 @@ import type { DnsAntwort, HttpAntwort, Probe, TlsAntwort } from "@steuerzentrale
 import { istOeffentlicheAdresse } from "./oeffentlich.ts";
 
 /*
- * The steps of a check from outside, on the network (BAULISTE.md Z-704; docs/plan.md, "Prüfung von
- * außen"): resolve A and AAAA with the resolver handed in (in the Zentrale node:dns's `Resolver`,
+ * The steps of a check from outside, on the network (docs/aussen.md): resolve A and AAAA with the resolver handed in (in the Zentrale node:dns's `Resolver`,
  * which asks the name servers itself, no local cache), connect with TLS to the first address with
  * the host as SNI and the system's trust (a CA only in tests), and GET the path for the host from
  * that same address without following redirects. Each step has its own time limit; the first that

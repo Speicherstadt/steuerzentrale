@@ -5,9 +5,7 @@ import {
   letzteMonate,
   type MonatsVerfuegbarkeit,
   monatsGrenzen,
-  type TagesVerfuegbarkeit,
   verfuegbarkeitImMonat,
-  verfuegbarkeitProTag,
 } from "@steuerzentrale/planung";
 import { and, eq, gte, isNull } from "drizzle-orm";
 import type { Db } from "../../db/oeffnen.ts";
@@ -95,17 +93,16 @@ const scheibenLesen = (db: Db, betreiberId: string, dienstId: string, von: numbe
     )
     .all();
 
-/** How many months and days a service's page shows; the counts are kept 13 months */
+/** How many months a service's page shows, as long as the counts are kept */
 export const MONATE = 13;
-export const TAGE = 90;
 
-/** The availability of the last months, newest first, and of the last days, oldest first */
+/** The availability of the last months, newest first */
 export const verfuegbarkeitLesen = (
   db: Db,
   betreiberId: string,
   dienstId: string,
   jetzt: number,
-): { monate: MonatsVerfuegbarkeit[]; tage: TagesVerfuegbarkeit[] } => {
+): MonatsVerfuegbarkeit[] => {
   const monate = letzteMonate(jetzt, MONATE);
   const aeltester = monate.at(-1);
   const scheiben = scheibenLesen(
@@ -114,10 +111,7 @@ export const verfuegbarkeitLesen = (
     dienstId,
     aeltester ? monatsGrenzen(aeltester).von : jetzt,
   );
-  return {
-    monate: monate.map((m) => verfuegbarkeitImMonat(scheiben, m, jetzt)),
-    tage: verfuegbarkeitProTag(scheiben, TAGE, jetzt),
-  };
+  return monate.map((m) => verfuegbarkeitImMonat(scheiben, m, jetzt));
 };
 
 const diesenMonat = (db: Db, z: DienstZeile, jetzt: number): MonatsVerfuegbarkeit => {

@@ -9,7 +9,7 @@ import { zustellungenAnlegen } from "./zuordnen.ts";
 import { type Versand, type ZustellDeps, zustellungenSenden } from "./zustellen.ts";
 
 /*
- * The notifications' loop (BAULISTE.md Z-703): every 15 seconds the new events become deliveries
+ * The notifications' loop: every 15 seconds the new events become deliveries
  * and the due ones are sent; a run that is still sending is not started twice. `anstossen` runs it
  * at once, as the DNS and backup loops do.
  */

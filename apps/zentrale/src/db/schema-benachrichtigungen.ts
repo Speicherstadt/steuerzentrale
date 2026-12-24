@@ -1,7 +1,7 @@
 import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 /*
- * Notifications (BAULISTE.md Z-703; docs/plan.md, "Benachrichtigungen"), re-exported by schema.ts;
+ * Notifications (docs/benachrichtigungen.md), re-exported by schema.ts;
  * every table carries betreiber_id. The SMTP password lies in `geheimnisse`, a webhook's address and
  * key in the encrypted column `empfaenger.geheim`; nothing here holds a secret in plain text.
  */

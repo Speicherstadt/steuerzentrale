@@ -6,5 +6,5 @@
     "types": ["bun"]
   },
   "references": [{ "path": "../packages/planung" }],
-  "include": ["*.ts", "pr-regeln/*.ts", "../vitest.config.ts", "../vitest.solid-diagnostics.ts"]
+  "include": ["*.ts", "../vitest.config.ts", "../vitest.solid-diagnostics.ts"]
 }

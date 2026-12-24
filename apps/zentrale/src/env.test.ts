@@ -113,7 +113,7 @@ describe("parseEnv", () => {
       ).toContain("STEUERZENTRALE_URL must be an http(s) origin without a path");
   });
 
-  // Z-1004: the image serves the built interface from this folder; without it, none
+  // The image serves the built interface from this folder; without it, none
   it("takes the folder of the built interface", () => {
     const basis = {
       STEUERZENTRALE_SECRET_KEY: KEY,
@@ -125,7 +125,7 @@ describe("parseEnv", () => {
     );
   });
 
-  // Z-704: the check from outside runs unless switched off (e2e, whose hosts are made up)
+  // The check from outside runs unless switched off (e2e, whose hosts are made up)
   it("checks from outside unless STEUERZENTRALE_AUSSEN_PRUEFUNG is aus", () => {
     const basis = {
       STEUERZENTRALE_SECRET_KEY: KEY,

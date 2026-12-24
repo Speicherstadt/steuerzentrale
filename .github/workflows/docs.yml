@@ -1,6 +1,6 @@
 # Builds docs/ with Zensical and publishes it on GitHub Pages (Speicherstadt/steuerzentrale).
 # The demo (the interface with its fixtures, no Zentrale) is built into the site under /demo/, as in
-# Kennwort. A custom domain comes later (docs/CNAME), once the name is settled (docs/plan.md, Offene Fragen).
+# Kennwort.
 # On a pull request it only builds (--strict), so broken links show up before the merge.
 # One-time prerequisite: Settings → Pages → Source "GitHub Actions"
 # (configure-pages with enablement switches it on by itself on the first run).

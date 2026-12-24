@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hostAusAdresse, pfadGueltig } from "./adresse.ts";
 
 /*
- * BAULISTE.md Z-1101: the address of an observed service is `https://<host>` on port 443, nothing
+ * The address of an observed service is `https://<host>` on port 443, nothing
  * else; the check connects to the host's public addresses on 443 (modules/aussen/sonde.ts).
  */
 

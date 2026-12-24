@@ -1,16 +1,15 @@
 <div align="center">
 
-<h1>Deine Apps. Deine Server. Eine Zentrale.</h1>
+<h1>Läuft alles? Ein Blick genügt.</h1>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/uebersicht-dunkel.webp">
-  <img src="docs/assets/screenshots/uebersicht-hell.webp" alt="Übersicht der Steuerzentrale: „5 Dinge brauchen dich“, vier Kacheln zu Servern, Apps, Update-Welle und Backups, links was zu tun ist mit seinen Knöpfen, rechts was die Zentrale als Nächstes tut und was sie von selbst erledigt hat" width="900">
+  <img src="docs/assets/screenshots/uebersicht-hell.webp" alt="Übersicht der Steuerzentrale: „4 Dinge brauchen dich“, darunter eine Störung und drei Warnungen, dann die Tabelle der Dienste" width="900">
 </picture>
 
-**Open-Source-Betrieb für die Apps der Speicherstadt: installieren, aktualisieren, sichern und überwachen, auf deinen eigenen Servern.**
+**Zeigt, ob deine selbst betriebenen Dienste laufen, und meldet sich, wenn nicht.**
 
-Für IT-Dienstleister und Hoster, die Haben, Belegt, Kontext, Schreibzeug, Stellwerk, Fixpunkt, Kennwort und Soll für
-sich oder ihre Kunden betreiben, auf eigenen Servern für mehrere Kunden.
+Prüfung von außen jede Minute, dazu Version, Backup und Speicher aus den Meldungen deiner Server.
 
 ![Status: In Entwicklung](https://img.shields.io/badge/Status-In%20Entwicklung-red)
 [![CI](https://github.com/Speicherstadt/steuerzentrale/actions/workflows/ci.yml/badge.svg)](https://github.com/Speicherstadt/steuerzentrale/actions/workflows/ci.yml)
@@ -29,140 +28,77 @@ sich oder ihre Kunden betreiben, auf eigenen Servern für mehrere Kunden.
 🖱️ **[Demo ausprobieren](https://speicherstadt.org/steuerzentrale/demo/)**: mit Beispieldaten, im Browser, ohne Installation •
 🖼️ **[Rundgang in Bildern](https://speicherstadt.org/steuerzentrale/)**
 
-<sub>English: self-hosted operations for the open-source apps of Speicherstadt. One control plane with a web UI, one agent per server that connects out by itself and only runs what an app's signed manifest describes: installs, update waves with rollback, restic backups with test restores, health and external checks, customers and contracts. The interface comes in German and English; the documentation is in German.</sub>
+<sub>English: a small self-hosted status display for your own services. It checks each one from outside every minute, shows what your servers report (version, last backup, storage) and notifies you by mail, webhook or ntfy. It has no access to your servers. The interface is available in English, the documentation in German.</sub>
 
 </div>
 
 > [!WARNING]
-> **In Entwicklung:** zum Ausprobieren, noch nicht für den Echtbetrieb. Stufe 1 (eigener Betrieb) ist fertig gebaut und
-> läuft in der CI auf echten VMs durch. Vor jedem Update der Zentrale ein Backup machen
-> ([Zentrale sichern](https://speicherstadt.org/steuerzentrale/zentrale-sichern.html)); Apps aktualisiert sie ohnehin nur mit Backup davor.
+> **In Entwicklung:** Bisher gibt es nur Release-Kandidaten. Bis `0.1.0-rc.6` war die Steuerzentrale eine Verwaltung mit
+> Agenten auf jedem Server; heute zeigt sie nur an. Eine Datenbank von damals übernimmt sie nicht.
 
 ## Warum die Steuerzentrale?
 
-**Wer Apps für andere betreibt, soll nicht jeden Server von Hand pflegen müssen, und auch nicht alles einem fremden Dienst geben.** 🇩🇪 🇪🇺
+**Wer mehrere Dienste selbst betreibt, will morgens eine Antwort: Muss ich etwas tun?** 🇩🇪 🇪🇺
 
-Die Apps der Speicherstadt laufen auf deinem Server. Sobald es mehr als einer ist, wird das Drumherum zur Arbeit:
-Updates zur richtigen Zeit, Backups, die sich auch zurückspielen lassen, Zertifikate, volle Platten, Kunden mit
-Verträgen. Die Steuerzentrale macht das an einer Stelle, ohne dass ein Server einen Port für sie öffnet.
+Installieren, aktualisieren und sichern kannst du mit dem, was auf dem Server ohnehin läuft: systemd, Podman, ein Skript.
+Was fehlt, ist der Blick von außen und eine Stelle, die sich meldet. Mehr macht die Steuerzentrale nicht.
 
-**Für wen?** Für alle, die mehr als eine Installation der Speicherstadt-Apps betreuen: IT-Dienstleister und Hoster
-mit Kunden, aber auch eine Firma mit mehreren Standorten. Wer die Apps nur für sich betreibt, führt sie unter einem
-als intern markierten Kunden; für eine einzelne App auf einem Server reicht deren eigene Anleitung.
-
-- **Nur was das Manifest beschreibt:** keine App ist eingebaut, die Zentrale kennt nur signierte Manifeste, und der
-  Agent führt nur deren Aktionen aus, siehe [Was darf die Zentrale auf meinem Server?](#faq)
-- **Der Agent verbindet sich selbst:** ausgehende WSS-Verbindung mit Client-Zertifikat zu `agent.<domain>`, auch
-  hinter einer Firewall; am Server sind nur 80 und 443 für die Apps selbst offen
-- **Updates in Wellen, mit Rückweg:** erst die eigenen Installationen, dann alle; vor jedem Update ein Backup,
-  nie in einer Sperrzeit der App, bei roter Health zurück auf die alte Version
-- **Backups, die geprüft sind:** restic je Installation auf dein S3-Ziel, mit regelmäßigem Prüf-Restore auf einer Kopie
-- **Rootless und getrennt:** jede Installation unter eigenem Linux-Nutzer mit eigenem Netz und eigenen Volumes,
-  Podman Quadlets unter systemd, Caddy als Pforte davor
+- **Kein Zugang zu deinen Servern:** Sie hört zu, was die Server melden, und kann dort nichts auslösen.
+- **Blick von außen:** jede Minute DNS, Zertifikat, Verbindung und Antwort, so wie ein Besucher sie bekommt.
+- **Stille fällt auf:** Meldet sich ein Server 15 Minuten nicht, ist das eine Störung.
+- **Eine Nachricht je Störung** und eine, wenn sie vorbei ist, nicht eine je Prüfung.
+- **Wenig zu betreiben:** ein Container, eine SQLite-Datei.
 
 ## Funktionen
 
-Kurz je Bereich; die Details stehen auf der verlinkten Seite der [Dokumentation](https://speicherstadt.org/steuerzentrale/).
-
 | Bereich | Was die Steuerzentrale kann |
 |---|---|
-| 🧭 [Übersicht](https://speicherstadt.org/steuerzentrale/uebersicht.html) | Beantwortet „Brauche ich gerade etwas zu tun?“: das Urteil als Überschrift, vier Kacheln, „Zu tun“ mit einer Zeile je App oder Server und ihren Knöpfen, „Als Nächstes“ (Updates, Neustarts, Sperrzeiten, Zertifikate, Vertragsenden) und „Von selbst erledigt“ seit gestern Abend |
-| 🖥️ [Server hinzufügen](https://speicherstadt.org/steuerzentrale/server-hinzufuegen.html) · [Server](https://speicherstadt.org/steuerzentrale/uebersicht.html#server-und-kundenseite) | Ein Befehl mit Einmal-Token; `install.sh` richtet auf Debian 13 oder Ubuntu 24.04 Podman, unattended-upgrades und den signierten Agenten ein, mit `--nur-beobachten` nur den Agenten, der dann nichts ändert; Zertifikat rotiert selbst, sofort sperrbar; je Server Zustand in Worten, Auslastung über 30 Tage, Apps, Verlauf und Technik |
-| 📦 [Apps installieren](https://speicherstadt.org/steuerzentrale/installieren.html) · [Apps](https://speicherstadt.org/steuerzentrale/installieren.html#die-seite-apps) | Dialog mit Kunde, Server, App und Version aus dem Katalog und Adresse; Platzierung nach Architektur, Arbeitsspeicher, Platte und Ports des Servers; Geheimnisse als Podman-Secrets; je App Zustand in Worten, Messwerte, Backups, Einstellungen, Verlauf und Technik |
-| 📜 [Katalog, Manifeste und Versionen](https://speicherstadt.org/steuerzentrale/manifeste.html) | Die Apps, wie ihre Manifeste sie beschreiben, mit neuen Versionen aus den Registries; signierte Manifeste je App und Version, geprüft mit minisign; was ein Manifest nicht nennt, läuft nicht |
-| 🔄 [Updates](https://speicherstadt.org/steuerzentrale/updates.html) | Wellen „intern“ und „alle“, Wartungsfenster je Server, Sperrzeiten je App, Backup davor, Rückkehr bei roter Health; [Agent](https://speicherstadt.org/steuerzentrale/agent-updates.html) und [Betriebssystem](https://speicherstadt.org/steuerzentrale/betriebssystem.html) mit Neustart im Fenster |
-| 💾 [Backups](https://speicherstadt.org/steuerzentrale/backups.html) | restic je Installation auf das S3-Ziel des Betreibers, Prüf-Restore, Wiederherstellen; die [Zentrale selbst](https://speicherstadt.org/steuerzentrale/zentrale-sichern.html) getrennt von ihrem Schlüssel |
-| 🩺 [Health und Zustand](https://speicherstadt.org/steuerzentrale/zustand.html) · [Prüfungen der Server](https://speicherstadt.org/steuerzentrale/pruefungen.html) | Units und Health alle 30 Sekunden, grün, gelb, rot oder unbekannt, immer mit Grund, nie grün ohne frische Meldung; je Server Platte, Zertifikate, Backup-Alter, offene Ports, die kein Manifest nennt, Uhrzeit und Arbeitsspeicher, SSH-Anmeldungen als Ereignis |
-| 🌐 [Prüfung von außen](https://speicherstadt.org/steuerzentrale/aussen.html) · [DNS](https://speicherstadt.org/steuerzentrale/dns.html) | DNS, Zertifikat, Pforte und Health über den öffentlichen Namen, unabhängig vom Agenten; Verfügbarkeit je Monat und je Tag der letzten 90 Tage; DNS-Einträge über die Cloudflare-API; beobachtete Dienste, die die Zentrale nicht installiert hat, von außen geprüft wie eine App, nur gelesen |
-| 🔔 [Benachrichtigungen](https://speicherstadt.org/steuerzentrale/benachrichtigungen.html) | Mail über dein SMTP, signierte Webhooks und ntfy aufs Handy, eine Nachricht je Störung und eine zur Behebung, Ruhezeit |
-| 👥 [Kunden und Verträge](https://speicherstadt.org/steuerzentrale/kunden.html) | Ansprechperson, Vertragsbeginn und -ende; je Kunde Überblick und Verlauf; nach der Kündigung letztes Backup, Archiv-Link für den Kunden und Löschung mit Protokoll |
-| 🔐 [Anmeldung und Rollen](https://speicherstadt.org/steuerzentrale/anmeldung.html) · [Sicherheit](https://speicherstadt.org/steuerzentrale/sicherheit.html) | Passkey oder Passwort mit TOTP, Rollen Inhaber (alles) und Mitglied (sieht alles, Neustart und Log-Auszug); Oberfläche nur über WireGuard oder einen Cloudflare Tunnel mit Access, dessen Token die Zentrale selbst prüft; Bedrohungsmodell mit Test je Bedrohung, Notzugang per SSH, TOMs nach Art. 32 DSGVO |
-
-Außerdem: die [Navigation](https://speicherstadt.org/steuerzentrale/uebersicht.html#navigation) mit acht Einträgen in zwei Gruppen (Betrieb und Verwaltung),
-[Aktionen](https://speicherstadt.org/steuerzentrale/aktionen.html) wie Neustart, Log-Auszug und „nur lesen“, jeweils im Audit-Log und nie in einer Sperrzeit,
-[Einstellungen](https://speicherstadt.org/steuerzentrale/einstellungen.html) einer App als Formular aus dem Manifest
-und für App-Entwickler das [Manifest](https://speicherstadt.org/steuerzentrale/manifest.html): ein Schema für Units, Volumes, Secrets, Health, Backup,
-Aktionen und Einstellungen einer App.
+| 🧭 [Übersicht](https://speicherstadt.org/steuerzentrale/uebersicht.html) | Was dich braucht, das Dringendste zuerst; alle Dienste mit Zustand, Version, letztem Backup, Speicher und Verfügbarkeit |
+| 🌐 [Prüfung von außen](https://speicherstadt.org/steuerzentrale/aussen.html) | DNS, Zertifikat und Antwort jedes Dienstes, Verfügbarkeit je Monat |
+| 📨 [Meldung der Server](https://speicherstadt.org/steuerzentrale/meldung.html) | ein `POST` mit JSON und Token, alle fünf Minuten, aus jedem Skript |
+| 🔔 [Benachrichtigungen](https://speicherstadt.org/steuerzentrale/benachrichtigungen.html) | Mail über dein SMTP, signierte Webhooks, ntfy aufs Handy, Ruhezeit |
+| 🔐 [Anmeldung und Rollen](https://speicherstadt.org/steuerzentrale/anmeldung.html) · [Sicherheit](https://speicherstadt.org/steuerzentrale/sicherheit.html) | Passkey oder Passwort mit TOTP, Inhaber und Mitglied, Audit-Log |
 
 ## Screenshots
 
 <table>
   <tr>
-    <td width="50%"><a href="docs/assets/screenshots/apps-hell.webp?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/apps-dunkel.webp"><img src="docs/assets/screenshots/apps-hell.webp" alt="Tabelle der Apps mit Kunde, Zustand in Worten, Version, letztem Backup und Server, Filter „Alle“, „Braucht dich“ und „Update möglich“"></picture></a><br><sub><b>Apps</b>: jede laufende App in einer Tabelle, was dich braucht zuerst</sub></td>
-    <td width="50%"><a href="docs/assets/screenshots/app-hell.webp?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/app-dunkel.webp"><img src="docs/assets/screenshots/app-hell.webp" alt="Seite einer App mit Zustand und Adresse im Kopf, „Öffnen“, „Neustart“ und „Mehr …“, den Reitern Überblick bis Technik und den Zeilen Erreichbar, Version, Backup, Verfügbarkeit und Server"></picture></a><br><sub><b>App</b>: Erreichbarkeit, Version, Backup, Verfügbarkeit und Server im Überblick, alles Weitere in Reitern</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><a href="docs/assets/screenshots/server-hell.webp?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/server-dunkel.webp"><img src="docs/assets/screenshots/server-hell.webp" alt="Tabelle der Server mit Zustand in Worten, CPU, RAM, Platte, Apps und System"></picture></a><br><sub><b>Server</b>: jeder Server mit Zustand in Worten, volle Platte zuerst</sub></td>
-    <td width="50%"><a href="docs/assets/screenshots/server-detail-hell.webp?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/server-detail-dunkel.webp"><img src="docs/assets/screenshots/server-detail-hell.webp" alt="Seite eines Servers mit den Reitern Überblick, Auslastung, Apps, Verlauf und Technik und den Zeilen Auslastung, Betriebssystem, Wartungsfenster, Prüfungen und Agent"></picture></a><br><sub><b>Ein Server</b>: Auslastung, Betriebssystem, Wartungsfenster, Prüfungen und Agent</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><a href="docs/assets/screenshots/kunden-hell.webp?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/kunden-dunkel.webp"><img src="docs/assets/screenshots/kunden-hell.webp" alt="Tabelle der Kunden mit Apps, Server und Vertrag"></picture></a><br><sub><b>Kunden</b>: Vertrag, Apps und Server je Kunde</sub></td>
-    <td width="50%"><a href="docs/assets/screenshots/katalog-hell.webp?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/katalog-dunkel.webp"><img src="docs/assets/screenshots/katalog-hell.webp" alt="Katalog mit einer Kachel je App: Version, wie oft sie läuft, neue Version oder fehlendes Manifest, „Installieren“"></picture></a><br><sub><b>Katalog</b>: die Apps, wie ihre Manifeste sie beschreiben, mit neuen Versionen</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><a href="docs/assets/screenshots/updates-hell.webp?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/updates-dunkel.webp"><img src="docs/assets/screenshots/updates-hell.webp" alt="Updates als Tabelle je App mit installierter und neuer Version und dem Stand jeder Installation in der Welle"></picture></a><br><sub><b>Updates</b>: in Wellen, mit Backup davor und Rückweg</sub></td>
-    <td width="50%"><a href="docs/assets/screenshots/backups-hell.webp?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/backups-dunkel.webp"><img src="docs/assets/screenshots/backups-hell.webp" alt="Backups mit letztem Lauf, Snapshots und Prüf-Restore je Installation"></picture></a><br><sub><b>Backups</b>: restic je Installation, mit Prüf-Restore</sub></td>
+    <td width="50%"><a href="docs/assets/screenshots/uebersicht-hell.webp?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/uebersicht-dunkel.webp"><img src="docs/assets/screenshots/uebersicht-hell.webp" alt="Übersicht mit vier Befunden und der Tabelle der Dienste"></picture></a></td>
+    <td width="50%"><a href="docs/assets/screenshots/dienst-hell.webp?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/dienst-dunkel.webp"><img src="docs/assets/screenshots/dienst-hell.webp" alt="Seite eines Dienstes mit Stand jetzt, Verfügbarkeit je Monat und Ereignissen"></picture></a></td>
   </tr>
 </table>
 
 ## Schnellstart
 
-Die Steuerzentrale läuft als ein Container (`tristanteu/steuerzentrale` oder `ghcr.io/speicherstadt/steuerzentrale`,
-amd64 und arm64) rootless unter Podman, mit Caddy als Pforte davor. Du brauchst einen Server mit Debian 13 oder
-Ubuntu 24.04, zwei DNS-Namen (Oberfläche und `agent.`) und WireGuard, denn die Oberfläche antwortet nur im VPN;
-statt WireGuard geht auch ein Cloudflare Tunnel mit Cloudflare Access.
-
-- **Manuell:** Die [Installation](https://speicherstadt.org/steuerzentrale/installation.html) geht Schritt für Schritt durch: Release-Dateien laden und
-  gegen die Signatur prüfen, die Zentrale als Quadlet unter eigenem Nutzer starten, die Pforte davorsetzen, den ersten
-  Inhaber mit dem Einrichtungscode aus dem Log anlegen und den Agenten desselben Servers beitreten lassen. Genau diese
-  Schritte geht die CI mit jedem Release-Kandidaten in einer VM durch.
-- **Von einem Agenten:** Gib Claude Code oder einem anderen Coding-Agenten dieses Repository und SSH-Zugang zu deinem
-  Server und sag: „Setz die Steuerzentrale auf meinem Server auf, nach der [Installationsanleitung](https://speicherstadt.org/steuerzentrale/installation.html).“
-
-Danach in der Oberfläche: [Server hinzufügen](https://speicherstadt.org/steuerzentrale/server-hinzufuegen.html), im Katalog das Manifest einer App importieren,
-[App installieren](https://speicherstadt.org/steuerzentrale/installieren.html).
+Ein Container (`tristanteu/steuerzentrale` oder `ghcr.io/speicherstadt/steuerzentrale`, amd64 und arm64) läuft rootless
+unter Podman und systemd, davor ein Reverse Proxy mit TLS. Die [Installation](https://speicherstadt.org/steuerzentrale/installation.html)
+geht Schritt für Schritt durch. Am besten auf einem anderen Server als deine Dienste.
 
 > [!IMPORTANT]
-> Sichere `STEUERZENTRALE_SECRET_KEY` an einem zweiten Ort, getrennt vom Backup der Datenbank. Ohne ihn sind die
-> Geheimnisse aller Installationen nach einer Wiederherstellung nicht mehr lesbar
-> ([Zentrale sichern](https://speicherstadt.org/steuerzentrale/zentrale-sichern.html)).
+> Bewahre `STEUERZENTRALE_SECRET_KEY` an einem zweiten Ort auf, getrennt von der Sicherung der Datenbank. Ohne ihn lässt
+> sie sich nicht wiederherstellen ([Zentrale sichern](https://speicherstadt.org/steuerzentrale/zentrale-sichern.html)).
 
 ## FAQ
 
 <details>
-<summary><b>Was kostet die Steuerzentrale?</b></summary>
+<summary><b>Kann ich damit Apps installieren oder aktualisieren?</b></summary>
 
-Die Software ist kostenlos (AGPL). Du brauchst einen Server für die Zentrale und die Server für deine Apps; die
-Zentrale kann auch auf einem Server laufen, der selbst Apps betreibt.
+Nein. Das macht das Werkzeug auf deinem Server; die Steuerzentrale zeigt, was dabei herauskommt.
 </details>
 
 <details>
-<summary><b>Läuft auch eine App, die nicht aus der Speicherstadt kommt?</b></summary>
+<summary><b>Läuft das nur mit Apps der Speicherstadt?</b></summary>
 
-Technisch braucht die Zentrale nur ein Manifest ([Manifest](https://speicherstadt.org/steuerzentrale/manifest.html)), keine App ist eingebaut. Ein
-Manifest muss aber mit dem Schlüssel des Betreibers signiert sein, und die Werte darin stammen aus den Quellen der App.
-</details>
-
-<details>
-<summary><b>Was darf die Zentrale auf meinem Server?</b></summary>
-
-Nur die Aktionen, die das signierte Manifest einer App beschreibt, mit festen Argumenten: kein Shell-Befehl, kein
-freies `podman exec`, kein Image ohne Digest. Eine übernommene Zentrale mit einem fremden Manifest bringt keinen Code
-auf einen Server; das prüft ein Test ([Sicherheit](https://speicherstadt.org/steuerzentrale/sicherheit.html)).
+Nein. Jede Adresse mit `https` lässt sich beobachten, und jeder Server, der JSON schicken kann, kann melden
+([Meldung](https://speicherstadt.org/steuerzentrale/meldung.html)).
 </details>
 
 <details>
 <summary><b>Wird die Steuerzentrale mit KI entwickelt?</b></summary>
 
-Ja, mit Coding-Agenten in einem festen Ablauf: ein Punkt der [Bauliste](BAULISTE.md) je Pull Request, Tests zuerst,
-für Sicherheitsrelevantes ein unabhängiges Review, das nur meldet, was ein fehlschlagender Test belegt. Wie das
-abläuft, steht unter [Mitwirken](https://speicherstadt.org/steuerzentrale/mitwirken.html).
+Ja, mit Coding-Agenten: Tests zuerst, dazu ein unabhängiges Review, das nur meldet, was ein fehlschlagender Test belegt.
+Wie das abläuft, steht unter [Mitwirken](https://speicherstadt.org/steuerzentrale/mitwirken.html).
 </details>
-
-## Dokumentation
-
-Alles im Detail, mit Suche: **https://speicherstadt.org/steuerzentrale/**. Zum Hintergrund der [Projektplan](https://speicherstadt.org/steuerzentrale/plan.html) (Architektur, Entscheidungen,
-Datenmodell), die [Pforte](https://speicherstadt.org/steuerzentrale/pforte.html), [Aufträge](https://speicherstadt.org/steuerzentrale/auftraege.html) und [Release](https://speicherstadt.org/steuerzentrale/release.html).
 
 ## Entwicklung
 
@@ -174,8 +110,7 @@ Datenmodell), die [Pforte](https://speicherstadt.org/steuerzentrale/pforte.html)
 [![Vite](https://img.shields.io/badge/Vite-646cff?logo=vite&logoColor=white)](https://vite.dev)
 [![SQLite](https://img.shields.io/badge/SQLite-Drizzle-003b57?logo=sqlite&logoColor=white)](https://orm.drizzle.team)
 
-Voraussetzungen: Bun in der Version aus `packageManager` in `package.json` und Git. Für die Tests des Agenten
-Podman mit systemd; die CI hat beides.
+Voraussetzungen: Bun in der Version aus `packageManager` in `package.json` und Git.
 
 ```bash
 bun install
@@ -190,14 +125,10 @@ Umgebung, Befehle und Konventionen stehen unter [Entwicklung](https://speicherst
 
 | Paket | Inhalt |
 |---|---|
-| `apps/zentrale` | Hono-Server: API, Datenbank (SQLite mit Drizzle), Aufträge, Prüfungen, Verbindung zu den Agenten |
+| `apps/zentrale` | Hono-Server: API, Datenbank (SQLite mit Drizzle), Prüfung von außen, Benachrichtigungen, Anmeldung |
 | `apps/web` | Oberfläche (Solid 2, TanStack Router), Demo mit Beispieldaten |
-| `apps/agent` | Agent für jeden Server, mit `bun build --compile` zu einem Binary |
-| `packages/manifest` | Schema der Manifeste, Platzierung, Quadlet-Units, Podman-Secrets und Caddy-Snippets, ohne I/O |
-| `packages/planung` | Update-Wellen, Sperrzeiten, Wartungsfenster, Prüfungen der Server, ohne I/O |
-| `packages/protokoll` | Nachrichten zwischen Zentrale und Agent, versioniert |
+| `packages/planung` | Befunde, Verfügbarkeit, Ruhezeit, Format der Meldung, ohne I/O |
 | `packages/ui` | Bausteine der Oberfläche, Texte auf Deutsch und Englisch (Paraglide) |
-| `install/install.sh` | Richtet einen Server ein und lässt den Agenten beitreten |
 
 ## Mitwirken
 
@@ -213,10 +144,10 @@ Sicherheitslücken bitte vertraulich melden, wie in [SECURITY.md](SECURITY.md) b
 
 [Fehler melden](https://github.com/Speicherstadt/steuerzentrale/issues/new/choose) &nbsp;·&nbsp; [Dokumentation](https://speicherstadt.org/steuerzentrale/)
 
-Die Apps, die die Steuerzentrale betreibt, und weitere Open-Source-Apps für deinen eigenen Server: **[speicherstadt.org](https://speicherstadt.org)**
+Weitere Open-Source-Apps für deinen eigenen Server: **[speicherstadt.org](https://speicherstadt.org)**
 
 <sub>Lizenz: <a href="LICENSE">AGPL-3.0</a> · © Tristan Teufel und Mitwirkende · Spiegel: <a href="https://git.speicherstadt.org/speicherstadt/steuerzentrale">git.speicherstadt.org</a><br>
 Wer eine veränderte Fassung der Steuerzentrale für andere übers Netz betreibt, muss ihnen den Quellcode anbieten (§ 13 AGPL).<br>
-Cloudflare, Docker und GitHub sind Marken ihrer Inhaber; die Steuerzentrale steht mit diesen Unternehmen nicht in Verbindung.</sub>
+Docker und GitHub sind Marken ihrer Inhaber; die Steuerzentrale steht mit diesen Unternehmen nicht in Verbindung.</sub>
 
 </div>

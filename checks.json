@@ -33,9 +33,7 @@
       "**/paraglide/**",
       "**/node_modules/**",
       "**/testhilfen/**",
-      "**/test*.{ts,tsx}",
-      "apps/web/src/rahmen/palette-test-hilfen.ts",
-      "apps/web/src/seiten/speicherstand-hilfen.tsx"
+      "**/test*.{ts,tsx}"
     ],
     "requireList": true
   },

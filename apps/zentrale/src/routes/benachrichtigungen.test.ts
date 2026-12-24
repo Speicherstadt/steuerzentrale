@@ -6,7 +6,7 @@ import { type TestServer, testServer } from "../testhilfen/server.ts";
 import { webhookEmpfaenger } from "../testhilfen/webhook.ts";
 
 /*
- * BAULISTE.md Z-703 over HTTP: mail server, quiet hours and recipients, set with a reason by owner
+ * Over HTTP: mail server, quiet hours and recipients, set with a reason by owner
  * and inhaber2, read by every role; the SMTP password and a webhook's URL and key never in an answer,
  * the log or the audit log, only encrypted in the database. A test message reaches the receiver
  * signed. No operator reaches another's notifications (a test per endpoint).
@@ -17,7 +17,7 @@ type Antwort = { status: number; daten: Record<string, unknown> };
 const PASSWORT = "smtp-passwort-sehr-geheim-0815";
 const SCHLUESSEL = "webhook-schluessel-1234567890abcdefghijklmnop";
 const HOOK_PFAD = "/services/T000/B000/geheimer-pfad-xyz";
-// Z-1105: a ntfy topic's name is its key on a public server, its token the key of a protected one
+// A ntfy topic's name is its key on a public server, its token the key of a protected one
 const NTFY_THEMA = "sz-geheimes-thema-4711";
 const NTFY_TOKEN = "tk_ntfy-token-sehr-geheim-0815";
 let server: TestServer;
@@ -114,7 +114,7 @@ describe("the notification settings", () => {
     expect(eintraege[1]?.inhalt).toContain("[verschlüsselt]");
   });
 
-  it("refuses mitglied, an invalid field and plain SMTP to another machine; takes no reason (Z-1207)", async () => {
+  it("refuses mitglied, an invalid field and plain SMTP to another machine; takes no reason", async () => {
     expect(
       await json(mitglied, "/api/v1/benachrichtigungen", { method: "PUT", body: setzen() }),
     ).toEqual({
@@ -201,7 +201,7 @@ describe("recipients", () => {
       ).toBe(400);
   });
 
-  it("are added without a reason, with an empty one in the audit log (Z-1207)", async () => {
+  it("are added without a reason, with an empty one in the audit log", async () => {
     const { grund: _, ...ohneGrund } = { ...mail, adresse: "ohne-grund@betreiber.test" };
     const r = await json(teufel, "/api/v1/benachrichtigungen/empfaenger", { body: ohneGrund });
     expect(r.status).toBe(201);
@@ -211,7 +211,7 @@ describe("recipients", () => {
     });
   });
 
-  it("get a test message, signed, and are removed without a reason too (Z-1207)", async () => {
+  it("get a test message, signed, and are removed without a reason too", async () => {
     const e = webhookEmpfaenger(SCHLUESSEL, { jetzt: server.jetzt });
     afterAll(() => e.stoppen());
     const angelegt = await json(teufel, "/api/v1/benachrichtigungen/empfaenger", {
@@ -251,7 +251,7 @@ describe("recipients", () => {
     expect((await json(teufel, pfad, { body: {} })).status).toBe(404);
   });
 
-  it("take a ntfy topic without a reason, shown only by its server's origin (Z-1105)", async () => {
+  it("take a ntfy topic without a reason, shown only by its server's origin", async () => {
     const ntfy = {
       art: "ntfy",
       url: `https://ntfy.sh/${NTFY_THEMA}`,

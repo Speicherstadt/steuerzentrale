@@ -3,14 +3,10 @@ import { expect, type Page, test } from "@playwright/test";
 
 test.use({ locale: "de-DE" });
 
-// Issue #96: the save state and the save bar of the settings' forms, and the question before
-// leaving with unsaved changes (DESIGN.md, "Speicherstand"), against the real Zentrale. The zone
-// and token are the ones the stand-in of Cloudflare accepts (see adressen.spec.ts).
-const DOMAIN = "apps.e2e.test";
-// never saved (the projects share one operator), so a fill is a change and Verwerfen has a state to go back to
+// The save state and the save bar of the settings' form, and the question before leaving with
+// unsaved changes (DESIGN.md, "Speicherstand"). Nothing is saved here: the projects share one
+// operator, and saving is benachrichtigungen.spec.ts's.
 const NEU = "verworfen.e2e.test";
-const ZONE = "0123456789abcdef0123456789abcdef";
-const TOKEN = "cf-test-token-3f9a2c7e1b5d4a6f8e0c2b4d";
 
 /** No finding of axe, in the light and the dark scheme */
 const ohneBefund = async (page: Page, nur?: string) => {
@@ -40,10 +36,12 @@ const perTabUeberLeiste = async (page: Page, name: string) => {
     .toBe(true);
 };
 
-const dnsOeffnen = async (page: Page) => {
-  await page.goto("/einstellungen?tab=dns");
-  const karte = page.locator("section", { has: page.getByRole("heading", { name: "DNS" }) });
-  await expect(karte.getByRole("status")).toContainText("Alle Änderungen gespeichert");
+const oeffnen = async (page: Page) => {
+  await page.goto("/einstellungen?tab=melden");
+  const karte = page.locator("section", {
+    has: page.getByRole("heading", { name: "Benachrichtigungen" }),
+  });
+  await expect(karte.getByLabel("SMTP-Server")).toBeVisible();
   return karte;
 };
 
@@ -51,78 +49,58 @@ test.describe("the save state", { tag: "@phone" }, () => {
   test("asks before leaving with changes; 'Weiter bearbeiten' stays, 'Verwerfen' goes", async ({
     page,
   }) => {
-    const karte = await dnsOeffnen(page);
-    await karte.getByLabel("Domain").fill(NEU);
-    await expect(karte.getByRole("status")).toContainText("Ungespeicherte Änderungen");
+    const karte = await oeffnen(page);
+    await karte.getByLabel("SMTP-Server").fill(NEU);
+    await expect(karte.getByText("Ungespeicherte Änderungen")).toBeVisible();
     await ohneBefund(page);
-    const link = page.getByRole("link", { name: /Backup-Ziel/ });
+    const link = page
+      .getByRole("navigation", { name: "Abschnitte der Einstellungen" })
+      .getByRole("link", { name: /Konten/ });
     await link.click();
     const dialog = page.getByRole("dialog", { name: "Änderungen verwerfen?" });
-    await expect(dialog).toContainText("Deine Änderungen an „DNS“ sind noch nicht gespeichert.");
     await expect(dialog.getByRole("button", { name: "Weiter bearbeiten" })).toBeFocused();
     await ohneBefund(page, "dialog");
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
-    await expect(page).toHaveURL(/tab=dns/);
-    await expect(karte.getByLabel("Domain")).toHaveValue(NEU);
+    await expect(page).toHaveURL(/tab=melden/);
+    await expect(karte.getByLabel("SMTP-Server")).toHaveValue(NEU);
     await expect(link).toBeFocused();
     await link.click();
     await dialog.getByRole("button", { name: "Verwerfen" }).click();
-    await expect(page).toHaveURL(/tab=backup/);
-    await expect(page.getByRole("heading", { name: "Backup", exact: true })).toBeVisible();
-    await page.getByRole("link", { name: /Adressen und DNS/ }).click();
-    await expect(page.getByLabel("Domain")).not.toHaveValue(NEU);
+    await expect(page).toHaveURL(/tab=konten/);
   });
 
-  test("saves, asks nothing after, and keeps the values over a reload; the token stays empty", async ({
-    page,
-  }) => {
-    const karte = await dnsOeffnen(page);
-    await karte.getByLabel("Domain").fill(DOMAIN);
-    await karte.getByLabel("Zone-ID").fill(ZONE);
-    await karte.getByLabel("API-Token").fill(TOKEN);
-    await karte.getByRole("button", { name: "Speichern" }).click();
-    await expect(karte.getByRole("status")).toContainText("Alle Änderungen gespeichert");
-    await ohneBefund(page);
-    await page.getByRole("link", { name: /Backup-Ziel/ }).click();
-    await expect(page).toHaveURL(/tab=backup/);
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-    await page.goto("/einstellungen?tab=dns");
-    await expect(page.getByLabel("Domain")).toHaveValue(DOMAIN);
-    await expect(page.getByLabel("API-Token")).toHaveValue("");
-  });
-
-  test("keeps the input on a failure and saves on 'Erneut versuchen'", async ({ page }) => {
-    const karte = await dnsOeffnen(page);
-    await page.route("**/api/v1/dns", (r) =>
+  test("keeps the input on a failure", async ({ page }) => {
+    const karte = await oeffnen(page);
+    await page.route("**/api/v1/benachrichtigungen", (r) =>
       r.request().method() === "PUT" ? r.abort() : r.continue(),
     );
-    await karte.getByLabel("Domain").fill(DOMAIN);
-    await karte.getByLabel("Zone-ID").fill(ZONE);
-    await karte.getByLabel("API-Token").fill(TOKEN);
+    await karte.getByLabel("SMTP-Server").fill(NEU);
+    await karte.getByLabel("Port").fill("587");
+    await karte.getByLabel("Absender").fill("zentrale@betreiber.test");
     await karte.getByRole("button", { name: "Speichern" }).click();
     const alarm = karte.getByRole("alert").filter({ hasText: "Speichern fehlgeschlagen:" });
     await expect(alarm).toContainText("Deine Eingaben sind noch da.");
-    await expect(karte.getByLabel("Domain")).toHaveValue(DOMAIN);
+    await expect(karte.getByLabel("SMTP-Server")).toHaveValue(NEU);
+    await expect(karte.getByRole("button", { name: "Erneut versuchen" })).toBeVisible();
     await ohneBefund(page);
-    await page.unroute("**/api/v1/dns");
-    await karte.getByRole("button", { name: "Erneut versuchen" }).click();
-    await expect(karte.getByRole("status")).toContainText("Alle Änderungen gespeichert");
-    await expect(alarm).toBeHidden();
   });
 });
 
-test.describe("the save bar", { tag: "@phone" }, () => {
-  test("sticks to the window's foot with 44 px buttons and covers no field", async ({
-    page,
-  }, info) => {
+test.describe("on a phone", { tag: "@phone" }, () => {
+  test.beforeEach(async ({ page }, info) => {
     test.skip(info.project.name !== "phone", "the touch size is for a coarse pointer");
     await page.setViewportSize({ width: 375, height: 480 });
-    await page.goto("/einstellungen?tab=melden");
-    const verwerfen = page.getByRole("button", { name: "Verwerfen" });
-    const speichern = page.getByRole("button", { name: "Speichern" });
-    await expect(verwerfen).toBeVisible();
-    const [v, s] = [await verwerfen.boundingBox(), await speichern.boundingBox()];
+  });
+
+  test("the bar sticks to the window's foot with 44 px buttons and covers no field", async ({
+    page,
+  }) => {
+    await oeffnen(page);
+    const [v, s] = [
+      await page.getByRole("button", { name: "Verwerfen" }).boundingBox(),
+      await page.getByRole("button", { name: "Speichern" }).boundingBox(),
+    ];
     expect(v?.height).toBeGreaterThanOrEqual(44);
     expect(s?.height).toBeGreaterThanOrEqual(44);
     expect((s?.x ?? 0) - ((v?.x ?? 0) + (v?.width ?? 0))).toBeGreaterThanOrEqual(8);
@@ -137,36 +115,13 @@ test.describe("the save bar", { tag: "@phone" }, () => {
       true,
     );
   });
-});
-
-test.describe("on a phone", { tag: "@phone" }, () => {
-  test("a field stays above the tall bar of an error", async ({ page }, info) => {
-    test.skip(info.project.name !== "phone", "the phone's width makes the bar tall");
-    await page.setViewportSize({ width: 375, height: 480 });
-    await page.route("**/api/v1/backup-ziel", (r) =>
-      r.request().method() === "PUT" ? r.abort() : r.continue(),
-    );
-    await page.goto("/einstellungen?tab=backup");
-    await page.getByLabel("Endpunkt").fill("https://s3.e2e.test");
-    await page.getByLabel("Bucket").fill("e2e-bucket-hoch");
-    await page.getByLabel("Access Key des Admins").fill("admin");
-    await page.getByLabel("Secret Key des Admins").fill("geheim-geheim");
-    await page.getByRole("button", { name: "Speichern" }).click();
-    await expect(
-      page.getByRole("alert").filter({ hasText: "Speichern fehlgeschlagen:" }),
-    ).toBeVisible();
-    await page.evaluate(() => scrollTo(0, 0)); // so Tab has to scroll down to the field
-    await page.getByLabel("Endpunkt").focus();
-    await perTabUeberLeiste(page, "Access Key des Admins");
-  });
 
   test("the question stacks its buttons, 'Weiter bearbeiten' on top, 44 px high", async ({
     page,
-  }, info) => {
-    test.skip(info.project.name !== "phone", "the stacked layout is the phone's");
-    const karte = await dnsOeffnen(page);
-    await karte.getByLabel("Domain").fill(NEU);
-    await page.getByRole("link", { name: /Backup-Ziel/ }).click();
+  }) => {
+    const karte = await oeffnen(page);
+    await karte.getByLabel("SMTP-Server").fill(NEU);
+    await page.getByRole("link", { name: /Konten/ }).click();
     const dialog = page.getByRole("dialog", { name: "Änderungen verwerfen?" });
     const [bleiben, gehen] = [
       await dialog.getByRole("button", { name: "Weiter bearbeiten" }).boundingBox(),
@@ -179,29 +134,21 @@ test.describe("on a phone", { tag: "@phone" }, () => {
   });
 });
 
-test("the browser asks before a tab with changes closes", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop", "the browser's own question, once");
-  const karte = await dnsOeffnen(page);
-  await karte.getByLabel("Domain").click();
-  await karte.getByLabel("Domain").fill("andere.example.de");
-  const typen: string[] = [];
-  page.on("dialog", (d) => {
-    typen.push(d.type());
-    void d.dismiss();
+for (const geaendert of [true, false])
+  test(`the browser ${geaendert ? "asks" : "does not ask"} before a tab closes ${geaendert ? "with" : "without"} changes`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "desktop", "the browser's own question, once");
+    const karte = await oeffnen(page);
+    await karte.getByLabel("SMTP-Server").click();
+    if (geaendert) await karte.getByLabel("SMTP-Server").fill("andere.example.org");
+    const typen: string[] = [];
+    page.on("dialog", (d) => {
+      typen.push(d.type());
+      void d.dismiss();
+    });
+    await page.close({ runBeforeUnload: true });
+    if (geaendert) await expect.poll(() => typen).toEqual(["beforeunload"]);
+    else await expect.poll(() => page.isClosed()).toBe(true);
+    expect(typen).toHaveLength(geaendert ? 1 : 0);
   });
-  await page.close({ runBeforeUnload: true });
-  await expect.poll(() => typen).toEqual(["beforeunload"]);
-});
-
-test("a clean form closes without the browser's question", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop", "the browser's own question, once");
-  await dnsOeffnen(page);
-  const typen: string[] = [];
-  page.on("dialog", (d) => {
-    typen.push(d.type());
-    void d.dismiss();
-  });
-  await page.close({ runBeforeUnload: true });
-  await expect.poll(() => page.isClosed()).toBe(true);
-  expect(typen).toEqual([]);
-});

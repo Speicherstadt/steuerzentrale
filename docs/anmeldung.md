@@ -7,9 +7,8 @@ description: >-
 
 # Anmeldung und Rollen
 
-Wer die Zentrale hat, hat alle Kunden. Deshalb braucht jedes Konto einen zweiten Faktor, und jede
-Route der Zentrale prüft die Rolle dessen, der sie aufruft. Kunden melden sich nie an der Zentrale
-an.
+Die Zentrale kennt alle Dienste und wer benachrichtigt wird. Deshalb braucht jedes Konto einen zweiten
+Faktor, und jede Route prüft die Rolle dessen, der sie aufruft.
 
 ## Erster Inhaber
 
@@ -26,8 +25,6 @@ damit den Betreiber und seinen ersten Inhaber an: Name des Betreibers, Name, E-M
 wahlweise ein Passwort. Danach geht es direkt zur Einrichtung des zweiten Faktors.
 
 Die Zentrale hat genau einen Betreiber; einen zweiten lehnt sie mit `409 betreiber_vorhanden` ab.
-Weitere Fragen kommen nicht: Kunden gibt es immer, eigene Installationen gehören einem internen
-Kunden ([Kunden und Verträge](kunden.md)).
 
 Ist der Code abgelaufen, erzeugt ein Neustart der Zentrale einen neuen; ältere Codes gelten dann
 nicht mehr. Sobald es einen Inhaber gibt, schreibt die Zentrale keinen Code mehr und nimmt auch keinen
@@ -50,7 +47,7 @@ dabei erscheinen einmal zehn Ersatzcodes für den Fall, dass das Telefon fehlt. 
 
 Eine Sitzung gilt zwölf Stunden und verlängert sich, solange sie genutzt wird. Anmeldeversuche sind
 begrenzt: fünf je Minute und Adresse für das Passwort und für den Code, zehn für Passkeys. Die
-Adresse kommt von der Pforte (`X-Forwarded-For` nur von `127.0.0.1`), nie aus einem Header, den der
+Adresse kommt vom Reverse Proxy (`X-Forwarded-For` nur von `127.0.0.1`), nie aus einem Header, den der
 Browser selbst schickt.
 
 ## Einladungen
@@ -66,20 +63,15 @@ E-Mail-Adresse, wahlweise Passwort) und richtet danach den zweiten Faktor ein.
 
 | Recht | Inhaber | Mitglied |
 | --- | --- | --- |
-| alles sehen: Betreiber, Mitglieder, Kunden, Server, Apps, Backups, Updates, Übersicht, Aufträge, Ereignisse, Audit-Log, Einstellungen (ohne Geheimnisse) | ja | ja |
-| Neustart einer App, Log-Auszug anfordern und lesen | ja | ja |
+| alles sehen: Übersicht, Dienste, Server, Ereignisse, Audit-Log, Mitglieder, Einstellungen (ohne Geheimnisse) | ja | ja |
+| Dienste und Server hinzufügen, ändern, entfernen, Tokens erneuern | ja | – |
+| Benachrichtigungen einrichten | ja | – |
 | einladen, Rollen ändern, Mitglieder entfernen | ja | – |
-| Kunden anlegen, ändern, kündigen, intern markieren | ja | – |
-| Manifest importieren, nach neuen Versionen suchen | ja | – |
-| Server hinzufügen, sperren, neu starten | ja | – |
-| Installationen anlegen, entfernen, Einstellungen ändern, „nur lesen“, Update | ja | – |
-| S3-Ziel setzen, „Backup jetzt“, Prüf-Restore, Wiederherstellen | ja | – |
-| DNS, Benachrichtigungen, Werte des Betreibers ändern | ja | – |
 
 Die Rollen sind die Zugriffssteuerung des Organization-Plugins von Better Auth; der Betreiber ist
 dort eine Organisation mit derselben ID. Ein Betreiber behält immer einen Inhaber: der letzte kann
 seine Rolle nicht abgeben und nicht entfernt werden. Wer entfernt wird, verliert den Zugang sofort.
-Ein gekapertes Konto eines Mitglieds löscht keine Kundendaten und tauscht kein Geheimnis.
+Ein gekapertes Konto eines Mitglieds ändert nichts und liest kein Geheimnis.
 
 Jede Mitgliedschaft, jede Rolle und jede Einladung steht im Audit-Log, mit dem, der sie angelegt
 oder geändert hat.
@@ -94,14 +86,12 @@ oder geändert hat.
 | `GET /api/v1/ich`, `GET /api/v1/mitglieder` | alle Rollen |
 | `PATCH`, `DELETE /api/v1/mitglieder/:nutzerId` | Inhaber |
 | `GET`, `POST /api/v1/einladungen`, `DELETE …/:einladungId` | Inhaber |
-| `GET /api/v1/kunden`, `GET …/:kundeId` | alle Rollen ([Kunden und Verträge](kunden.md)) |
-| `POST /api/v1/kunden`, `PUT …/:kundeId`, `PUT`, `DELETE …/:kundeId/kuendigung` | Inhaber |
-| `PUT /api/v1/kunden/:kundeId/intern` | Inhaber |
-| `GET /api/v1/apps`, `GET /api/v1/manifeste/:app/:version`, `GET /api/v1/updates` | alle Rollen ([Katalog, Manifeste und Versionen](manifeste.md)) |
-| `POST /api/v1/manifeste`, `POST /api/v1/versionen/abfragen` | Inhaber |
-| `GET /api/v1/installationen`, `GET …/:installationId`, `POST …/platzierung` | alle Rollen ([Apps installieren](installieren.md)) |
-| `POST /api/v1/installationen`, `DELETE …/:installationId` | Inhaber |
-| `POST /api/v1/installationen/:installationId/neustart`, `…/log-auszug`, `GET …/log-auszuege/:auftragId` | Inhaber, Mitglied |
+| `GET /api/v1/uebersicht`, `GET /api/v1/dienste/:id/verfuegbarkeit` | alle Rollen |
+| `GET /api/v1/ereignisse`, `GET /api/v1/audit` | alle Rollen |
+| `POST /api/v1/dienste`, `PUT`, `DELETE …/:id` | Inhaber |
+| `POST /api/v1/quellen`, `POST …/:id/token`, `DELETE …/:id` (Server) | Inhaber |
+| `/api/v1/benachrichtigungen` | lesen alle, ändern Inhaber ([Benachrichtigungen](benachrichtigungen.md#api)) |
+| `POST /api/v1/meldung` | ein Server mit seinem Token ([Meldung](meldung.md)) |
 
 Von Better Auth unter `/api/auth` sind nur Anmeldung (`sign-in/email`, Passkey, TOTP, Ersatzcode),
 Abmelden, die Sitzung und das Einrichten von Passkey und TOTP erreichbar; Registrieren, die Routen der

@@ -3,8 +3,7 @@ import type { SchreibDb } from "../../db/oeffnen.ts";
 import { befunde, dienstPruefungen, dienstVerfuegbarkeit, quellen } from "../../db/schema.ts";
 
 /*
- * Measurements, the one write past the audit log besides the retention's own (docs/plan.md,
- * "Audit-Log"): a server's report every five minutes, the check from outside every minute with its
+ * Measurements, the one write past the audit log besides the retention's own (docs/entwicklung.md): a server's report every five minutes, the check from outside every minute with its
  * hourly count, and the findings worked out from both. They are readings, not actions of anyone,
  * and an audit entry for each would bury the entries that matter; what follows from them, a service
  * made or removed and the events, goes through `schreiben`. Only the tables and columns written here.

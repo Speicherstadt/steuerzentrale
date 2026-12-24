@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // The pictures of README.md and docs/ (`bun run screenshots`, .github/workflows/screenshots.yml):
-// the demo build with its fixtures (apps/web/src/demo), so no Zentrale, agent or server is needed.
+// the demo build with its fixtures (apps/web/src/demo), so no Zentrale is needed.
 // German, light and dark, desktop and phone, at deviceScaleFactor 2. Layout from
 // Speicherstadt/kennwort, playwright.screenshots.config.ts. Never part of `bun run e2e`.
 const port = 5183;

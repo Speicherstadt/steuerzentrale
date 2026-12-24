@@ -4,8 +4,7 @@
 # German only.
 site_name: Steuerzentrale
 site_description: >-
-  Steuerzentrale: installiert, aktualisiert, sichert und überwacht die Apps der Speicherstadt auf
-  Servern, mit einem Agenten je Server und signierten Manifesten.
+  Steuerzentrale: zeigt, ob deine selbst betriebenen Dienste laufen, und meldet sich, wenn nicht.
 site_author: Tristan Teufel
 repo_url: https://github.com/Speicherstadt/steuerzentrale
 repo_name: Speicherstadt/steuerzentrale
@@ -63,30 +62,13 @@ nav:
   - Betrieb:
       - Installation: installation.md
       - Übersicht und Betrieb: uebersicht.md
-      - Anmeldung und Rollen: anmeldung.md
-      - Kunden und Verträge: kunden.md
-      - Server hinzufügen: server-hinzufuegen.md
-      - Aufträge: auftraege.md
-      - Apps installieren: installieren.md
-      - Adressen und DNS: dns.md
-      - Einstellungen: einstellungen.md
-      - Health und Zustand: zustand.md
+      - Server melden ihre Instanzen: meldung.md
       - Prüfung von außen und Verfügbarkeit: aussen.md
-      - Prüfungen der Server: pruefungen.md
       - Benachrichtigungen und Webhooks: benachrichtigungen.md
-      - Neustart, Log-Auszug, nur lesen: aktionen.md
-      - Pforte: pforte.md
-      - Katalog, Manifeste und Versionen: manifeste.md
-      - Updates: updates.md
-      - Updates des Agenten: agent-updates.md
-      - Betriebssystem und Neustarts: betriebssystem.md
-      - Backups: backups.md
+      - Anmeldung und Rollen: anmeldung.md
       - Zentrale sichern: zentrale-sichern.md
-      - Sicherheit und TOMs: sicherheit.md
-  - Für App-Entwickler:
-      - Manifest: manifest.md
+      - Sicherheit: sicherheit.md
   - Entwicklung:
-      - Projektplan: plan.md
       - Mitwirken: mitwirken.md
       - Entwicklung: entwicklung.md
       - Release: release.md

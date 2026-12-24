@@ -13,7 +13,7 @@ describe("clientAdresse", () => {
     expect(clientAdresse(kopf("198.51.100.1"), "203.0.113.7")).toBe("203.0.113.7");
   });
 
-  it("believes the Pforte on the loopback address, with the entry Caddy added last", () => {
+  it("believes the reverse proxy on the loopback address, with the entry Caddy added last", () => {
     expect(clientAdresse(kopf("198.51.100.1"), "127.0.0.1")).toBe("198.51.100.1");
     expect(clientAdresse(kopf("10.0.0.1, 198.51.100.2"), "::1")).toBe("198.51.100.2");
     expect(clientAdresse(kopf("2001:db8::1"), "::ffff:127.0.0.1")).toBe("2001:db8::1");
@@ -32,7 +32,7 @@ describe("clientAdresse", () => {
     expect(clientAdresse(kopf("not-an-ip"), "127.0.0.1")).toBeNull();
   });
 
-  it("keeps the loopback address when the Pforte sent no header", () => {
+  it("keeps the loopback address when the reverse proxy sent no header", () => {
     expect(clientAdresse(kopf(null), "127.0.0.1")).toBe("127.0.0.1");
     expect(clientAdresse(kopf(" , "), "127.0.0.1")).toBe("127.0.0.1");
   });

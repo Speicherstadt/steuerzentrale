@@ -10,12 +10,12 @@ import type { NtfyZiel } from "./ntfy.ts";
 import type { WebhookZiel } from "./webhook.ts";
 
 /*
- * The operator's recipients (BAULISTE.md Z-703): a mail address or a webhook, each from a severity
+ * The operator's recipients: a mail address or a webhook, each from a severity
  * upwards. A webhook's URL and signing key are encrypted together in `geheim`, bound to operator and
  * recipient; the API shows only the URL's origin, since a chat's hook carries its key in the path,
  * and never the key: the operator enters it (the interface offers one made in the browser, shown
  * once before saving) and keeps it for the receiver. Removing a recipient ends its waiting
- * deliveries. A ntfy topic (Z-1105) likewise: its address and access token encrypted in `geheim`,
+ * deliveries. A ntfy topic likewise: its address and access token encrypted in `geheim`,
  * the API shows the server's origin only, since on a public server the topic's name is its key.
  */
 

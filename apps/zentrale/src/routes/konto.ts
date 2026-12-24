@@ -22,7 +22,7 @@ export const kontoRouten = (route: Registrar, deps: RoutenDeps): void => {
       .where(eq(user.id, c.get("nutzerId")))
       .get();
     const betreiber = betreiberLesen(deps.db, c.get("betreiberId"));
-    // the sidebar names how one signs in: a passkey where there is one, else TOTP (Z-406)
+    // the sidebar names how one signs in: a passkey where there is one, else TOTP
     const faktoren = faktorenVon(deps.db, c.get("nutzerId"));
     return c.json({
       nutzerId: c.get("nutzerId"),

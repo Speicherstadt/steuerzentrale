@@ -1,33 +1,19 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, Loading, Show } from "solid-js";
-import { darfInstallieren, darfInternMarkieren, rolleLesen } from "../daten/rolle.ts";
-import type { Rolle } from "../daten/typen.ts";
+import { zentrale } from "../daten/zentrale.ts";
 
-/** Whether the signed-in role passes `pruefen`, as an accessor to read under a `<Loading>` */
-const recht = (pruefen: (rolle: Rolle) => boolean): (() => boolean) => {
-  const rolle = createMemo(() => rolleLesen());
+/** Whether the signed-in account is an owner, to read under a `<Loading>`; the Zentrale checks anyway */
+export const inhaberRecht = (): (() => boolean) => {
+  const ich = createMemo(() => zentrale().ich());
   return () => {
-    const r = rolle();
-    return r.ok && pruefen(r.daten);
+    const a = ich();
+    return a.ok && a.daten.rolle === "inhaber";
   };
 };
 
-/**
- * Whether the signed-in role may make and remove installations (docs/plan.md, "Rollen für
- * Installationen"), and import manifests and ask the registries (Z-501), which the same roles do
- */
-export const installationsRecht = (): (() => boolean) => recht(darfInstallieren);
-
-/** Whether the signed-in role is the owner: marks a customer as internal (Z-501) */
-export const inhaberRecht = (): (() => boolean) => recht(darfInternMarkieren);
-
-/**
- * Shows its children only to a role that may make and remove installations; a button without the
- * right would only meet the Zentrale's refusal. `sonst` is what a role without it sees instead,
- * such as the values read-only
- */
-export const MitInstallationsRecht = (props: { children: JSX.Element; sonst?: JSX.Element }) => {
-  const darf = installationsRecht();
+/** Shows its children only to an owner, who alone changes anything; `sonst` is what others see */
+export const NurInhaber = (props: { children: JSX.Element; sonst?: JSX.Element }) => {
+  const darf = inhaberRecht();
   return (
     <Loading fallback={null}>
       <Show when={darf()} fallback={props.sonst}>

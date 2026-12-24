@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SIGNATUR_TOLERANZ_MS, signaturPruefen, signieren } from "./signatur.ts";
 
 /*
- * BAULISTE.md Z-703: a webhook carries `X-Steuerzentrale-Signatur: t=<ms>,v1=<hex>`, the HMAC-SHA256
+ * A webhook carries `X-Steuerzentrale-Signatur: t=<ms>,v1=<hex>`, the HMAC-SHA256
  * with the recipient's key over "<t>.<body>"; a receiver checks it with `signaturPruefen` and refuses
  * a forged, altered, foreign or stale one.
  */

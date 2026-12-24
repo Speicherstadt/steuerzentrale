@@ -4,7 +4,7 @@ import { rotieren } from "../modules/geheim/rotieren.ts";
 import { oeffneDatenbank } from "./oeffnen.ts";
 import { testDatenbank, testSchluessel } from "./test-db.ts";
 
-// Better Auth's secret is made once, kept encrypted, and survives a key rotation (Z-104)
+// Better Auth's secret is made once, kept encrypted, and survives a key rotation
 describe("the sign-in secret", () => {
   it("is 32 random bytes, the same on every opening", () => {
     const erste = testDatenbank();

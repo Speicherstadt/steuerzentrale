@@ -10,14 +10,14 @@ import {
 import { datum } from "../format/zeit.ts";
 import { Reihe, Tabelle } from "../teile/tabelle.tsx";
 import { Fehler, felder } from "./anmeldung-teile.tsx";
-import { MitInstallationsRecht } from "./recht.tsx";
+import { NurInhaber } from "./recht.tsx";
 
 /*
- * The recipients of the settings' tab "Benachrichtigungen" (BAULISTE.md Z-703): a mail address or a
- * webhook, each from a severity upwards. The owner adds one with a reason, send it a test
- * message and remove it with a reason; a member sees the list. A webhook's signing key is made in
+ * The recipients of the settings' tab "Benachrichtigungen": a mail address or a
+ * webhook, each from a severity upwards. The owner adds one, send it a test
+ * message and remove it; a member sees the list. A webhook's signing key is made in
  * the browser and shown here once, before saving; afterwards the Zentrale shows only the URL's host.
- * A ntfy topic (Z-1105) takes its address and, for a protected one, an access token, and no reason.
+ * A ntfy topic takes its address and, for a protected one, an access token, and no reason.
  */
 
 const ARTEN = ["mail", "webhook", "ntfy"] as const;
@@ -242,7 +242,7 @@ const Zeile = (props: {
     <td class="font-mono text-xs">{props.r.anzeige}</td>
     <td class="text-xs">{SCHWERE[props.r.abSchwere]()}</td>
     <td class="text-xs text-muted-foreground">{datum(props.r.angelegtAm)}</td>
-    <MitInstallationsRecht sonst={<td />}>
+    <NurInhaber sonst={<td />}>
       <td>
         <div class="flex gap-2">
           <Button
@@ -262,7 +262,7 @@ const Zeile = (props: {
           </Button>
         </div>
       </td>
-    </MitInstallationsRecht>
+    </NurInhaber>
   </Reihe>
 );
 
@@ -305,13 +305,13 @@ export const EmpfaengerListe = (props: {
           {(r) => <Zeile r={r} testen={(x) => void testen(x)} entfernen={(x) => setWeg(x)} />}
         </For>
       </Tabelle>
-      <MitInstallationsRecht>
+      <NurInhaber>
         <div>
           <Button variant="primary" size="sm" onClick={() => setHinzufuegen(true)}>
             {m.melden_hinzufuegen()}
           </Button>
         </div>
-      </MitInstallationsRecht>
+      </NurInhaber>
       <Dialog
         open={hinzufuegen()}
         onClose={() => setHinzufuegen(false)}

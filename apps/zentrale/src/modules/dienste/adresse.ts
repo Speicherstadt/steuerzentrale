@@ -1,7 +1,7 @@
 import { isIP } from "node:net";
 
 /*
- * The address of an observed service (BAULISTE.md Z-1101): `https://<host>` and nothing else. The
+ * The address of an observed service: `https://<host>` and nothing else. The
  * check from outside resolves the host and connects to its public addresses on port 443
  * (modules/aussen/sonde.ts), so a port, a path (that is the health path's field), a user or an IP
  * address would promise something the check does not do. The host needs a dot: a name without one

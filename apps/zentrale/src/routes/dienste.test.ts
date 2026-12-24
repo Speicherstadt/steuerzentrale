@@ -40,7 +40,7 @@ describe("a service entered by hand", () => {
       { id, adresse: "https://wiki.example.org", pfad: "/", quelleId: null, aussen: null },
     ]);
     const verfuegbar = await mitglied.json(`/api/v1/dienste/${id}/verfuegbarkeit`);
-    expect(verfuegbar.daten).toMatchObject({ monate: expect.any(Array), tage: expect.any(Array) });
+    expect(verfuegbar.daten).toMatchObject({ monate: expect.any(Array) });
     const body = { name: "Wiki 2", adresse: "https://wiki.example.org", pfad: "/health" };
     expect((await inhaber.json(`/api/v1/dienste/${id}`, { method: "PUT", body })).status).toBe(200);
     expect((await uebersicht()).dienste).toMatchObject([{ id, name: "Wiki 2", pfad: "/health" }]);

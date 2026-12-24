@@ -2,19 +2,27 @@ import { setLocale } from "@steuerzentrale/ui";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { benachrichtigungsQuelleEinsetzen } from "../daten/benachrichtigungen.ts";
-import { rollenQuelleEinsetzen } from "../daten/rolle.ts";
-import type { Rolle } from "../daten/typen.ts";
+import { type Rolle, zentraleEinsetzen } from "../daten/zentrale.ts";
 import { demoBenachrichtigungen, demoStart } from "../demo/benachrichtigungen.ts";
+import { demoZentrale } from "../demo/zentrale.ts";
 import { aufraeumen, dialog, eintragen, feld, knopf, oeffne, warten } from "./test-dom.tsx";
 
 /*
- * BAULISTE.md Z-703: the settings' tab "Benachrichtigungen" against the demo source, which answers
- * as the Zentrale's API: the owner sets mail server and quiet hours with a reason, adds a
+ * The settings' tab "Benachrichtigungen" against the demo source, which answers
+ * as the Zentrale's API: the owner sets mail server and quiet hours, adds a
  * webhook whose key is made in the browser and shown only before saving, sends a test and removes a
- * recipient with a reason; a member only reads. No password or key shows after saving.
+ * recipient; a member only reads. No password or key shows after saving.
  */
-const rolle = (r: Rolle) =>
-  rollenQuelleEinsetzen(async () => ({ ok: true, status: 200, daten: r }));
+const rolle = (r: Rolle) => {
+  const demo = demoZentrale();
+  zentraleEinsetzen({
+    ...demo,
+    ich: async () => {
+      const a = await demo.ich();
+      return a.ok ? { ...a, daten: { ...a.daten, rolle: r } } : a;
+    },
+  });
+};
 
 beforeEach(() => {
   setLocale("de", { reload: false });
@@ -37,7 +45,7 @@ const tab = async () => {
 };
 
 describe("mail server and quiet hours", () => {
-  it("are saved without a reason (Z-1207); the password shows only as set and its field stays empty", async () => {
+  it("are saved without a reason; the password shows only as set and its field stays empty", async () => {
     const root = await tab();
     const k = karte(root, "Benachrichtigungen");
     expect(feld<HTMLInputElement>("SMTP-Server", k).value).toBe("smtp.beispiel-hosting.de");
@@ -111,12 +119,14 @@ describe("recipients", () => {
     expect(liste.textContent).toContain("https://chat.example");
     expect(liste.textContent).toContain("Warnung");
     const zustellungen = karte(root, "Letzte Zustellungen");
-    expect(zustellungen.textContent).toContain("Störung atelier-haben");
+    expect(zustellungen.textContent).toContain("Atelier Nord: von außen nicht erreichbar");
     expect(zustellungen.textContent).toContain("webhook HTTP 503");
     expect(zustellungen.textContent).toContain("zugestellt");
   });
+});
 
-  it("get a webhook with a key made here, shown before saving and never after", async () => {
+describe("adding a recipient", () => {
+  it("gives a webhook with a key made here, shown before saving and never after", async () => {
     const root = await tab();
     knopf(root, "Empfänger hinzufügen")?.click();
     await warten();
@@ -140,7 +150,7 @@ describe("recipients", () => {
     expect(root.textContent).not.toContain("/zentrale/geheim");
   });
 
-  it("get a ntfy topic without a reason, its token never shown after (Z-1105)", async () => {
+  it("get a ntfy topic without a reason, its token never shown after", async () => {
     const root = await tab();
     expect(karte(root, "Empfänger").textContent).toContain("ntfy (Handy)");
     knopf(root, "Empfänger hinzufügen")?.click();
@@ -160,7 +170,7 @@ describe("recipients", () => {
     expect(root.textContent).not.toContain("tk_geheim0123");
   });
 
-  it("get a test message and are removed without a reason (Z-1207)", async () => {
+  it("get a test message and are removed without a reason", async () => {
     const root = await tab();
     const test = root.querySelector<HTMLButtonElement>(
       '[aria-label="Test senden an betrieb@beispiel-hosting.de"]',

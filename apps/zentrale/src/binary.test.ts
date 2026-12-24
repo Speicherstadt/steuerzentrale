@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // The compiled binary carries its migrations: started in an empty data directory it creates the
-// database (Z-102), and it refuses to start on a database whose applied migration was changed
+// database, and it refuses to start on a database whose applied migration was changed
 const ordner = mkdtempSync(join(tmpdir(), "sz-test-binary-"));
 const binary = join(ordner, "steuerzentrale");
 const KEY = Buffer.alloc(32, 7).toString("base64");
@@ -176,7 +176,7 @@ describe("the compiled Zentrale", () => {
     expect(await alt.exited).toBe(1);
   }, 30_000);
 
-  // Z-1002: backed up while it runs, restored into the empty data directory of a "new server"
+  // Backed up while it runs, restored into the empty data directory of a "new server"
   it("backs up while it runs and starts from the backup restored elsewhere", async () => {
     const alt = join(ordner, "sicherung-alt");
     const neu = join(ordner, "sicherung-neu");

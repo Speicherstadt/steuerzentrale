@@ -81,7 +81,7 @@ export const dienstRouten = (route: Registrar, deps: RoutenDeps): void => {
   route("GET /api/v1/dienste/:dienstId/verfuegbarkeit", (c) => {
     const betreiberId = c.get("betreiberId");
     return dienstZeileLesen(db, betreiberId, dienstId(c))
-      ? c.json(verfuegbarkeitLesen(db, betreiberId, dienstId(c), deps.now()))
+      ? c.json({ monate: verfuegbarkeitLesen(db, betreiberId, dienstId(c), deps.now()) })
       : c.json({ fehler: "kein_dienst" }, 404);
   });
 

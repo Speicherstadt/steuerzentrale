@@ -37,7 +37,7 @@ export const demoStart = (): Benachrichtigungen => ({
       angelegtAm: berlin("2026-09-01", "10:05"),
     },
     {
-      // Z-1105: the phone of the one on call, by ntfy
+      // the phone of the one on call, by ntfy
       empfaengerId: "demo-handy",
       art: "ntfy",
       anzeige: "https://ntfy.sh",
@@ -48,7 +48,7 @@ export const demoStart = (): Benachrichtigungen => ({
   zustellungen: [
     {
       zustellungId: "demo-e1.demo-mail",
-      ereignisText: "Störung atelier-haben: seit 5 Min. rot; Health: HTTP 503",
+      ereignisText: "Atelier Nord: von außen nicht erreichbar (Antwort HTTP 503)",
       empfaenger: "betrieb@beispiel-hosting.de",
       schwere: "fehler",
       zustand: "zugestellt",
@@ -60,7 +60,7 @@ export const demoStart = (): Benachrichtigungen => ({
     },
     {
       zustellungId: "demo-e1.demo-chat",
-      ereignisText: "Störung atelier-haben: seit 5 Min. rot; Health: HTTP 503",
+      ereignisText: "Atelier Nord: von außen nicht erreichbar (Antwort HTTP 503)",
       empfaenger: "https://chat.example",
       schwere: "fehler",
       zustand: "wartet",

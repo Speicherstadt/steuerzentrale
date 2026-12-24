@@ -16,7 +16,7 @@ const ersterInhaberSchema = kontoSchema
 
 type Inhaber = { betreiber: string; name: string; email: string; passwort?: string | undefined };
 
-/** The Zentrale has exactly one operator (BAULISTE.md Z-1208); a second is never made */
+/** The Zentrale has exactly one operator; a second is never made */
 const betreiberVorhanden = (deps: RoutenDeps): boolean =>
   deps.db.select({ id: betreiber.betreiberId }).from(betreiber).limit(1).get() !== undefined;
 
@@ -49,7 +49,7 @@ export const betreiberEinrichten = async (
 };
 
 /**
- * The first owner (docs/plan.md, "Anmeldung an der Zentrale"): with the setup code from the log,
+ * The first owner (docs/anmeldung.md): with the setup code from the log,
  * the operator and its owner are made at once. GET tells the interface whether the setup is open.
  */
 export const ersterInhaberRouten = (route: Registrar, deps: RoutenDeps): void => {

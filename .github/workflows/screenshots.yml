@@ -47,14 +47,13 @@ jobs:
           EVENT: ${{ github.event_name }}
           CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           PICTURES: docs/assets/screenshots
-          # What the pictures show: the web app and the packages it builds on, its texts, the demo's
-          # apps from manifeste/ (apps/web/src/demo/manifeste.ts) and the shots themselves
+          # What the pictures show: the web app and the packages it builds on, its texts and the
+          # shots themselves
           WATCH: |
             apps/web
             packages
             messages
             project.inlang
-            manifeste
             e2e/screenshots
             playwright.screenshots.config.ts
         run: |

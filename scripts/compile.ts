@@ -1,6 +1,5 @@
 /**
- * Compiles a Bun entry point into one binary per Linux architecture the servers run (docs/plan.md,
- * "Technologie": amd64 and arm64): `bun scripts/compile.ts <entry> <outfile-prefix>` writes
+ * Compiles a Bun entry point into one binary per Linux architecture the servers run (docs/entwicklung.md: amd64 and arm64): `bun scripts/compile.ts <entry> <outfile-prefix>` writes
  * `<prefix>-linux-x64` and `<prefix>-linux-arm64`.
  */
 export const TARGETS = ["linux-x64", "linux-arm64"] as const;

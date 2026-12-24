@@ -117,7 +117,7 @@ const personen = (k: Kern) => {
 
   /**
    * A second operator with its owner (password and TOTP), as rows an older Zentrale may hold: the
-   * Zentrale itself makes no second one (Z-1208), but every query still filters by `betreiber_id`,
+   * Zentrale itself makes no second one, but every query still filters by `betreiber_id`,
    * and the separation tests prove it with this one.
    */
   const weitererBetreiber = async (name: string, email: string) => {

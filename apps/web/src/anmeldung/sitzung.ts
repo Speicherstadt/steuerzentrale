@@ -2,7 +2,7 @@ import { api } from "./api.ts";
 
 /**
  * Where a page sends the browser before it shows anything: the shell needs an account with its
- * second factor (docs/plan.md, "Anmeldung an der Zentrale"). The server checks every route itself;
+ * second factor (docs/anmeldung.md). The server checks every route itself;
  * this only spares a page that would answer 401 or 403 everywhere.
  */
 export type Zustand = "bereit" | "abgemeldet" | "einrichtung" | "unbekannt";

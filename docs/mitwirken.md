@@ -2,7 +2,7 @@
 title: "Mitwirken an der Steuerzentrale: Branches, Prüfungen, Review"
 description: >-
   Wie ein Beitrag zur Steuerzentrale entsteht: Aufgabe übernehmen, Branches, Titel, Commits mit DCO, Arbeit
-  mit KI-Agenten und dem Loop der Bauliste, automatische Prüfungen, Issues, Beiträge annehmen und Review.
+  mit KI-Agenten, automatische Prüfungen, Issues, Beiträge annehmen und Review.
 ---
 
 <!--
@@ -26,7 +26,7 @@ Vor jedem Push dieselben Prüfungen wie in der CI; die Befehle stehen im Skill [
 
 ## Etwas übernehmen { #etwas-uebernehmen }
 
-Wer mitbauen will, sucht sich eine Aufgabe im [Board](https://github.com/orgs/Speicherstadt/projects/12) aus. Projekt: Die Punkte der [Bauliste](https://github.com/Speicherstadt/steuerzentrale/blob/main/BAULISTE.md) arbeitet der [Agenten-Loop](#agenten-loop) ab; sie stehen nicht im Board.
+Wer mitbauen will, sucht sich eine Aufgabe im [Board](https://github.com/orgs/Speicherstadt/projects/12) aus. Projekt: Die Steuerzentrale zeigt nur an ([Besonderheiten](entwicklung.md#besonderheiten)); ein Wunsch, der auf einem Server etwas auslöst, gehört nicht hierher.
 
 1. **Aussuchen:** eine Karte aus „Geplant“, am liebsten weit oben, denn die Reihenfolge ist die Priorität. Für den Einstieg eignen sich Issues mit dem Label `einstieg`. Ein Vorschlag ohne Issue bekommt zuerst ein Issue.
 2. **Übernehmen:** im Issue eine Zeile `/übernehmen` kommentieren, gern mit einem kurzen Plan darunter. Der Workflow „Übernehmen“ weist dir das Issue zu, schiebt die Karte nach „In Arbeit“ und bestätigt es im Issue; Schreibrecht brauchst du dafür nicht. Er lehnt mit Begründung ab, wenn das Issue schon vergeben ist, noch keine Karte hat oder schon umgesetzt ist.
@@ -37,7 +37,7 @@ Wer mitbauen will, sucht sich eine Aufgabe im [Board](https://github.com/orgs/Sp
 
 - **Branch:** Wer Schreibrecht hat, legt den Branch im Repository an, alle anderen in ihrem Fork. Direkt auf `main` wird nicht gepusht, außer zur Reparatur eines roten `main` ([Wer mergt was](#wer-mergt-was)). Vor jedem Push prüfen, ob der Pull Request des Branches noch offen ist; ist er gemergt, neu von `origin/main` und mit einem **neuen** Pull Request.
 - **Entwurf:** Ein Pull Request bleibt Entwurf, solange noch an ihm gearbeitet wird. Commits sammeln und gemeinsam pushen; die Runner teilt sich die ganze Organisation.
-- **Titel:** `Bereich: was sich ändert (#Issue)`, etwa „Export: PDF mit Lesezeichen (#104)“; die Nummer nur, falls es ein Issue gibt, jede aus `Umgesetzt #…` gehört hinein. Der Bereich ist ein bis drei Wörter, groß geschrieben, ohne Punkt am Ende. Pull Requests werden per **Squash** gemergt; der Titel wird der Commit auf `main`. Projekt: Der Titel ist deutsch, auch wenn die Commits englisch sind; für einen Punkt der [Bauliste](https://github.com/Speicherstadt/steuerzentrale/blob/main/BAULISTE.md) heißt er `Z-xxx: was gebaut wird`.
+- **Titel:** `Bereich: was sich ändert (#Issue)`, etwa „Export: PDF mit Lesezeichen (#104)“; die Nummer nur, falls es ein Issue gibt, jede aus `Umgesetzt #…` gehört hinein. Der Bereich ist ein bis drei Wörter, groß geschrieben, ohne Punkt am Ende. Pull Requests werden per **Squash** gemergt; der Titel wird der Commit auf `main`. Projekt: Der Titel ist deutsch, auch wenn die Commits englisch sind.
 - **Beschreibung:** Beim Squash wird sie die Nachricht des Commits auf `main` (Einstellung des Repositorys: „Default to pull request title and description“). Sie passt deshalb bis zum Merge zum Stand: Ändert ein Push, was der Pull Request tut oder wie er geprüft wurde, ändert sie sich mit. Sie beschreibt das Ergebnis, nicht den Weg. Projekt: Sie folgt `.github/pull_request_template.md`.
 - **Abschnitte der Beschreibung**, wo sie zutreffen: `## Aufgeräumt` (Pfadfinder-Regel), `## Neue Abhängigkeiten` (je Paket: wofür, warum eigener Code nicht reicht, Lizenz, wie viele Pakete es mitbringt), `## Für das Release` (was jemand beim Update wissen oder tun muss).
 - **Issues in der Beschreibung:** `Umgesetzt #…`, wenn der Pull Request das Issue fertig macht, sonst `Refs #…`. Mehrere als Liste: `Umgesetzt #12, #13`. Nie `Closes` oder `Fixes`: GitHub schlösse das Issue schon beim Merge, die Nutzer haben es aber erst mit dem Release.
@@ -53,32 +53,6 @@ Mit KI-Agenten zu arbeiten ist ausdrücklich in Ordnung, mit jedem Werkzeug. Der
 
 Die Regeln für Agenten stehen in [`AGENTS.md`](https://github.com/Speicherstadt/steuerzentrale/blob/main/AGENTS.md), die Schritte für wiederkehrende Aufgaben in den Skills unter `.agents/skills/`. Die meisten davon kommen aus der [Werkbank](https://github.com/Speicherstadt/werkbank) und sind in allen Projekten gleich; Änderungen daran gehören dorthin.
 
-### Den Agenten-Loop starten { #agenten-loop }
-
-Projekt: Wer als Maintainer weiterbaut, startet eine Session (z. B. Claude Code) mit diesem Prompt; der Stand
-steht in `BAULISTE.md` (Häkchen, Abschnitt „Übergabe“) und in den offenen Pull Requests:
-
-```text
-Arbeite BAULISTE.md im Repo Speicherstadt/steuerzentrale ab, wie sie es beschreibt (Stufe 1),
-beginnend mit Schritt 0 (offene Pull Requests und „Übergabe“). Lies vorher AGENTS.md,
-docs/plan.md, docs/mitwirken.md und docs/entwicklung.md; vor jeder Arbeit an Solid-Code den Skill
-solid-2.
-Git: deine eigene Identität als Maintainer, jeder Commit mit `git commit -s`, Claude als
-Co-Authored-By. Pull Requests gegen main, nie direkt auf main pushen; Pflicht-Checks sind check,
-pr-regeln / pr-regeln und projekt. Actions-Minuten sind knapp: lokal `bun run check` grün vor
-jedem Push.
-Pro Punkt: Draft-PR zur Reservierung, Tests zuerst, bei grüner CI selbst squash-mergen und den Punkt
-im selben PR abhaken; ein unabhängiges Review (tdd-review) nur bei sicherheitsrelevanten Änderungen
-(Liste in docs/mitwirken.md, Review). Nicht auf Menschen warten; offene Fragen entscheidet
-docs/plan.md („Entscheidungen“). Mach weiter, bis Stufe 1 fertig ist oder nur noch Punkte offen
-sind, die von Schritten für Menschen abhängen, und fasse jeden gemergten Punkt in einer Zeile
-zusammen.
-```
-
-Hört eine Session auf, bevor ihr Pull Request gemergt ist, trägt sie unter „Übergabe“ in
-`BAULISTE.md` ein, was offen ist (auf `main`, über einen eigenen kleinen Pull Request), damit die
-nächste dort weitermacht.
-
 ## Automatische Prüfungen der Regeln { #automatische-pruefungen }
 
 Der Workflow „PR-Regeln“ aus der Werkbank prüft jeden Pull Request, auch Entwürfe, und schreibt das Ergebnis als einen Kommentar, der sich mit jedem Push ändert. Eingestellt wird er in `.github/werkbank.json`.
@@ -93,8 +67,7 @@ Der Workflow „PR-Regeln“ aus der Werkbank prüft jeden Pull Request, auch En
 | Funktion über der Grenze neu oder gewachsen, alte große Datei wächst deutlich, Doku-Seite zu lang | Hinweis |
 | Fachlich heikle Pfade (`heikel`): Merge erst nach „OK“ des Maintainers | Hinweis |
 | Pull Request von außen: Selbstprüfung und unabhängiges Review mitbringen | Hinweis |
-| Projekt, Job `projekt` in `pr-regeln.yml` (`scripts/pr-regeln/`): `Signed-off-by` an jedem Commit; der Punkt der Bauliste aus dem Titel ist in `BAULISTE.md` abgehakt (nicht im Entwurf) | Fehler |
-| Projekt, Job `projekt`: `packages/manifest` geändert, `docs/manifest.md` nicht | Hinweis |
+| Projekt, Job `projekt` in `pr-regeln.yml`: `Signed-off-by` an jedem Commit | Fehler |
 
 Vor dem Push meldet `bun <werkbank>/werkzeug/pr-regeln/pruefen.ts --titel "…" --beschreibung <datei>` dasselbe in unter einer Sekunde (Skill `beitrag`).
 
@@ -109,11 +82,11 @@ Projekt: Neben den Regeln am Pull Request laufen diese Prüfungen:
 | Prüfung | Was | Workflow |
 | --- | --- | --- |
 | Unit | Typen, Biome, erlaubte Abhängigkeiten, keine Muster aus Solid 1.x (`scripts/solid-muster.ts`), Dateigröße, Funktionslänge, Zyklen, kein neues `let`, Texte und Seiten (`checks.json`: jede Route steht in `e2e/accessibility.spec.ts`), Vitest, Build, `bun audit` | `ci.yml` |
-| Agent | der Agent gegen Podman mit systemd (`bun run test:agent`) | `ci.yml` |
 | E2E | Playwright, Desktop und Handy; jede Seite hell und dunkel ohne Befund von axe und ohne seitliches Scrollen; jede Route im Demo-Build ohne Fehlerseite | `ci.yml` |
+| Image | Image für amd64 und arm64, unter systemd gestartet wie in der [Installation](installation.md), gesichert und wiederhergestellt (`scripts/image-pruefen.sh`) | `ci.yml` |
 | Doku | `zensical build --strict`, jede Seite mit `description`, Demo unter `/demo/` | `docs.yml` |
 
-Agent, Server und E2E laufen nur, wenn ein Pull Request (oder ein Push auf `main`) ihre Dateien ändert; das entscheidet der Job `changes` in `ci.yml`. Die Tests des Agenten laufen auf vier Runnern nebeneinander. Nicht am Pull Request: der Release-Kandidat in einer Incus-VM (Job `release-kandidat`) läuft nur auf einem Tag nach „Bump version“ oder von Hand (**Actions → CI → Run workflow**).
+E2E und Image laufen nur, wenn ein Pull Request (oder ein Push auf `main`) ihre Dateien ändert; das entscheidet der Job `changes` in `ci.yml`.
 
 ## Issues schreiben { #issues-schreiben }
 
@@ -141,7 +114,7 @@ Jeder Pull Request mit Code bekommt vor dem Merge ein unabhängiges **TDD-Review
 3. **Red → Green:** Test und Fix als eigene Commits auf den Branch des Pull Requests. Keine Tests abschwächen, keine Commits von Beitragenden umschreiben.
 4. **Grün:** Lokal gezielt, die volle Suite in der CI. Einen Job neu starten nur bei einem erkannten Fehler der Infrastruktur, höchstens einmal.
 
-Projekt: Für die Pull Requests des [Agenten-Loops](#agenten-loop) ist das unabhängige Review nur bei einer **sicherheitsrelevanten** Änderung Pflicht, alles andere mergt der Loop, sobald die CI grün ist (`BAULISTE.md`, Schritte 5 und 6). Sicherheitsrelevant ist, was der Agent ausführen darf (Manifeste, Signaturen, Aufträge, argv), Anmeldung, Rollen und Rechte, Geheimnisse und Schlüssel, die Trennung der Betreiber (`betreiber_id`), das Audit-Log, die Verbindung des Agenten und seine Zertifikate, die Pforte und die Trennung der Netze sowie `install.sh`. Die Pfade dazu stehen unter `heikel` in `.github/werkbank.json`.
+Projekt: Eine **sicherheitsrelevante** Änderung bekommt zusätzlich eine Sicherheitsprüfung (Skill `sicherheit-pruefen`). Das sind Anmeldung, Rollen und Rechte, Geheimnisse und Schlüssel, das Audit-Log, die Meldung der Server und ihre Tokens, Adressen, zu denen die Zentrale sich verbindet, das Datenbankschema und die Workflows. Die Pfade stehen unter `sicherheit` in `.github/werkbank.json`.
 
 ### Runden { #runden }
 
@@ -157,7 +130,6 @@ Für Markdown gibt es keinen roten Test: Ein Befund braucht ein Zitat und den Be
 | --- | --- |
 | Alles nach Review bei grüner CI | per Squash vom Maintainer oder, mit dessen Zustimmung, von einem Collaborator |
 | Fachlich heikel (`heikel` in `.github/werkbank.json`) | erst nach einem „OK“ des Maintainers auf eine kurze Zusammenfassung mit Quelle |
-| Projekt: ein Punkt der Bauliste aus dem Agenten-Loop | per Squash vom Loop selbst bei grüner CI; sicherheitsrelevant erst, wenn das unabhängige Review keine offenen Befunde mehr hat |
 | Ohne Issue, grundsätzliche Entscheidung, Ablehnen | entscheidet der Maintainer zuerst |
 | Release | nur nach ausdrücklichem „OK“ des Maintainers (Skill `release`) |
 | Reparatur eines roten `main` | direkt auf `main`, vom Maintainer oder auf seine Anweisung: nur was den Check wieder grün macht, kein Test abgeschwächt |

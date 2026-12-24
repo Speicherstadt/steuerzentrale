@@ -36,7 +36,7 @@ const quelle = { art: "quelle" } as const;
 const recht = (name: Recht) => ({ art: "recht", recht: name }) as const;
 
 /**
- * Every route of the Zentrale with who may reach it (BAULISTE.md Z-104). A route is registered only
+ * Every route of the Zentrale with who may reach it. A route is registered only
  * through this list (`routenRegistrar`), and a test requests every route in every role
  * (zugang.test.ts), so a route without an entry cannot exist.
  */

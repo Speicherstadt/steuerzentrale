@@ -3,7 +3,7 @@ import { connect as tls } from "node:tls";
 import { base64Text, headerValue } from "@speicherstadt/mail/encoding";
 
 /*
- * A small SMTP client for the notifications (BAULISTE.md Z-703; RFC 5321, RFC 3207 STARTTLS,
+ * A small SMTP client for the notifications (RFC 5321, RFC 3207 STARTTLS,
  * RFC 4954 AUTH PLAIN and LOGIN): one message to one recipient per connection, plain text in UTF-8
  * as base64 (RFC 2045), so no line of the body can end the DATA. `tls` speaks TLS from the start
  * (port 465), `starttls` upgrades and refuses a server that does not offer it, `keine` only for a

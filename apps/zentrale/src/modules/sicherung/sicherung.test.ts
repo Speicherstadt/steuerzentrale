@@ -20,8 +20,8 @@ import { geheimnisLesen, geheimnisSetzen, tokenFinden } from "../geheim/index.ts
 import { quelleAnlegen } from "../quellen/index.ts";
 import { DATEI, sichern, wiederherstellen } from "./index.ts";
 
-// Z-1002: the Zentrale backs up its database as one consistent file and restores it into the empty
-// data directory of a new server; the key is never part of it (docs/plan.md, "Sicherung der Zentrale")
+// The Zentrale backs up its database as one consistent file and restores it into the empty
+// data directory of a new server; the key is never part of it (docs/zentrale-sichern.md)
 const ordner: string[] = [];
 const neuerOrdner = () => {
   const pfad = mkdtempSync(join(tmpdir(), "sz-test-sicherung-"));

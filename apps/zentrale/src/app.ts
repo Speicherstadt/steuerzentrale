@@ -37,7 +37,7 @@ export type AppDeps = {
   socketAdresse: SocketAdresse;
   /** When the Zentrale started (modules/quellen/lesen.ts) */
   laeuftSeit: number;
-  /** How notifications go out, for the test message (modules/benachrichtigung, Z-703) */
+  /** How notifications go out, for the test message (modules/benachrichtigung) */
   versand?: Versand;
   /** The built interface (STEUERZENTRALE_WEB, modules/web); unset: no files are served */
   web?: string;
@@ -70,7 +70,7 @@ const datenbankAntwortet = (db: Db): boolean => {
   }
 };
 
-/** The HTTP app of the Zentrale; routes stay thin, logic lives in src/modules (docs/plan.md) */
+/** The HTTP app of the Zentrale; routes stay thin, logic lives in src/modules (docs/entwicklung.md) */
 export const createApp = (deps: AppDeps): Hono<Anfrage> => {
   const app = new Hono<Anfrage>();
 
@@ -89,7 +89,7 @@ export const createApp = (deps: AppDeps): Hono<Anfrage> => {
   });
 
   const route = routenRegistrar(app, wache(deps.auth, deps.db, deps.now, new URL(deps.url).origin));
-  // For an external monitor (Z-704): no login, nothing but whether the Zentrale and its database
+  // For an external monitor: no login, nothing but whether the Zentrale and its database
   // answer, and the version; 503 without a reason when the database does not
   route("GET /health", (c) =>
     datenbankAntwortet(deps.db)
@@ -105,7 +105,7 @@ export const createApp = (deps: AppDeps): Hono<Anfrage> => {
   dienstRouten(route, deps);
   betriebRouten(route, deps);
   benachrichtigungRouten(route, deps);
-  // The interface's files and the SPA's routes: only what no route took (Z-1004)
+  // The interface's files and the SPA's routes: only what no route took
   app.notFound((c) => {
     const datei =
       c.req.method === "GET" && deps.web

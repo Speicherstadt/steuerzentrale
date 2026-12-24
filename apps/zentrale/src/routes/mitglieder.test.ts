@@ -64,7 +64,7 @@ describe("the members of an operator", () => {
     ]);
   });
 
-  // Z-1207: members and invitations never asked for a reason; each write stands in the audit log
+  // Members and invitations never asked for a reason; each write stands in the audit log
   it("are changed, removed and invited without a reason, each in the audit log", async () => {
     const server = testServer();
     const inhaber = await server.inhaber();

@@ -198,14 +198,14 @@ describe("Better Auth's paths", () => {
  * with a session, in every role, and is in no entry of ROUTEN.
  */
 const ENTFERNT: [string, string][] = [
-  // Z-1201: the services per customer and month (Z-804), also as CSV
+  // The services per customer and month, also as CSV
   ["GET", "/api/v1/leistungen"],
   ["GET", "/api/v1/leistungen?monat=2026-11&format=csv"],
-  // Z-1203: the support accesses (Z-802)
+  // The support accesses
   ["GET", "/api/v1/support-zugaenge"],
   ["POST", "/api/v1/support-zugaenge"],
   ["POST", "/api/v1/support-zugaenge/gibt-es-nicht/beenden"],
-  // Z-1206: the Betriebsart (Z-805)
+  // The Betriebsart
   ["PUT", "/api/v1/betriebsart"],
   // the agents and everything the Zentrale did to servers
   ["POST", "/api/v1/agent/beitreten"],

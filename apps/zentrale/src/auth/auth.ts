@@ -15,7 +15,7 @@ import * as authSchema from "../db/auth-schema.ts";
 import type { SchreibDb } from "../db/oeffnen.ts";
 import { ROLLEN, ROLLEN_ZUGRIFF, zugriff } from "./rollen.ts";
 
-/** Set by src/app.ts from the socket (or the Pforte's) address; Better Auth counts only this one */
+/** Set by src/app.ts from the socket (or the reverse proxy's) address; Better Auth counts only this one */
 export const CLIENT_HEADER = "x-steuerzentrale-client";
 
 export type AuthDeps = {
@@ -104,7 +104,7 @@ const kontoPlugin = () => ({
   },
 });
 
-/** A device trusted for 30 days would sign in with the password alone (docs/plan.md) */
+/** A device trusted for 30 days would sign in with the password alone (docs/entwicklung.md) */
 const keinVertrautesGeraet = async (ctx: { path: string; body?: unknown }) => {
   if (!ctx.path.startsWith("/two-factor/verify")) return;
   if ((ctx.body as { trustDevice?: unknown } | undefined)?.trustDevice)
@@ -150,8 +150,7 @@ const andereSitzungenBeenden = createAuthMiddleware(async (ctx) => {
 });
 
 /**
- * Better Auth with one organization per operator, passkeys and TOTP (docs/plan.md, "Anmeldung an
- * der Zentrale"). It owns its tables and writes them on the writable connection; the Zentrale's own
+ * Better Auth with one organization per operator, passkeys and TOTP (docs/anmeldung.md). It owns its tables and writes them on the writable connection; the Zentrale's own
  * rows (operator, membership) go through `schreiben`. Configured after Speicherstadt/soll,
  * apps/server/src/auth/auth.ts, and Speicherstadt/kennwort, apps/server/src/auth/better-auth.ts;
  * security baseline from Speicherstadt/bausteine, packages/auth-baseline/src/baseline.ts.

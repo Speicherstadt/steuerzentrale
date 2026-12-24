@@ -13,7 +13,7 @@ import { type Marke, type Seite, seiteBilden } from "./seite.ts";
 import { type ZielVerweis, zielVerweise } from "./ziele.ts";
 
 /*
- * The audit log page by page (BAULISTE.md Z-406), newest first by its number, which only grows: a
+ * The audit log page by page, newest first by its number, which only grows: a
  * new entry never moves an old one to another page. What an entry holds is shown as `schreiben`
  * stored it, and once more filtered on the way out: encrypted and left-out columns stay marked, and
  * any text longer than AUSGELASSEN_AB is left out, whatever an older entry may hold.

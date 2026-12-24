@@ -37,7 +37,7 @@ describe("GET /health", () => {
     expect(await res.json()).toEqual({ status: "ok", version: "1.2.3" });
   });
 
-  // Z-704: an external monitor sees a Zentrale that runs but cannot read its database
+  // An external monitor sees a Zentrale that runs but cannot read its database
   it("answers 503 without a reason when the database does not answer", async () => {
     const kaputt = {
       select: () => {
@@ -51,7 +51,7 @@ describe("GET /health", () => {
   });
 });
 
-// Z-1004: the image serves the interface from STEUERZENTRALE_WEB; the API's paths stay 404
+// The image serves the interface from STEUERZENTRALE_WEB; the API's paths stay 404
 describe("the interface's files", () => {
   const webOrdner = () => {
     const ordner = mkdtempSync(join(tmpdir(), "sz-test-web-"));

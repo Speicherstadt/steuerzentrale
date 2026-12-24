@@ -5,7 +5,7 @@ import { istOeffentlicheAdresse } from "../aussen/oeffentlich.ts";
 import { type WebhookDeps, webhookSenden } from "./webhook.ts";
 
 /*
- * BAULISTE.md Z-703: a webhook goes out signed, the test receiver checks the signature and notices
+ * A webhook goes out signed, the test receiver checks the signature and notices
  * a forged one; only public addresses are reached in production, and the request goes to the
  * address that was checked, with the host as Host header and TLS name.
  */

@@ -5,7 +5,7 @@ import { empfaenger, ereignisse, zustellungen } from "../../db/schema.ts";
 import { schreiben } from "../audit/index.ts";
 
 /*
- * Which event goes to whom (BAULISTE.md Z-703; docs/plan.md, "Benachrichtigungen"): every event of
+ * Which event goes to whom (docs/benachrichtigungen.md): every event of
  * an operator reaches each of its recipients whose threshold its severity meets, as one delivery in
  * the outbox. One message per finding, not per check, because the events already are one per
  * finding (modules/befunde). A fix (`<art>_behoben`) goes out with the severity of the newest

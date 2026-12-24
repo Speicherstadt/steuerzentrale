@@ -7,7 +7,7 @@ import type { LogSink } from "../log.ts";
 import type { Versand } from "../modules/benachrichtigung/index.ts";
 import type { SocketAdresse } from "./zugang.ts";
 
-/** What the routes need; they stay thin and call into src/modules (docs/plan.md, "Projektstruktur") */
+/** What the routes need; they stay thin and call into src/modules (docs/entwicklung.md) */
 export type RoutenDeps = {
   db: Db;
   schreibDb: SchreibDb;
@@ -22,7 +22,7 @@ export type RoutenDeps = {
   log: LogSink;
   /** When the Zentrale started (modules/quellen/lesen.ts) */
   laeuftSeit: number;
-  /** How notifications go out, for the test message (modules/benachrichtigung, Z-703) */
+  /** How notifications go out, for the test message (modules/benachrichtigung) */
   versand?: Versand;
 };
 
@@ -38,7 +38,7 @@ const koerper = (text: string): unknown => {
 
 /**
  * The request's JSON body parsed against `schema`, or undefined. No body counts as `{}`: the
- * reason is optional (Z-1207), so a write that carried nothing else needs no body.
+ * reason is optional, so a write that carried nothing else needs no body.
  */
 export const eingabe = async <S extends z.ZodType>(
   c: Context,

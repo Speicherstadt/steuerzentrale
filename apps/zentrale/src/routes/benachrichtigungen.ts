@@ -15,12 +15,11 @@ import { grund } from "./grund.ts";
 import type { Registrar } from "./zugang.ts";
 
 /*
- * The operator's notifications (BAULISTE.md Z-703; docs/plan.md, "Benachrichtigungen"): every role
+ * The operator's notifications (docs/benachrichtigungen.md): every role
  * reads mail server, quiet hours, recipients and the newest deliveries; the owner changes
- * them with a reason and sends a test message. The SMTP password, a webhook's URL and key and a ntfy
- * topic's address and token (Z-1105) go in and never come back: the password shows as
- * `passwortGesetzt`, a webhook and a topic as its origin. A ntfy recipient asks no reason
- * (BAULISTE.md, Stufe 2).
+ * them and sends a test message. The SMTP password, a webhook's URL and key and a ntfy
+ * topic's address and token go in and never come back: the password shows as
+ * `passwortGesetzt`, a webhook and a topic as its origin.
  */
 
 // RFC 5321 allows more, but a line break, a bracket or a space in an address would make a header

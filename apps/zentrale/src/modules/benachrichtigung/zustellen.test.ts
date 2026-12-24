@@ -14,7 +14,7 @@ import { empfaengerEntfernen } from "./empfaenger.ts";
 import { MAX_VERSUCHE, wartezeit } from "./zustellen.ts";
 
 /*
- * BAULISTE.md Z-703, "Fertig, wenn": a fault that lasts 10 checks makes one mail and its fix a
+ * a fault that lasts 10 checks makes one mail and its fix a
  * second; a delivery is repeated after the receiver failed. Further: a fault goes out in quiet
  * hours, a warning waits for their end; each recipient gets what its threshold asks for; a
  * delivery is given up after 10 attempts.
@@ -58,6 +58,7 @@ describe("a fault", () => {
     const erste = mailInhalt(smtp.empfangen[0]?.daten ?? "");
     expect(smtp.empfangen[0]?.an).toEqual(["betrieb@betreiber.test"]);
     expect(erste.text).toContain("Wiki: von außen nicht erreichbar (Antwort HTTP 503)");
+    expect(erste.text).toContain("https://zentrale.test/protokoll");
     for (let i = 0; i < 3; i++) await pruefung(200);
     expect(smtp.empfangen).toHaveLength(2);
     expect(mailInhalt(smtp.empfangen[1]?.daten ?? "").text).toContain(

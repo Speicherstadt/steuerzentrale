@@ -17,7 +17,7 @@ const oeffneSqlite = (pfad: string): Database => {
   // running Zentrale while `sichern` opens it, a closing connection's checkpoint) is waited for,
   // not answered with "database is locked" (sqlite.org/pragma.html#pragma_busy_timeout)
   sqlite.run("PRAGMA busy_timeout = 5000");
-  // WAL: readers do not wait for the writer (docs/plan.md, "Technologie")
+  // WAL: readers do not wait for the writer (docs/entwicklung.md)
   sqlite.run("PRAGMA journal_mode = WAL");
   sqlite.run("PRAGMA foreign_keys = ON");
   return sqlite;
@@ -31,7 +31,7 @@ declare const schreibMarke: unique symbol;
 
 /**
  * The one writable connection, handed only to `schreiben` (src/modules/audit): everything else reads through `db`, which SQLite opens read-only, so a
- * write past the audit log fails at run time, not only in the static test (Z-102).
+ * write past the audit log fails at run time, not only in the static test.
  */
 export type SchreibDb = { readonly verbindung: Db; readonly [schreibMarke]: true };
 
@@ -47,7 +47,7 @@ export type Datenbank = {
   /** After a rotation: the check value from now on with the current key */
   rotationAbschliessen: () => void;
   /**
-   * A consistent copy of the whole database into the empty file `ziel` (Z-1002), committed rows
+   * A consistent copy of the whole database into the empty file `ziel`, committed rows
    * still in the write-ahead log included; readers and the writer go on meanwhile
    * (sqlite.org/lang_vacuum.html#vacuuminto)
    */
@@ -105,7 +105,7 @@ export const oeffneDatenbank = (
 };
 
 /**
- * Whether the file at `pfad` is an undamaged SQLite database (Z-1002, before a backup is restored):
+ * Whether the file at `pfad` is an undamaged SQLite database (before a backup is restored):
  * opened read-only, so a damaged or foreign file is not touched (sqlite.org/pragma.html#pragma_integrity_check)
  */
 export const unversehrt = (pfad: string): boolean => {

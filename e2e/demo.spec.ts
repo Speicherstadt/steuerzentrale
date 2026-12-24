@@ -17,13 +17,7 @@ const routen = (): string[] => {
 };
 
 /** An object of the demo fixtures (apps/web/src/demo/) for each detail page */
-const DEMO_IDS: Record<string, string> = {
-  "/apps/$id": "/apps/lind-haben",
-  "/installationen/$id": "/installationen/lind-haben",
-  "/katalog/$app": "/katalog/haben",
-  "/kunden/$id": "/kunden/roth",
-  "/server/$id": "/server/shared-1",
-};
+const DEMO_IDS: Record<string, string> = { "/dienste/$id": "/dienste/atelier-nord" };
 
 const pfadFuer = (route: string): string => {
   if (!route.includes("$")) return route;

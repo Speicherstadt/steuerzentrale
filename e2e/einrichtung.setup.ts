@@ -12,7 +12,7 @@ import { totpCode } from "./hilfen/totp.ts";
 
 setup.use({ locale: "de-DE" });
 
-// BAULISTE.md Z-104: the first owner comes in with the setup code from the log, sets up TOTP with
+// The first owner comes in with the setup code from the log, sets up TOTP with
 // the QR code's key, and only then reaches the shell
 setup("the first owner sets up the Zentrale with the code from the log", async ({ page }) => {
   await page.goto("/");
@@ -28,7 +28,7 @@ setup("the first owner sets up the Zentrale with the code from the log", async (
   await expect(page).toHaveURL("/einrichtung");
 
   // without the second factor the shell sends back to the setup
-  await page.goto("/server");
+  await page.goto("/protokoll");
   await expect(page).toHaveURL("/einrichtung");
 
   await page.getByLabel("Passwort zur Bestätigung").fill(PASSWORT);
@@ -40,11 +40,9 @@ setup("the first owner sets up the Zentrale with the code from the log", async (
   await page.getByRole("button", { name: "Code bestätigen" }).click();
   await expect(page.getByRole("status")).toHaveText("Der zweite Faktor ist eingerichtet.");
 
-  // Z-1206: no question about the Betriebsart comes after the first owner, the shell opens at once
   await page.getByRole("link", { name: "Zur Übersicht" }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { level: 1, name: "Übersicht" })).toBeVisible();
-  await expect(page.getByText("Nur für mich")).toHaveCount(0);
   await page.context().storageState({ path: sitzungsDatei() });
   writeFileSync(zugangsDatei(), JSON.stringify({ geheimnis }));
 });

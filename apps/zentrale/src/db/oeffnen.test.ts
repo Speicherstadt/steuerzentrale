@@ -6,7 +6,7 @@ import { oeffneDatenbank } from "./oeffnen.ts";
 import { testSchluessel } from "./test-db.ts";
 
 // Another process holds the database for a moment: in operation the running Zentrale while
-// `steuerzentrale sichern` opens it (Z-1002), in CI the test's own connection as it closes. Holding
+// `steuerzentrale sichern` opens it, in CI the test's own connection as it closes. Holding
 // it with locking_mode EXCLUSIVE blocks even a reader of the write-ahead log
 // (sqlite.org/pragma.html#pragma_locking_mode), as a connection's closing checkpoint does briefly.
 const HALTEN = `

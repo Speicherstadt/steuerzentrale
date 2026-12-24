@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /*
- * The signature of a webhook (BAULISTE.md Z-703; docs/benachrichtigungen.md): the header
+ * The signature of a webhook (docs/benachrichtigungen.md): the header
  * `X-Steuerzentrale-Signatur: t=<ms>,v1=<hex>`, where v1 is the HMAC-SHA256 with the recipient's
  * key over "<t>.<body>" (the raw bytes of the body as sent). The time binds the signature to the
  * moment, so a recorded request cannot be replayed after five minutes; the same function checks it

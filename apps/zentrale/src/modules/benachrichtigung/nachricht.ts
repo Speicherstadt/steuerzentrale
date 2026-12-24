@@ -5,10 +5,10 @@ import type { Mail } from "./smtp.ts";
 import { behobeneArt } from "./zuordnen.ts";
 
 /*
- * What a delivery says (BAULISTE.md Z-703; docs/benachrichtigungen.md): a mail in German with the
+ * What a delivery says (docs/benachrichtigungen.md): a mail in German with the
  * event's text in the subject and the details below, a link to the events of the interface; a
  * webhook's body as JSON with the event and a top-level `text`, which chat tools (Slack, Mattermost,
- * Rocket.Chat) show as the message. The texts of the events are German already (docs/plan.md).
+ * Rocket.Chat) show as the message. The texts of the events are German already (docs/entwicklung.md).
  */
 
 export type Ereignis = Pick<
@@ -45,7 +45,7 @@ export const mailVon = (e: Ereignis, z: Zustellung, an: string, url: string): Ma
       `Art: ${e.art}`,
       `Ziel: ${e.ziel}`,
       "",
-      `Ereignisse in der Steuerzentrale: ${url}/ereignisse`,
+      `Ereignisse in der Steuerzentrale: ${url}/protokoll`,
       "",
       "Diese Nachricht kommt von der Steuerzentrale; Empfänger und Ruhezeit stehen unter",
       "Einstellungen → Benachrichtigungen.",

@@ -1,11 +1,10 @@
 import { type Antwort, api } from "../anmeldung/api.ts";
-import { demoBenachrichtigungen } from "../demo/benachrichtigungen.ts";
 
 /*
- * The operator's notifications (BAULISTE.md Z-703; docs/benachrichtigungen.md), for the settings'
+ * The operator's notifications (docs/benachrichtigungen.md), for the settings'
  * tab "Benachrichtigungen": mail server, quiet hours, recipients and the newest deliveries, as
  * GET /api/v1/benachrichtigungen answers. The SMTP password and a webhook's URL and key go only to
- * the Zentrale and never come back. Signed in the API, else the demo in memory.
+ * the Zentrale and never come back.
  */
 
 export type Schwere = "info" | "warn" | "fehler";
@@ -75,7 +74,6 @@ const PFAD = "/api/v1/benachrichtigungen";
 export const apiBenachrichtigungen: BenachrichtigungsQuelle = {
   lesen: () => api<Benachrichtigungen>(PFAD),
   setzen: (neu) => api<Benachrichtigungen>(PFAD, { method: "PUT", body: neu }),
-  // a ntfy topic asks no reason (Z-1105, BAULISTE.md Stufe 2)
   anlegen: (neu) => api<Empfaenger>(`${PFAD}/empfaenger`, { body: neu }),
   entfernen: (id) =>
     api<null>(`${PFAD}/empfaenger/${encodeURIComponent(id)}`, {
@@ -86,7 +84,7 @@ export const apiBenachrichtigungen: BenachrichtigungsQuelle = {
     api<{ ok: true }>(`${PFAD}/empfaenger/${encodeURIComponent(id)}/test`, { body: {} }),
 };
 
-let quelle: BenachrichtigungsQuelle = demoBenachrichtigungen();
+let quelle: BenachrichtigungsQuelle = apiBenachrichtigungen;
 
 export const benachrichtigungsQuelle = (): BenachrichtigungsQuelle => quelle;
 

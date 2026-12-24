@@ -2,12 +2,12 @@ import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlit
 
 /*
  * The tables of the Zentrale. Every table with data of an operator carries `betreiber_id`
- * (docs/plan.md, "Mandanten"); exempt are only Better Auth's tables and the migrations' own bookkeeping (src/db/migrieren.ts). Instants are UTC milliseconds.
+ * (docs/entwicklung.md); exempt are only Better Auth's tables and the migrations' own bookkeeping (src/db/migrieren.ts). Instants are UTC milliseconds.
  */
 
 /**
- * The operator, exactly one per Zentrale (Z-1208). `betreiber_id` is the id of
- * the operator's organization in Better Auth (docs/plan.md, "Anmeldung an der Zentrale")
+ * The operator, exactly one per Zentrale. `betreiber_id` is the id of
+ * the operator's organization in Better Auth (docs/anmeldung.md)
  */
 export const betreiber = sqliteTable("betreiber", {
   betreiberId: text("betreiber_id").primaryKey(),

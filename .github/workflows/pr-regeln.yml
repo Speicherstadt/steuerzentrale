@@ -5,8 +5,7 @@ name: PR-Regeln
 
 on:
   pull_request:
-    # converted_to_draft for the job projekt: a draft only reserves its Bauliste item
-    types: [opened, edited, synchronize, reopened, ready_for_review, converted_to_draft]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -19,19 +18,26 @@ jobs:
   pr-regeln:
     uses: Speicherstadt/werkbank/.github/workflows/pr-regeln.yml@main
 
-  # What only this project checks (scripts/pr-regeln): Signed-off-by on every commit (DCO), the Bauliste
-  # item ticked, docs/manifest.md with a change to packages/manifest. Title, issue references, code without
-  # docs and a fix without a test are checked by the Werkbank above.
+  # What only this project checks: Signed-off-by on every commit (DCO). Title, issue references, code
+  # without docs and a fix without a test are checked by the Werkbank above.
   projekt:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          # Base and head of the pull request for git log and git diff
+          # Base and head of the pull request for git log
           fetch-depth: 0
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
-      # Without bun install: the script needs only node: modules
-      - run: bun scripts/pr-regeln/pruefen.ts
+      - env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          fehler=0
+          for commit in $(git rev-list "$BASE..$HEAD"); do
+            if ! git log -1 --format=%b "$commit" | grep -E '^Signed-off-by: .+ <.+>$' > /dev/null; then
+              echo "::error::Commit $commit hat kein Signed-off-by (DCO): mit git commit -s committen, nachträglich mit git rebase --signoff origin/main."
+              fehler=1
+            fi
+          done
+          exit "$fehler"

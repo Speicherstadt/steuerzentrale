@@ -1,7 +1,7 @@
 /**
  * The allowlist of runtime packages (allowed-dependencies.json): every runtime dependency of a
- * workspace needs an entry with a reason that names the workspace. The agent runs as root-adjacent
- * code on every managed server, so each package it pulls in is a decision. A dependency is judged
+ * workspace needs an entry with a reason that names the workspace. The Zentrale is reachable
+ * from the internet, so each package it pulls in is a decision. A dependency is judged
  * by its name, so its version must be an exact registry version: an alias (`npm:`), a Git, file or
  * URL source could install any package under an allowed name. An entry may pin the major version:
  * npm's "latest" of @tanstack/solid-router and @tanstack/solid-query is still the Solid 1 line

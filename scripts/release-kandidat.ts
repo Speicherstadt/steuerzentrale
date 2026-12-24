@@ -8,7 +8,7 @@
  * `podman build --platform`; the Containerfile runs nothing (only COPY), so no emulation is needed.
  * The binary is the one `bun build --compile` made for each architecture (scripts/compile.ts).
  * A release is the same, built by a person from a tag and signed with the real key
- * (docs/plan.md, "Release").
+ * (docs/release.md).
  */
 import { copyFileSync, cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

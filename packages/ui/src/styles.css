@@ -135,11 +135,6 @@
     outline: 2px solid var(--foreground);
     outline-offset: 2px;
   }
-  [popover] {
-    margin: 0;
-    inset: auto;
-    color: inherit;
-  }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

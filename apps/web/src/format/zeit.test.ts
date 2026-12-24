@@ -51,7 +51,7 @@ describe("times in Europe/Berlin", () => {
   });
 });
 
-// Contract dates (Z-801): a date field's day is the start of that day in Berlin, and back
+// Contract dates: a date field's day is the start of that day in Berlin, and back
 describe("days of a date field", () => {
   it("are the start of the day in Berlin, in summer and winter", () => {
     expect(berlin("2026-11-30")).toBe(Date.UTC(2026, 10, 29, 23));

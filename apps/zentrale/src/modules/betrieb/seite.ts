@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /*
- * Reading page by page (BAULISTE.md Z-406; docs/plan.md, "Seitenweise lesen"): newest first, the
+ * Reading page by page (docs/entwicklung.md): newest first, the
  * cursor names the last row of the page before (its instant or number and its id), never an offset.
  * Rows that arrive between two pages are newer than the cursor and so never push a row of the next
  * page onto one already read: every row comes exactly once.

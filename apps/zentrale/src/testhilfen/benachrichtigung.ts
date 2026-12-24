@@ -19,7 +19,7 @@ import { webhookSenden } from "../modules/benachrichtigung/webhook.ts";
 import { dienstEinfuegen, zweiBetreiber } from "./betrieb.ts";
 
 /*
- * For the tests of notifications (Z-703): two operators with a clock that the
+ * For the tests of notifications: two operators with a clock that the
  * test moves, the real SMTP client, webhook and ntfy sender pointed at stand-ins on localhost (plain SMTP,
  * http, any address: what production refuses, the tests of webhook.ts prove), and one run of the
  * loop as `lauf`.

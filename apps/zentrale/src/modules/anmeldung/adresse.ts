@@ -2,10 +2,9 @@ import { createClientIp } from "@speicherstadt/auth-security/client-ip";
 import { inNetwork, parseIp, parseNetwork } from "@speicherstadt/auth-security/ip";
 
 /**
- * The client's address, as the rate limits of the sign-in (src/auth/auth.ts) and the agent join
- * (src/routes/agent.ts) count it. The Zentrale runs behind the Pforte of its server (docs/plan.md,
- * "TLS und Zertifikate"): only a request from the loopback address carries the client's address, in
- * the X-Forwarded-For that Caddy sets, and only the single hop Caddy appended counts (maxProxies: 1).
+ * The client's address, as the rate limits of the sign-in (src/auth/auth.ts) count it. The
+ * Zentrale runs behind the reverse proxy of its server (docs/installation.md): only a request from
+ * the loopback address carries the client's address, in the X-Forwarded-For that Caddy sets, and only the single hop Caddy appended counts (maxProxies: 1).
  * From anywhere else the header is the client's own and counts for nothing, so a client cannot leave
  * its bucket by inventing one.
  */

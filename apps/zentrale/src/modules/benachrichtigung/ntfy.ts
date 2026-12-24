@@ -5,7 +5,7 @@ import type { Gesendet } from "./smtp.ts";
 import { behobeneArt } from "./zuordnen.ts";
 
 /*
- * A message to the phone by ntfy (BAULISTE.md Z-1105; docs/benachrichtigungen.md): published as JSON
+ * A message to the phone by ntfy (docs/benachrichtigungen.md): published as JSON
  * to the root of the ntfy server (ntfy docs, "Publishing", "Publish as JSON": `topic`, `title`,
  * `message`, `priority`, `tags`), which carries the German titles that a header would not. The
  * operator enters the topic's address (`https://ntfy.sh/<topic>`, a server of their own with a path
