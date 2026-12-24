@@ -50,14 +50,14 @@ curl -fsS https://zentrale.example.org/api/v1/meldung \
 | `schema` | ja | `1` |
 | `instanzen` | ja | jede Instanz des Servers, höchstens 1000 |
 | `name` | ja | wie die Zentrale sie nennt, höchstens 200 Zeichen |
-| `adresse` | ja | `https://` und der Name, ohne Port und Pfad; je Meldung nur einmal |
-| `pfad` | nein | was die [Prüfung von außen](aussen.md) abruft, sonst `/` |
+| `adresse` | ja | `https://` und der volle Name, keine IP, ohne Port und Pfad; je Meldung nur einmal |
+| `pfad` | nein | was die [Prüfung von außen](aussen.md) abruft, sonst `/`; höchstens 200 Zeichen, ohne `?` |
 | `zustand` | ja | `laeuft`, `gestoppt`, `neustart` (startet ständig neu) oder `fehler` |
-| `version` | nein | die laufende Version |
+| `version` | nein | die laufende Version, höchstens 100 Zeichen |
 | `sicherungAm` | nein | Zeitpunkt des letzten gelungenen Backups mit Zeitzone; `null` oder nicht genannt: noch keins |
-| `speicherBytes` | nein | belegter Speicher |
+| `speicherBytes` | nein | belegter Speicher, ganze Zahl |
 | `gesperrt` | nein | `true`: absichtlich gesperrt, also keine Störung |
-| `pruefungen` | nein | eigene Prüfungen des Servers, höchstens 100, jeder Name nur einmal, `text` höchstens 500 Zeichen |
+| `pruefungen` | nein | eigene Prüfungen des Servers, höchstens 100, jeder Name nur einmal und höchstens 200 Zeichen, `text` höchstens 500 Zeichen |
 
 Unbekannte Felder übergeht die Zentrale. Eine Meldung ist höchstens 1 MB groß. Notizen, Kontaktdaten oder Zugangsdaten
 gehören nicht hinein.
@@ -73,6 +73,7 @@ gehören nicht hinein.
 ## Was die Zentrale daraus macht
 
 Jede Meldung ist vollständig: Neue Instanzen kommen dazu, umbenannte heißen anders, fehlende verschwinden (Ereignis
-`dienst_entfernt`). Das betrifft nur die Dienste dieses Servers. Zieht eine Instanz um, übernimmt der neue Server sie mit
-ihrer Geschichte, sobald der alte schweigt. Welche Befunde entstehen, steht unter
+`dienst_entfernt`). Das betrifft nur die Dienste dieses Servers. Zieht eine Instanz um und meldet
+der neue Server sie erst, wenn der alte seit 15 Minuten schweigt, übernimmt er sie mit ihrer Geschichte; sonst beginnt sie
+neu. Welche Befunde entstehen, steht unter
 [Übersicht](uebersicht.md#was-braucht-dich).

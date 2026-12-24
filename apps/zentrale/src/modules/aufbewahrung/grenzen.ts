@@ -23,7 +23,7 @@ export const monateZurueck = (jetzt: number, monate: number): number => {
 };
 
 /**
- * What is older than these instants goes (docs/entwicklung.md): the deliveries of notifications
+ * What is older than these instants goes (docs/uebersicht.md): the deliveries of notifications
  * after 30 days, events and the hourly counts of the checks from outside (a year of months and the
  * month a year ago) after 13 months; the audit log stays for good and is not here
  */

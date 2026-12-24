@@ -34,7 +34,7 @@ Geist; Geist Mono nur für Versionen, Adressen und Tokens.
 | Text | 14 / 20 | 400 | Fließtext, Felder, Knöpfe, Tabellen |
 | Titel klein | 16 / 24 | 600 | Karten, Dialoge |
 | Titel mittel | 20 / 28 | 600 | Abschnitte, leere Zustände |
-| Titel groß | 24 / 32 | 600 | Seitentitel, Urteil der Übersicht |
+| Titel groß | 24 / 32 | 600 | Seitentitel, Urteil der Übersicht (ab 1024 px 28 px) |
 
 Keine Größe unter 12 px. Zahlen in Spalten rechtsbündig mit `tabular-nums`. Fließtext linksbündig, höchstens 70 Zeichen
 breit; lange Wörter und Adressen brechen um.
@@ -42,7 +42,7 @@ breit; lange Wörter und Adressen brechen um.
 ## Raster und Abstand
 
 - Abstände in Vielfachen von 4 px: 4, 8, 12, 16, 24, 32, 48. Nähe heißt Zusammengehören.
-- Inhalt höchstens 1280 px breit; Seitenrand und Innenabstand der Karten 16 px unter 768 px, sonst 24 px.
+- Der Inhalt nutzt die ganze Breite; Seitenrand 16 px, ab 1024 px 24 px.
 - Unter 768 px ist die Seitenleiste eine Schublade, und die Tabelle der Dienste wird zur Liste: Name, Zustand, zwei
   Angaben, die ganze Zeile ein Verweis von mindestens 44 px. Die Seite scrollt nie seitlich.
 - Trefferfläche mindestens 24 × 24 px (WCAG 2.5.8).

@@ -42,7 +42,7 @@ von der Sicherung der Datenbank; ohne ihn lässt sie sich nicht wiederherstellen
 ```sh
 openssl rand -base64 32 > /root/steuerzentrale-schluessel
 chmod 600 /root/steuerzentrale-schluessel
-z podman secret create steuerzentrale-secret-key - < /root/steuerzentrale-schluessel
+cat /root/steuerzentrale-schluessel | z podman secret create steuerzentrale-secret-key -
 echo 'STEUERZENTRALE_URL=https://zentrale.example.org' > /home/sz-zentrale/steuerzentrale.env
 chown sz-zentrale: /home/sz-zentrale/steuerzentrale.env
 ```
@@ -61,8 +61,11 @@ install -d -o sz-zentrale -g sz-zentrale /home/sz-zentrale/.config{,/containers{
 install -o sz-zentrale -g sz-zentrale -m 644 steuerzentrale.container /home/sz-zentrale/.config/containers/systemd/
 z systemctl --user daemon-reload
 z systemctl --user start steuerzentrale
-curl -fsS http://127.0.0.1:8300/health
+curl -fsS --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8300/health
 ```
+
+Wer die Unit vorher prüfen will, lädt aus dem Release auch `DIGEST`, `SHA256SUMS` und `SHA256SUMS.minisig`; der
+öffentliche Schlüssel steht in der Release-Notiz: `minisign -Vm SHA256SUMS -P '<Schlüssel>' && sha256sum -c SHA256SUMS`.
 
 ## 4. Reverse Proxy { #reverse-proxy }
 

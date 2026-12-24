@@ -96,7 +96,7 @@ describe("a member", () => {
 });
 
 /*
- * docs/sicherheit.md B-28: a page of another origin in the member's browser, e.g. an app under the
+ * docs/sicherheit.md: a page of another origin in the member's browser, e.g. an app under the
  * same domain, sends the session cookie along (SameSite=Lax only stops other sites) and can POST
  * text/plain without a preflight; a write needs the interface's own Origin
  */

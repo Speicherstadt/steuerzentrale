@@ -60,7 +60,7 @@ for (const theme of ["light", "dark"] as const) {
     }
 
     // Under 768 px the services are a list of entries instead of the wide table (DESIGN.md,
-    // "Tabelle auf dem Handy"); each entry is one link of at least 44 px to its page
+    // "Raster und Abstand"); each entry is one link of at least 44 px to its page
     test("the services are a list of entries on a phone, a table from 768 px @phone", async ({
       page,
     }) => {

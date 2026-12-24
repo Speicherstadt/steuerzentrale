@@ -49,9 +49,9 @@ erscheint nur als „gesetzt“ und geht nur innerhalb von TLS an den Server.
 | --- | --- |
 | STARTTLS | die Verbindung beginnt unverschlüsselt (meist Port 587) und wird vor allem anderen auf TLS gehoben; bietet der Server kein STARTTLS, geht nichts raus |
 | TLS | TLS von Anfang an (meist Port 465) |
-| keine | nur für ein Relay auf dem Rechner der Zentrale (`localhost`, `127.0.0.1`, `::1`) |
+| keine | nur für ein Relay auf dem Rechner der Zentrale (`localhost`, `127.0.0.1`) |
 
-Das Zertifikat des Servers muss zum Host passen. Ohne SMTP-Server melden nur Webhooks; eine Mail an
+Das Zertifikat des Servers muss zum Host passen. Ohne SMTP-Server melden nur Webhooks und ntfy; eine Mail an
 einen Empfänger wartet dann, bis einer eingetragen ist. Betreff ist die Art und der Text des
 Ereignisses, etwa `[Störung] Buchladen: von außen nicht erreichbar (Antwort HTTP 503)`; die Mail nennt
 Zeitpunkt (Europe/Berlin), Schwere, Art und Ziel und verweist auf die Ereignisse der Zentrale.
@@ -177,6 +177,6 @@ Audit-Log, ohne Passwort, Adresse oder Schlüssel eines Webhooks. Zustellungen b
 | --- | --- | --- |
 | `GET /api/v1/benachrichtigungen` | alle | SMTP-Server (Passwort nur als `passwortGesetzt`), Ruhezeit, Empfänger (Webhook nur als Host), die 20 neuesten Zustellungen |
 | `PUT /api/v1/benachrichtigungen` | Inhaber | `smtp` (oder `null`) und `ruhezeit` (oder `null`), `grund`?; ein fehlendes `passwort` behält das alte, solange Host und Benutzer gleich bleiben; mit einem anderen Host oder Benutzer ist es weg |
-| `POST /api/v1/benachrichtigungen/empfaenger` | Inhaber | `art` `mail` mit `adresse` oder `webhook` mit `url` und `schluessel` (32 bis 200 Zeichen), `abSchwere`, `grund`?; oder `ntfy` mit `url` (Adresse des Themas), `token` (oder `null`) und `abSchwere`, ohne `grund` |
+| `POST /api/v1/benachrichtigungen/empfaenger` | Inhaber | `art` `mail` mit `adresse` oder `webhook` mit `url` und `schluessel` (32 bis 200 Zeichen), `abSchwere`, `grund`?; oder `ntfy` mit `url` (Adresse des Themas), `token`?, `abSchwere` und `grund`? |
 | `DELETE /api/v1/benachrichtigungen/empfaenger/:id` | Inhaber | `grund`?; wartende Zustellungen enden |
 | `POST /api/v1/benachrichtigungen/empfaenger/:id/test` | Inhaber | sendet sofort eine Testnachricht; `502` mit dem Grund, wenn sie nicht ankam |

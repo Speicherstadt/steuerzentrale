@@ -26,7 +26,7 @@ import type { Registrar } from "./zugang.ts";
 const ADRESSE =
   /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?)+$/;
 const HOST = /^(?:[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
-const LOKAL = new Set(["localhost", "127.0.0.1", "::1"]);
+const LOKAL = new Set(["localhost", "127.0.0.1"]);
 const UHRZEIT = /^([01]\d|2[0-3]):[0-5]\d$/;
 // a key of the operator's own, 32 to 200 visible ASCII characters: the browser offers 43 of base64url
 const SCHLUESSEL = /^[\x21-\x7e]{32,200}$/;

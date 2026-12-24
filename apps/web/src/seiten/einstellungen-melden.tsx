@@ -11,8 +11,7 @@ import { fehlerText, VersandFormular, VersandLesen } from "./einstellungen-versa
 import { NurInhaber } from "./recht.tsx";
 
 /*
- * The settings' tab "Benachrichtigungen" (mockup viewEinstellungen, "melden";
- * docs/benachrichtigungen.md): mail server and quiet hours, the recipients and the newest
+ * The settings' tab "Benachrichtigungen" (docs/benachrichtigungen.md): mail server and quiet hours, the recipients and the newest
  * deliveries, from GET /api/v1/benachrichtigungen. One message per fault, not per check.
  */
 

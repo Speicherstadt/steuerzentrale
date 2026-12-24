@@ -14,7 +14,7 @@ import type { SmtpZugang } from "./smtp.ts";
 /*
  * The operator's mail server and quiet hours (docs/benachrichtigungen.md):
  * host, port, security, user and sender in `benachrichtigung_einstellungen`, the password as the
- * operator's secret `smtp-passwort` in `geheimnisse`, encrypted, like the DNS token. The API shows
+ * operator's secret `smtp-passwort` in `geheimnisse`, encrypted. The API shows
  * of the password only whether it is set; only the delivery reads it (`smtpZugang`).
  */
 

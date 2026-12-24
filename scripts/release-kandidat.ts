@@ -7,8 +7,7 @@
  * after `bun run build`. CI builds the image from the context for amd64 and arm64 with
  * `podman build --platform`; the Containerfile runs nothing (only COPY), so no emulation is needed.
  * The binary is the one `bun build --compile` made for each architecture (scripts/compile.ts).
- * A release is the same, built by a person from a tag and signed with the real key
- * (docs/release.md).
+ * release.yml builds a release the same way; a person signs and publishes it (docs/release.md).
  */
 import { copyFileSync, cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

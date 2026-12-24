@@ -13,8 +13,7 @@ import {
 } from "./tabellen.ts";
 
 /**
- * Who writes, for which operator, when and why (docs/entwicklung.md: every write with a
- * reason)
+ * Who writes, for which operator, when and why (every write with a reason)
  */
 export type Kontext = {
   betreiberId: string;

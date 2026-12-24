@@ -11,7 +11,7 @@ import { type Versand, type ZustellDeps, zustellungenSenden } from "./zustellen.
 /*
  * The notifications' loop: every 15 seconds the new events become deliveries
  * and the due ones are sent; a run that is still sending is not started twice. `anstossen` runs it
- * at once, as the DNS and backup loops do.
+ * at once.
  */
 export const BENACHRICHTIGUNG_MS = 15_000;
 const ZEITLIMIT_MS = 15_000;

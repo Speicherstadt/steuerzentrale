@@ -82,7 +82,7 @@ if (process.argv[2] === "sichern" && !existsSync(join(env.dataDir, DATEI)))
 const datenbank = openDatabase(env.dataDir, env.schluessel);
 
 // `steuerzentrale sichern <datei>`: a consistent copy of the database while the Zentrale
-// runs, for restic to take to the S3 target; the key is never part of it
+// runs, for restic to take to another server; the key is never part of it
 if (process.argv[2] === "sichern") {
   const datei = sicherungsDatei("sichern");
   sicherungBeenden(sichern(datenbank, datei), "backed up", datei);

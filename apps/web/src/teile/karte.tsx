@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
-/** Cards, page heads and description lists (DESIGN.md, "Bausteine"; design/mockup/) */
+/** Cards, page heads and description lists (DESIGN.md, "Bausteine") */
 
 export const Karte = (props: { class?: string | undefined; children: JSX.Element }) => (
   <section class={["min-w-0 rounded-xl border bg-background", props.class]}>

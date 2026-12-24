@@ -7,7 +7,7 @@ import { heimat } from "./navigation.ts";
 import { Seitenleiste } from "./seitenleiste.tsx";
 import { aktuellesThema, geraetIstDunkel, umgeschaltet, waehleThema } from "./theme.ts";
 
-/** The header: the drawer on a phone, the path, and light or dark (design/mockup/) */
+/** The header: the drawer on a phone, the path, and light or dark */
 
 const Pfad = () => {
   const ort = useLocation();

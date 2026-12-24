@@ -42,16 +42,17 @@ journalctl _UID="$(id -u sz-zentrale)" -o cat --no-pager | grep '"setup code for
 # a backup, then the restore into an empty volume (docs/zentrale-sichern.md)
 z podman exec steuerzentrale steuerzentrale sichern /var/lib/steuerzentrale/zentrale.sicherung.db
 daten="$(z podman volume inspect -f '{{.Mountpoint}}' steuerzentrale-daten)"
-cp -p "$daten/zentrale.sicherung.db" /home/sz-zentrale/zentrale.sicherung.db
+install -d -o sz-zentrale -m 755 /home/sz-zentrale/sicherung
+install -m 644 "$daten/zentrale.sicherung.db" /home/sz-zentrale/sicherung/
 s="$(date +%s)"
 z systemctl --user stop steuerzentrale
 # it stops at once on SIGTERM (PID 1 of its container), not after systemd's or Podman's timeout
 test $(($(date +%s) - s)) -lt 8
 find "$daten" -mindepth 1 -delete
-mv /home/sz-zentrale/zentrale.sicherung.db "$daten/"
 z podman run --rm --secret steuerzentrale-secret-key,type=env,target=STEUERZENTRALE_SECRET_KEY \
   --env-file /home/sz-zentrale/steuerzentrale.env -v steuerzentrale-daten:/var/lib/steuerzentrale \
-  localhost/steuerzentrale:kandidat wiederherstellen /var/lib/steuerzentrale/zentrale.sicherung.db
+  -v /home/sz-zentrale/sicherung:/sicherung:ro \
+  localhost/steuerzentrale:kandidat wiederherstellen /sicherung/zentrale.sicherung.db
 z systemctl --user start steuerzentrale
 gesund
 echo "the image, its unit, backup and restore work"

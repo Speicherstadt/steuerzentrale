@@ -14,7 +14,7 @@
 
 ## Review
 
-<!-- Ergebnis des unabhängigen Reviews (Skill tdd-review): Befunde mit Test oder „keine Befunde“. -->
+<!-- Ergebnis des unabhängigen Reviews (Skill tdd-review, für Markdown doku-pruefen): Befunde mit Test oder „keine Befunde“. -->
 
 ---
 

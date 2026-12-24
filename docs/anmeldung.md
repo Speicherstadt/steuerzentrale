@@ -24,7 +24,7 @@ Datenbank steht nur sein SHA-256. Auf der Seite **Zentrale einrichten** (`/erste
 damit den Betreiber und seinen ersten Inhaber an: Name des Betreibers, Name, E-Mail-Adresse und
 wahlweise ein Passwort. Danach geht es direkt zur Einrichtung des zweiten Faktors.
 
-Die Zentrale hat genau einen Betreiber; einen zweiten lehnt sie mit `409 betreiber_vorhanden` ab.
+Die Zentrale hat genau einen Betreiber; einen zweiten lehnt sie mit `409` ab.
 
 Ist der Code abgelaufen, erzeugt ein Neustart der Zentrale einen neuen; ältere Codes gelten dann
 nicht mehr. Sobald es einen Inhaber gibt, schreibt die Zentrale keinen Code mehr und nimmt auch keinen
@@ -51,6 +51,8 @@ Adresse kommt vom Reverse Proxy (`X-Forwarded-For` nur von `127.0.0.1`), nie aus
 Browser selbst schickt.
 
 ## Einladungen
+
+Einladen, Rollen ändern und Mitglieder entfernen geht bisher nur über die [API](#api), eine Oberfläche dafür fehlt noch.
 
 Der Inhaber lädt weitere Personen mit einer Rolle ein und bekommt einen Link
 `https://zentrale.example.de/einladung#…`. Der Teil nach `#` ist der Schlüssel: er erreicht weder ein

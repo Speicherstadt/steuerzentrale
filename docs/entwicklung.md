@@ -88,7 +88,7 @@ festgelegten Hauptversion, dass keines der verbotenen Pakete aus Solid 1 auftauc
 nutzt. Für gemeinsame Bausteine (`@speicherstadt/*`) sind neben exakten Registry-Versionen auch gepinnte Release-Tarballs
 aus `Speicherstadt/bausteine` erlaubt. Die Doku von Solid 2.0 liegt als Kopie in `docs/solid-2.0/`.
 
-`bun add` installiert das `latest` von npm, für TanStack Router und Query noch die Linie für Solid 1: die Version nennen
+`bun add` installiert das `latest` von npm, für TanStack Router noch die Linie für Solid 1: die Version nennen
 (`bun add @tanstack/solid-router@2.0.0-rc.11 --exact`).
 
 ## Quellen { #quellen }

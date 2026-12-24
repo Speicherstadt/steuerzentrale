@@ -17,7 +17,7 @@ const oeffneSqlite = (pfad: string): Database => {
   // running Zentrale while `sichern` opens it, a closing connection's checkpoint) is waited for,
   // not answered with "database is locked" (sqlite.org/pragma.html#pragma_busy_timeout)
   sqlite.run("PRAGMA busy_timeout = 5000");
-  // WAL: readers do not wait for the writer (docs/entwicklung.md)
+  // WAL: readers do not wait for the writer
   sqlite.run("PRAGMA journal_mode = WAL");
   sqlite.run("PRAGMA foreign_keys = ON");
   return sqlite;

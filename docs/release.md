@@ -26,7 +26,7 @@ Der Workflow hebt die Version in `package.json` und setzt den Tag `vX.Y.Z`. Der 
    `latest` (ein Kandidat: `X.Y.Z-rc.N` und `next`) und mit demselben Digest nach Docker Hub als
    `tristanteu/steuerzentrale` (Secret `DOCKER_PAT`; Beschreibung aus `DOCKERHUB.md`, nicht bei einem Kandidaten).
 3. Es entsteht ein **Entwurf** des GitHub-Release mit der Quadlet-Unit `steuerzentrale.container`, die das Image mit
-   seinem Digest nennt, dazu `VERSION`, `DIGEST` und `SHA256SUMS`.
+   seinem Digest nennt, dazu `DIGEST` und `SHA256SUMS`.
 4. Eine Version ohne Zusatz schließt die Issues, die seit der vorigen mit `Umgesetzt #…` gemergt wurden (Job
    `issues-schliessen` aus der [Werkbank](https://github.com/Speicherstadt/werkbank)).
 
@@ -42,7 +42,7 @@ minisign -Sm SHA256SUMS
 gh release upload vX.Y.Z SHA256SUMS.minisig --repo Speicherstadt/steuerzentrale
 ```
 
-Dann den Entwurf veröffentlichen. Ein Kandidat bleibt als Vorabversion markiert.
+Den öffentlichen Schlüssel in die Release-Notiz schreiben, dann den Entwurf veröffentlichen. Ein Kandidat bleibt als Vorabversion markiert.
 
 ## Demo und Bilder
 

@@ -67,11 +67,6 @@
       "reason": "Routing of the SPA with file-based, typed routes, as in Soll; 2.x is the line built for Solid 2 (1.x needs Solid 1; transitive Solid-1 packages listed in docs/solid-2.0/README.md)",
       "workspaces": ["apps/web"],
       "major": 2
-    },
-    "@tanstack/solid-query": {
-      "reason": "Server data in the SPA (cache, refetch, mutations); 6.x is the line built for Solid 2 (5.x needs Solid 1)",
-      "workspaces": ["apps/web"],
-      "major": 6
     }
   },
   "forbidden": {

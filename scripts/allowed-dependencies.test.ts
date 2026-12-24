@@ -158,11 +158,10 @@ describe("allowed-dependencies.json", () => {
     },
   );
 
-  it("pins the major of Solid and of the TanStack packages built for Solid 2", () => {
+  it("pins the major of Solid and of the TanStack router built for Solid 2", () => {
     expect(list.packages["solid-js"]?.major).toBe(2);
     expect(list.packages["@solidjs/web"]?.major).toBe(2);
     expect(list.packages["@tanstack/solid-router"]?.major).toBe(2);
-    expect(list.packages["@tanstack/solid-query"]?.major).toBe(6);
   });
 
   it("forbids the Solid 1 packages with a reason", () => {

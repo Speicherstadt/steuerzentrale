@@ -104,7 +104,7 @@ export const AUTH_PFADE: Readonly<Record<string, "oeffentlich" | "sitzung">> = {
 
 /**
  * The operator of a request: the one active in the session, else the only one the account is a
- * member of; with several and none active there is none (a later item adds switching)
+ * member of; with several and none active there is none
  */
 const betreiberDerSitzung = (
   db: Db,
@@ -134,7 +134,7 @@ const quelleWache =
 /**
  * The guard of one route; the role comes from `mitglieder`, so a removed member loses access at
  * once. `ursprung` is the interface's origin (STEUERZENTRALE_URL), the only one a write may come
- * from (docs/sicherheit.md B-28; checked via @speicherstadt/auth-security/origin).
+ * from (docs/sicherheit.md; checked via @speicherstadt/auth-security/origin).
  */
 export const wache = (auth: Auth, db: Db, jetzt: () => number, ursprung: string) => {
   const ursprungPruefen = createOriginCheck({ allowed: [ursprung] });

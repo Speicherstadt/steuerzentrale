@@ -31,7 +31,7 @@ export const aufbewahren = (db: Db, schreibDb: SchreibDb, jetzt: number): Geloes
       betreiberId,
       akteur: "system",
       jetzt,
-      grund: "Aufbewahrung (docs/entwicklung.md)",
+      grund: "Aufbewahrung",
     };
     schreiben(schreibDb, kontext, "aufbewahrung", (s) => {
       for (const name of Object.keys(grenzen) as AufbewahrteTabelle[])

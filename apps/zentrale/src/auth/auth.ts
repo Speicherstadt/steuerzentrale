@@ -104,7 +104,7 @@ const kontoPlugin = () => ({
   },
 });
 
-/** A device trusted for 30 days would sign in with the password alone (docs/entwicklung.md) */
+/** A device trusted for 30 days would sign in with the password alone (docs/anmeldung.md) */
 const keinVertrautesGeraet = async (ctx: { path: string; body?: unknown }) => {
   if (!ctx.path.startsWith("/two-factor/verify")) return;
   if ((ctx.body as { trustDevice?: unknown } | undefined)?.trustDevice)
@@ -173,7 +173,7 @@ const betterAuthFuer = ({ schreibDb, url, geheimnis }: AuthDeps) =>
           enabled: true,
           disableSignUp: true,
         },
-        // whoever holds the Zentrale holds every customer: a working day, renewed while in use
+        // a working day, renewed while in use
         session: { expiresIn: 60 * 60 * 12, updateAge: 60 * 60 },
         rateLimit: {
           storage: "memory",

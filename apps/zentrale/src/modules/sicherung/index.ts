@@ -16,7 +16,7 @@ import { type Datenbank, unversehrt } from "../../db/oeffnen.ts";
 /*
  * Backing up and restoring the Zentrale (docs/zentrale-sichern.md):
  * `steuerzentrale sichern <datei>` writes the database as one consistent file, which restic then
- * takes to the operator's S3 target; `steuerzentrale wiederherstellen <datei>` puts such a file
+ * takes to another server; `steuerzentrale wiederherstellen <datei>` puts such a file
  * into the empty data directory of a new server. The file holds every secret only encrypted with
  * STEUERZENTRALE_SECRET_KEY; the key itself is kept apart.
  */

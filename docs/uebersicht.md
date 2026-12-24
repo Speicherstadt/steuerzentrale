@@ -46,7 +46,7 @@ der Prüfungen bleiben 13 Monate, Zustellungen 30 Tage, das Audit-Log bleibt fü
 | --- | --- |
 | Server | Server, die melden: hinzufügen, neues Token, entfernen |
 | Benachrichtigungen | [Mail, Webhooks, ntfy, Ruhezeit](benachrichtigungen.md) |
-| Konten | [Mitglieder, Rollen, Einladungen](anmeldung.md) |
+| Konten | [Mitglieder und ihre Rollen](anmeldung.md) |
 | Darstellung | hell oder dunkel, Sprache; gilt nur in diesem Browser |
 
 Ändern darf nur ein Inhaber, sehen dürfen es alle Mitglieder.
