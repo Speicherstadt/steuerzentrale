@@ -70,10 +70,11 @@ const dienstPruefen = async (deps: AussenDeps, d: DienstZeile): Promise<void> =>
 
 /** Checks every service once, `PARALLEL` at a time; returns how many */
 export const aussenPruefen = async (deps: AussenDeps): Promise<number> => {
-  const warteschlange = diensteZuPruefen(deps.db);
-  const anzahl = warteschlange.length;
+  const dienste = diensteZuPruefen(deps.db);
+  // one iterator for all workers: each takes the next service nobody has yet
+  const offen = dienste.values();
   const arbeiter = async () => {
-    for (let d = warteschlange.shift(); d; d = warteschlange.shift())
+    for (const d of offen)
       try {
         await dienstPruefen(deps, d);
       } catch (fehler) {
@@ -86,8 +87,8 @@ export const aussenPruefen = async (deps: AussenDeps): Promise<number> => {
         );
       }
   };
-  await Promise.all(Array.from({ length: Math.min(PARALLEL, anzahl) }, arbeiter));
-  return anzahl;
+  await Promise.all(Array.from({ length: Math.min(PARALLEL, dienste.length) }, arbeiter));
+  return dienste.length;
 };
 
 /** Checks every minute from now on; a run still going makes the next fall out */

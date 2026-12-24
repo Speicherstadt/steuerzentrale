@@ -154,10 +154,10 @@ export const apiZentrale: Zentrale = {
   audit: (weiter) => api(`${V1}/audit${abfrage({}, weiter)}`),
 };
 
-let aktuell: Zentrale = apiZentrale;
+const eingesetzt = { zentrale: apiZentrale };
 
-export const zentrale = (): Zentrale => aktuell;
+export const zentrale = (): Zentrale => eingesetzt.zentrale;
 
 export const zentraleEinsetzen = (neu: Zentrale): void => {
-  aktuell = neu;
+  eingesetzt.zentrale = neu;
 };

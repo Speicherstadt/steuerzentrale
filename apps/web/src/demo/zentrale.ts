@@ -205,7 +205,7 @@ const host = (a: DienstAngaben) => a.adresse.replace(/\/$/, "").toLowerCase();
 export const demoZentrale = (
   start: Uebersicht = { befunde: BEFUNDE, dienste: DIENSTE, quellen: QUELLEN },
 ): Zentrale => {
-  let stand = structuredClone(start);
+  const stand = structuredClone(start);
   const token = (id: string) => ok({ id, token: `demo-token-${id}` });
   return {
     jetzt: () => JETZT,
@@ -242,20 +242,17 @@ export const demoZentrale = (
     dienstAnlegen: async (a) => {
       const id = `demo-${stand.dienste.length + 1}`;
       const neu = dienst(id, a.name, null, { adresse: host(a), pfad: a.pfad, aussen: null });
-      stand = { ...stand, dienste: [...stand.dienste, neu] };
+      stand.dienste = [...stand.dienste, neu];
       return ok({ id });
     },
     dienstAendern: async (id, a) => {
-      stand = {
-        ...stand,
-        dienste: stand.dienste.map((d) =>
-          d.id === id ? { ...d, name: a.name, adresse: host(a), pfad: a.pfad } : d,
-        ),
-      };
+      stand.dienste = stand.dienste.map((d) =>
+        d.id === id ? { ...d, name: a.name, adresse: host(a), pfad: a.pfad } : d,
+      );
       return ok({ id });
     },
     dienstEntfernen: async (id) => {
-      stand = { ...stand, dienste: stand.dienste.filter((d) => d.id !== id) };
+      stand.dienste = stand.dienste.filter((d) => d.id !== id);
       return ok({ id });
     },
     quelleAnlegen: async (name) => {
@@ -268,16 +265,13 @@ export const demoZentrale = (
         still: false,
         pruefungen: [],
       };
-      stand = { ...stand, quellen: [...stand.quellen, neu] };
+      stand.quellen = [...stand.quellen, neu];
       return token(id);
     },
     tokenErneuern: async (id) => token(id),
     quelleEntfernen: async (id) => {
-      stand = {
-        ...stand,
-        quellen: stand.quellen.filter((q) => q.id !== id),
-        dienste: stand.dienste.filter((d) => d.quelleId !== id),
-      };
+      stand.quellen = stand.quellen.filter((q) => q.id !== id);
+      stand.dienste = stand.dienste.filter((d) => d.quelleId !== id);
       return ok(null);
     },
     ereignisse: async (f) =>
