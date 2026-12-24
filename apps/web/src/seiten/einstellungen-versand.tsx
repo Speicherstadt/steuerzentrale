@@ -98,6 +98,28 @@ const aenderung = (w: Record<string, string>) => ({
   ruhezeit: w.von && w.bis ? { von: w.von, bis: w.bis } : null,
 });
 
+/** Exactly one of the two times is filled: the Zentrale would take that as no quiet hours at all */
+const ruhezeitUnvollstaendig = (w: Record<string, string>) => Boolean(w.von) !== Boolean(w.bis);
+
+const Ruhezeit = (props: { von: string | undefined; bis: string | undefined }) => (
+  <div class="grid gap-4 sm:grid-cols-2">
+    <Input
+      label={m.melden_ruhe_von()}
+      // i18n-ignore: the form field name aenderung() reads, no text
+      name="von"
+      type="time"
+      value={props.von ?? ""}
+    />
+    <Input
+      label={m.melden_ruhe_bis()}
+      name="bis"
+      type="time"
+      value={props.bis ?? ""}
+      hint={m.melden_ruhe_hinweis()}
+    />
+  </div>
+);
+
 export const VersandFormular = (props: {
   b: Benachrichtigungen;
   gespeichert: () => Promise<unknown>;
@@ -109,6 +131,7 @@ export const VersandFormular = (props: {
   const smtp = createMemo(() => props.b.smtp, { equals: gleich });
   const ruhezeit = createMemo(() => props.b.ruhezeit, { equals: gleich });
   const senden = async (w: Record<string, string>, formular: HTMLFormElement) => {
+    if (ruhezeitUnvollstaendig(w)) return m.melden_ruhe_unvollstaendig();
     const antwort = await benachrichtigungsQuelle().setzen(aenderung(w));
     if (!antwort.ok) return fehlerText(antwort);
     // the password stays in the Zentrale; the field starts empty again, as after a reload
@@ -168,22 +191,7 @@ export const VersandFormular = (props: {
             hint={smtp()?.passwortGesetzt ? m.melden_passwort_gesetzt() : m.melden_passwort_neu()}
           />
         </div>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <Input
-            label={m.melden_ruhe_von()}
-            // i18n-ignore: the form field name aenderung() reads, no text
-            name="von"
-            type="time"
-            value={ruhezeit()?.von ?? ""}
-          />
-          <Input
-            label={m.melden_ruhe_bis()}
-            name="bis"
-            type="time"
-            value={ruhezeit()?.bis ?? ""}
-            hint={m.melden_ruhe_hinweis()}
-          />
-        </div>
+        <Ruhezeit von={ruhezeit()?.von} bis={ruhezeit()?.bis} />
       </Speicherformular>
       <VerwerfenDialog speicher={speicher} bereich={m.einst_melden()} />
     </>

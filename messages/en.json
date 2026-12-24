@@ -909,6 +909,7 @@
   "melden_ruhe_von": "Quiet hours from",
   "melden_ruhe_bis": "Quiet hours until",
   "melden_ruhe_hinweis": "Berlin time; during quiet hours only faults go out, everything else after them. Both empty: no quiet hours.",
+  "melden_ruhe_unvollstaendig": "Please enter both times or clear both.",
   "melden_ruhezeit_wert": "{von}–{bis}, faults only",
   "melden_keine": "none",
   "melden_nur_webhooks": "none, webhooks only",

@@ -155,7 +155,8 @@ Weiterleitung, nur `2xx` gilt als zugestellt. Ruhezeit und Wiederholung sind die
 Die Ruhezeit gilt täglich, in der Uhrzeit von Berlin, etwa 22:00 bis 07:00. In ihr gehen nur
 Störungen raus (Schwere `fehler`, auch deren Behebung); Warnungen und Hinweise warten bis zu ihrem
 Ende und gehen dann gesammelt raus. Bei der Zeitumstellung zählt die Uhr: die Nacht auf die Sommerzeit
-ist eine Stunde kürzer, die Nacht zurück eine länger. Ohne Ruhezeit geht alles sofort.
+ist eine Stunde kürzer, die Nacht zurück eine länger. Ohne Ruhezeit geht alles sofort. In den Einstellungen
+braucht es dafür beide Uhrzeiten oder keine; mit nur einer speichert das Formular nicht.
 
 ## Zustellung und Wiederholung
 

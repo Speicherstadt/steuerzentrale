@@ -59,6 +59,38 @@ describe("mail server and quiet hours", () => {
     expect(root.textContent).not.toContain("neues-passwort-4711");
   });
 
+  it.each([
+    ["from", "Ruhezeit von", "Ruhezeit bis", "07:00"],
+    ["until", "Ruhezeit bis", "Ruhezeit von", "22:00"],
+  ])(
+    "does not save one time of the quiet hours as none (only %s set)",
+    async (_art, leer, bleibt, rest) => {
+      const demo = demoBenachrichtigungen();
+      const aufrufe = { n: 0 };
+      benachrichtigungsQuelleEinsetzen({
+        ...demo,
+        setzen: async (neu) => {
+          aufrufe.n += 1;
+          return demo.setzen(neu);
+        },
+      });
+      const root = await tab();
+      const k = karte(root, "Benachrichtigungen");
+      eintragen("SMTP-Server", "mail.example.de", k);
+      eintragen(leer, "", k);
+      flush();
+      k.querySelector("form")?.requestSubmit();
+      await warten();
+      expect(aufrufe.n).toBe(0);
+      expect(k.querySelector('[role="alert"]')?.textContent).toContain(
+        "Bitte beide Zeiten angeben oder beide leeren.",
+      );
+      expect(root.textContent).not.toContain("Alle Änderungen gespeichert");
+      expect(feld<HTMLInputElement>("SMTP-Server", k).value).toBe("mail.example.de");
+      expect(feld<HTMLInputElement>(bleibt, k).value).toBe(rest);
+    },
+  );
+
   it("are only read by a member, without any form or button that changes", async () => {
     rolle("mitglied");
     const root = await tab();
