@@ -49,7 +49,7 @@ export const laeuft = (request: APIRequestContext, id: string) =>
 
 /** The number of rows once the lists have arrived and it stopped changing */
 export const stabil = async (page: Page) => {
-  // the field is busy while a list or a manifest is read; counting before that misses rows
+  // the field is busy while a list or the role is read; counting before that misses rows
   await expect(feld(page)).not.toHaveAttribute("aria-busy", "true");
   let zuletzt = -1;
   await expect

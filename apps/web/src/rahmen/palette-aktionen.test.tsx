@@ -10,6 +10,7 @@ import {
   namen,
   rolle,
   stand,
+  status,
   taste,
   tippe,
 } from "./palette-test-hilfen.ts";
@@ -91,6 +92,29 @@ describe("actions", () => {
     dialog().querySelector("form")?.requestSubmit();
     await warten();
     expect(schreiben).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the role", () => {
+  it("does not say 'Keine Treffer' for an action while the role is still read", async () => {
+    mitNurLesen();
+    let antworten: () => void = () => {};
+    await oeffne("/");
+    rollenQuelleEinsetzen(
+      () =>
+        new Promise((fertig) => {
+          antworten = () => fertig({ ok: true, status: 200, daten: "inhaber" });
+        }),
+    );
+    kuerzel();
+    await tippe("nur lesen");
+    expect(namen()).toEqual([]);
+    expect(status()).not.toContain("Keine Treffer");
+    expect(feld()?.getAttribute("aria-busy")).toBe("true");
+    antworten();
+    await warten();
+    expect(namen()).toContain("Nur lesen");
+    expect(feld()?.getAttribute("aria-busy")).toBeNull();
   });
 });
 

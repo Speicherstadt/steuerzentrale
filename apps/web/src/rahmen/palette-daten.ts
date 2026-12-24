@@ -85,8 +85,12 @@ export const createQuellen = () => {
         setTimeout(() => setSpaet(1), LADEN_SICHTBAR_MS),
         setTimeout(() => setSpaet(2), LADEN_LANG_MS),
       ];
+      // counted as a wait: until the role is known, the actions of the owner are missing
+      setWartend((n) => n + 1);
       void inhaberLesen().then((ja) => {
-        if (mein === lauf) setInhaber(ja);
+        if (mein !== lauf) return;
+        setInhaber(ja);
+        setWartend((n) => n - 1);
       });
       ladeApps();
       ladeKunden();

@@ -25,7 +25,7 @@ import { installationsFehler } from "./installieren-texte.ts";
  * app-mehr.tsx), which decides who sees which.
  */
 
-export type Angaben = InstallationAnsicht & { aktionen: Record<InstallationsAktion, boolean> };
+export type Angaben = InstallationAnsicht;
 
 /** How often and how far apart the dialog asks for the lines before it gives up waiting */
 const VERSUCHE = 120;
