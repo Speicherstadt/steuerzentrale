@@ -1,94 +1,65 @@
-import {
-  healthPfadGueltig,
-  linuxNutzerGueltig,
-  UNITS_MAX,
-  unitGueltig,
-} from "@steuerzentrale/protokoll";
 import type { Context } from "hono";
 import { z } from "zod";
+import { befundeLesen } from "../modules/befunde/index.ts";
 import { hostAusAdresse, PFAD_MAX, pfadGueltig } from "../modules/dienste/adresse.ts";
-import { beobachtenSenden } from "../modules/dienste/beobachten.ts";
+import { dienstAendern, dienstAnlegen, type Ergebnis } from "../modules/dienste/index.ts";
+import { diensteListe, dienstZeileLesen, verfuegbarkeitLesen } from "../modules/dienste/lesen.ts";
 import {
-  type DienstDaten,
-  dienstAendern,
-  dienstAnlegen,
-  dienstEntfernen,
-  diensteListe,
-  type Ergebnis,
-} from "../modules/dienste/dienste.ts";
-import type { Innen } from "../modules/dienste/innen.ts";
-import { dienstZeileLesen } from "../modules/dienste/lesen.ts";
+  meldungAnnehmen,
+  quelleAnlegen,
+  quelleEntfernen,
+  tokenErneuern,
+} from "../modules/quellen/index.ts";
+import { alsQuelle, quellenZeilen } from "../modules/quellen/lesen.ts";
+import { meldungSchema } from "../modules/quellen/meldung.ts";
 import { eingabe, type RoutenDeps } from "./deps.ts";
 import type { Anfrage, Registrar } from "./zugang.ts";
 
 /*
- * Observed services (BAULISTE.md Z-1101): every role reads, the owner makes, changes and removes
- * (src/auth/rollen.ts). The address is `https://<host>` and nothing else (modules/dienste/adresse.ts),
- * the health path `/` unless given; nobody is asked for a reason (BAULISTE.md, Stufe 2). Only a
- * service of the session's operator; any other is 404. On a server that is only observed the
- * agent may read its units inside (Z-1103): names off the protocol's patterns are 400, a server not
- * the operator's 404, a managed one 409, as is one that already reads as many services as `beobachten` carries; the agents of the servers before and after get the new list.
+ * What the Zentrale shows and where it comes from: one answer with findings, services and reporting
+ * servers for the whole interface, services entered by hand, the servers with their tokens (each
+ * shown once) and the one way in for a server, its report.
  */
 
-const innenSchema = z
-  .object({
-    serverId: z.string().min(1).max(200),
-    /** null: units of the system */
-    nutzer: z.string().refine(linuxNutzerGueltig).nullable(),
-    units: z.array(z.string().refine(unitGueltig)).min(1).max(UNITS_MAX),
-    /** The check on 127.0.0.1: with a path HTTP, without TCP, without a port none */
-    port: z.number().int().min(1).max(65535).nullable().default(null),
-    pfad: z.string().refine(healthPfadGueltig).nullable().default(null),
-  })
-  .strict();
-
-const innenAus = (i: z.infer<typeof innenSchema> | null): Innen | null =>
-  i && {
-    serverId: i.serverId,
-    nutzer: i.nutzer,
-    units: [...new Set(i.units)],
-    health:
-      i.port === null
-        ? { art: "keine" }
-        : i.pfad === null
-          ? { art: "tcp", port: i.port }
-          : { art: "http", port: i.port, pfad: i.pfad },
-  };
+const name = z.string().trim().min(1).max(200);
 
 const angabenSchema = z
   .object({
-    name: z.string().trim().min(1).max(200),
+    name,
     adresse: z
       .string()
       .max(300)
       .refine((a) => hostAusAdresse(a) !== undefined),
     pfad: z.string().max(PFAD_MAX).refine(pfadGueltig).default("/"),
-    kundeId: z.string().min(1).max(100).nullable().default(null),
-    innen: innenSchema.nullable().default(null),
   })
-  .strict();
+  .strict()
+  .transform((a) => ({ name: a.name, host: hostAusAdresse(a.adresse) ?? "", pfad: a.pfad }));
 
-const datenAus = (a: z.infer<typeof angabenSchema>): DienstDaten => ({
-  name: a.name,
-  host: hostAusAdresse(a.adresse) ?? "",
-  pfad: a.pfad,
-  kundeId: a.kundeId,
-  innen: innenAus(a.innen),
-});
+const quelleSchema = z.object({ name }).strict();
 
-const STATUS = {
-  kein_dienst: 404,
-  kein_kunde: 404,
-  kein_server: 404,
-  server_verwaltet: 409,
-  server_voll: 409,
-  ungueltig: 400,
-} as const;
+const STATUS = { kein_dienst: 404, gemeldet: 409 } as const;
 
 const antwort = (c: Context<Anfrage>, e: Ergebnis, status: 200 | 201 = 200) =>
-  e.ok ? c.json(e.dienst, status) : c.json({ fehler: e.grund }, STATUS[e.grund]);
+  e.ok ? c.json({ id: e.dienstId }, status) : c.json({ fehler: e.grund }, STATUS[e.grund]);
+
+const ungueltig = (c: Context<Anfrage>) => c.json({ fehler: "ungueltig" }, 400);
+const keineQuelle = (c: Context<Anfrage>) => c.json({ fehler: "keine_quelle" }, 404);
+
+/** The report of a server; what is wrong with a refused one is named, for whoever writes the sender */
+const meldungRoute = (route: Registrar, deps: RoutenDeps) =>
+  route("POST /api/v1/meldung", async (c) => {
+    const roh: unknown = await c.req.json().catch(() => undefined);
+    const m = meldungSchema.safeParse(roh);
+    if (!m.success) {
+      const stellen = m.error.issues.slice(0, 10).map((i) => `${i.path.join(".")}: ${i.message}`);
+      return c.json({ fehler: "ungueltig", stellen }, 400);
+    }
+    meldungAnnehmen(deps.db, deps.schreibDb, c.get("quelle"), m.data, deps.now());
+    return c.body(null, 204);
+  });
 
 export const dienstRouten = (route: Registrar, deps: RoutenDeps): void => {
+  const { db, schreibDb } = deps;
   const kontext = (c: Context<Anfrage>, grund: string) => ({
     betreiberId: c.get("betreiberId"),
     akteur: c.get("nutzerId"),
@@ -96,36 +67,53 @@ export const dienstRouten = (route: Registrar, deps: RoutenDeps): void => {
     grund,
   });
   const dienstId = (c: Context<Anfrage>) => c.req.param("dienstId") ?? "";
-  const ungueltig = (c: Context<Anfrage>) => c.json({ fehler: "ungueltig" }, 400);
+  const quelleId = (c: Context<Anfrage>) => c.req.param("quelleId") ?? "";
 
-  route("GET /api/v1/dienste", (c) =>
-    c.json({ dienste: diensteListe(deps.db, c.get("betreiberId"), deps.now()) }),
-  );
+  route("GET /api/v1/uebersicht", (c) => {
+    const betreiberId = c.get("betreiberId");
+    const jetzt = deps.now();
+    return c.json({
+      befunde: befundeLesen(db, betreiberId),
+      dienste: diensteListe(db, betreiberId, jetzt),
+      quellen: quellenZeilen(db, betreiberId).map((q) => alsQuelle(q, deps.laeuftSeit, jetzt)),
+    });
+  });
+  route("GET /api/v1/dienste/:dienstId/verfuegbarkeit", (c) => {
+    const betreiberId = c.get("betreiberId");
+    return dienstZeileLesen(db, betreiberId, dienstId(c))
+      ? c.json(verfuegbarkeitLesen(db, betreiberId, dienstId(c), deps.now()))
+      : c.json({ fehler: "kein_dienst" }, 404);
+  });
 
   route("POST /api/v1/dienste", async (c) => {
-    const angaben = await eingabe(c, angabenSchema);
-    if (!angaben) return ungueltig(c);
-    const k = kontext(c, "Dienst angelegt");
-    const e = dienstAnlegen(deps.db, deps.schreibDb, k, datenAus(angaben));
-    if (e.ok) beobachtenSenden(deps, k.betreiberId, [e.dienst.innen?.serverId]);
-    return antwort(c, e, 201);
+    const daten = await eingabe(c, angabenSchema);
+    if (!daten) return ungueltig(c);
+    return antwort(c, dienstAnlegen(schreibDb, kontext(c, "Dienst angelegt"), daten), 201);
   });
-
   route("PUT /api/v1/dienste/:dienstId", async (c) => {
-    const angaben = await eingabe(c, angabenSchema);
-    if (!angaben) return ungueltig(c);
+    const daten = await eingabe(c, angabenSchema);
+    if (!daten) return ungueltig(c);
     const k = kontext(c, "Dienst geändert");
-    const vorher = dienstZeileLesen(deps.db, k.betreiberId, dienstId(c))?.serverId;
-    const e = dienstAendern(deps.db, deps.schreibDb, k, dienstId(c), datenAus(angaben));
-    if (e.ok) beobachtenSenden(deps, k.betreiberId, [vorher, e.dienst.innen?.serverId]);
-    return antwort(c, e);
+    return antwort(c, dienstAendern(db, schreibDb, k, dienstId(c), daten));
   });
+  route("DELETE /api/v1/dienste/:dienstId", (c) =>
+    antwort(c, dienstAendern(db, schreibDb, kontext(c, "Dienst entfernt"), dienstId(c), null)),
+  );
 
-  route("DELETE /api/v1/dienste/:dienstId", (c) => {
-    const k = kontext(c, "Dienst entfernt");
-    const vorher = dienstZeileLesen(deps.db, k.betreiberId, dienstId(c))?.serverId;
-    const r = dienstEntfernen(deps.db, deps.schreibDb, k, dienstId(c));
-    if (r.ok) beobachtenSenden(deps, k.betreiberId, [vorher]);
-    return r.ok ? c.body(null, 204) : c.json({ fehler: r.grund }, 404);
+  route("POST /api/v1/quellen", async (c) => {
+    const daten = await eingabe(c, quelleSchema);
+    if (!daten) return ungueltig(c);
+    const q = quelleAnlegen(schreibDb, kontext(c, "Server angelegt"), daten.name);
+    return c.json({ id: q.quelleId, token: q.token }, 201);
   });
+  route("POST /api/v1/quellen/:quelleId/token", (c) => {
+    const token = tokenErneuern(db, schreibDb, kontext(c, "Token erneuert"), quelleId(c));
+    return token === undefined ? keineQuelle(c) : c.json({ id: quelleId(c), token });
+  });
+  route("DELETE /api/v1/quellen/:quelleId", (c) =>
+    quelleEntfernen(db, schreibDb, kontext(c, "Server entfernt"), quelleId(c))
+      ? c.body(null, 204)
+      : keineQuelle(c),
+  );
+  meldungRoute(route, deps);
 };

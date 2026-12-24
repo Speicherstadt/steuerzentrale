@@ -4,13 +4,15 @@
     "outDir": "../../node_modules/.tsbuild/web",
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web",
-    "types": ["vite/client"]
+    "types": [
+      "vite/client"
+    ]
   },
-  "include": ["src", "vite.config.ts"],
+  "include": [
+    "src",
+    "vite.config.ts"
+  ],
   "references": [
-    {
-      "path": "../../packages/manifest"
-    },
     {
       "path": "../../packages/planung"
     },

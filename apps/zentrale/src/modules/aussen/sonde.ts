@@ -1,7 +1,7 @@
 import { isIPv6 } from "node:net";
 import { connect } from "node:tls";
 import type { DnsAntwort, HttpAntwort, Probe, TlsAntwort } from "@steuerzentrale/planung";
-import { istOeffentlicheAdresse } from "../dns/plan.ts";
+import { istOeffentlicheAdresse } from "./oeffentlich.ts";
 
 /*
  * The steps of a check from outside, on the network (BAULISTE.md Z-704; docs/plan.md, "Prüfung von

@@ -4,13 +4,12 @@ import { auditLog, zustellungen } from "../../db/schema.ts";
 import {
   benachrichtigungsUmgebung,
   ereignisSchreiben,
+  mitDienst,
   smtpBei,
   T0,
 } from "../../testhilfen/benachrichtigung.ts";
-import { eintrag, zustandNachricht } from "../../testhilfen/bewertung.ts";
 import { mailInhalt, smtpNachbau } from "../../testhilfen/smtp.ts";
 import { webhookEmpfaenger } from "../../testhilfen/webhook.ts";
-import { bewertungenPruefen, zustandAnnehmen } from "../bewertung/index.ts";
 import { empfaengerEntfernen } from "./empfaenger.ts";
 import { MAX_VERSUCHE, wartezeit } from "./zustellen.ts";
 
@@ -50,32 +49,19 @@ describe("a fault", () => {
   it("that lasts 10 checks makes one mail, and its fix a second", async () => {
     const { u, smtp } = await mitSmtp();
     u.empfaenger("b1", { art: "mail", adresse: "betrieb@betreiber.test", abSchwere: "warn" });
-    const deps = { db: u.db, schreibDb: u.schreibDb, log: () => {} };
-    /** A report of i1 (of b1, and of b2's i1 too, which has no recipient), the check and the loop */
-    const pruefung = async (health: "gruen" | "rot") => {
-      for (const betreiberId of ["b1", "b2"])
-        zustandAnnehmen(
-          deps,
-          { betreiberId, serverId: "s1" },
-          zustandNachricht([eintrag("i1", health)]),
-          u.uhr.ms,
-        );
-      bewertungenPruefen(u.db, u.schreibDb, u.uhr.ms);
-      await u.lauf();
-      u.uhr.ms += 30 * S;
-    };
-    // five minutes of red before it is a fault: no mail yet
-    while (u.uhr.ms < T0 + 5 * MIN) await pruefung("rot");
+    const pruefung = mitDienst(u);
+    // six minutes of red before it is a fault: no mail yet
+    while (u.uhr.ms < T0 + 6 * MIN) await pruefung(503);
     expect(smtp.empfangen).toEqual([]);
-    for (let i = 0; i < 10; i++) await pruefung("rot");
+    for (let i = 0; i < 10; i++) await pruefung(503);
     expect(smtp.empfangen).toHaveLength(1);
     const erste = mailInhalt(smtp.empfangen[0]?.daten ?? "");
     expect(smtp.empfangen[0]?.an).toEqual(["betrieb@betreiber.test"]);
-    expect(erste.text).toContain("Störung i1: seit 5 Min. rot; Health: HTTP 503");
-    for (let i = 0; i < 3; i++) await pruefung("gruen");
+    expect(erste.text).toContain("Wiki: von außen nicht erreichbar (Antwort HTTP 503)");
+    for (let i = 0; i < 3; i++) await pruefung(200);
     expect(smtp.empfangen).toHaveLength(2);
     expect(mailInhalt(smtp.empfangen[1]?.daten ?? "").text).toContain(
-      "Störung i1 behoben: wieder grün",
+      "Wiki: von außen nicht erreichbar (Antwort HTTP 503)",
     );
     expect(zeilen(u).map((z) => [z.betreiberId, z.schwere, z.zustand, z.versuche])).toEqual([
       ["b1", "fehler", "zugestellt", 1],
@@ -120,7 +106,7 @@ describe("a delivery after the receiver failed", () => {
     expect(body).toMatchObject({
       typ: "ereignis",
       text: "[Warnung] server_still auf s1",
-      ereignis: { art: "server_still", schwere: "warn", ziel: "server:s1" },
+      ereignis: { art: "server_still", schwere: "warn", ziel: "dienst:d1" },
     });
   });
 

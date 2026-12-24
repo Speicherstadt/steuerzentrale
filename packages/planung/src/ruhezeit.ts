@@ -1,8 +1,7 @@
 import { instantVon, ortszeit } from "./zeit.ts";
 
 /*
- * Quiet hours of an operator's notifications (BAULISTE.md Z-703; docs/plan.md, "Ruhezeit der
- * Benachrichtigungen"): every day from `von` to `bis`, Berlin time "HH:MM"; `bis` before `von` ends
+ * Quiet hours of an operator's notifications (docs/benachrichtigungen.md): every day from `von` to `bis`, Berlin time "HH:MM"; `bis` before `von` ends
  * on the next day. Within them only a fault (`fehler`) goes out; a warning or a notice waits for
  * their end. A wall time that does not exist moves forward as in `instantVon`.
  */

@@ -1,22 +1,14 @@
 import type { Context } from "hono";
-import {
-  auditSeite,
-  auftraegeSeite,
-  ereignisseSeite,
-  groesseLesen,
-  markeLesen,
-  type Seite,
-  uebersichtLesen,
-} from "../modules/betrieb/index.ts";
-import type { Marke } from "../modules/betrieb/seite.ts";
+import { auditSeite } from "../modules/betrieb/audit.ts";
+import { ereignisseSeite } from "../modules/betrieb/ereignisse.ts";
+import { groesseLesen, type Marke, markeLesen, type Seite } from "../modules/betrieb/seite.ts";
 import type { RoutenDeps } from "./deps.ts";
 import type { Anfrage, Registrar } from "./zugang.ts";
 
 /*
- * Reading what happens (BAULISTE.md Z-406; docs/plan.md, "Echte Daten (Z-406)"): the overview, and
- * jobs, events and the audit log page by page. Each reads the operator of the session only; the
- * lists take `?weiter=` (the cursor of the page before), `?anzahl=` (1 to 200) and their filters,
- * each repeatable (`?zustand=gescheitert&zustand=abgebrochen`).
+ * Events and the audit log page by page. Each reads the operator of the session only; the lists
+ * take `?weiter=` (the cursor of the page before), `?anzahl=` (1 to 200) and their filters, each
+ * repeatable (`?schwere=warn&schwere=fehler`).
  */
 
 type Lesen<F, T> = (
@@ -43,22 +35,6 @@ const seite =
   };
 
 export const betriebRouten = (route: Registrar, deps: RoutenDeps): void => {
-  route("GET /api/v1/uebersicht", (c) =>
-    c.json({
-      eintraege: uebersichtLesen(
-        {
-          db: deps.db,
-          jetzt: deps.now(),
-          verbundenSeit: (b, s) => deps.verbindungen.verbundenSeit(b, s),
-        },
-        c.get("betreiberId"),
-      ),
-    }),
-  );
-  route(
-    "GET /api/v1/auftraege",
-    seite(deps, ["zustand", "serverId", "installationId"], auftraegeSeite),
-  );
   route("GET /api/v1/ereignisse", seite(deps, ["schwere", "art", "ziel"], ereignisseSeite));
   route("GET /api/v1/audit", seite(deps, ["akteur", "aktion", "ziel"], auditSeite));
 };

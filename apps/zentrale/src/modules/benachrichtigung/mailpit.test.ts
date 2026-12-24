@@ -1,8 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { benachrichtigungsUmgebung, T0 } from "../../testhilfen/benachrichtigung.ts";
-import { eintrag, zustandNachricht } from "../../testhilfen/bewertung.ts";
-import { bewertungenPruefen, zustandAnnehmen } from "../bewertung/index.ts";
+import { benachrichtigungsUmgebung, mitDienst, T0 } from "../../testhilfen/benachrichtigung.ts";
 
 /*
  * BAULISTE.md Z-703, "Fertig, wenn": a fault that lasts 10 checks makes one mail at Mailpit, its
@@ -55,29 +53,18 @@ describe.skipIf(!MIT_MAILPIT)("a fault at Mailpit", () => {
       ruhezeit: null,
     });
     u.empfaenger("b1", { art: "mail", adresse, abSchwere: "warn" });
-    const deps = { db: u.db, schreibDb: u.schreibDb, log: () => {} };
-    const pruefung = async (health: "gruen" | "rot") => {
-      zustandAnnehmen(
-        deps,
-        { betreiberId: "b1", serverId: "s1" },
-        zustandNachricht([eintrag("i1", health)]),
-        u.uhr.ms,
-      );
-      bewertungenPruefen(u.db, u.schreibDb, u.uhr.ms);
-      await u.lauf();
-      u.uhr.ms += 30_000;
-    };
-    while (u.uhr.ms < T0 + 5 * 60_000) await pruefung("rot");
-    for (let i = 0; i < 10; i++) await pruefung("rot");
+    const pruefung = mitDienst(u);
+    while (u.uhr.ms < T0 + 6 * 60_000) await pruefung(503);
+    for (let i = 0; i < 10; i++) await pruefung(503);
     const eine = await warteAuf(adresse, 1);
     expect(eine.map((n) => n.Subject)).toEqual([
-      "[Störung] Störung i1: seit 5 Min. rot; Health: HTTP 503",
+      "[Störung] Wiki: von außen nicht erreichbar (Antwort HTTP 503)",
     ]);
-    for (let i = 0; i < 3; i++) await pruefung("gruen");
+    for (let i = 0; i < 3; i++) await pruefung(200);
     const zwei = await warteAuf(adresse, 2);
     expect(zwei.map((n) => n.Subject).sort()).toEqual([
-      "[Behoben] Störung i1 behoben: wieder grün",
-      "[Störung] Störung i1: seit 5 Min. rot; Health: HTTP 503",
+      "[Behoben] Wiki: von außen nicht erreichbar (Antwort HTTP 503)",
+      "[Störung] Wiki: von außen nicht erreichbar (Antwort HTTP 503)",
     ]);
     expect(zwei.every((n) => n.To.map((t) => t.Address).join() === adresse)).toBe(true);
   });

@@ -1,6 +1,6 @@
 import type { Server } from "bun";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { pforteTls } from "../../testhilfen/tls.ts";
+import { testTls } from "../../testhilfen/tls.ts";
 import { type Aufloeser, dnsFragen, type SondenDeps, sonde } from "./sonde.ts";
 
 /*
@@ -18,11 +18,11 @@ const lokal: Aufloeser = {
 const ZEIT = { dns: 1_000, tls: 2_000, http: 2_000 };
 
 let pforte: Server<unknown>;
-let tls: Awaited<ReturnType<typeof pforteTls>>;
+let tls: Awaited<ReturnType<typeof testTls>>;
 let abgelaufen: Server<unknown>;
 
 beforeAll(async () => {
-  tls = await pforteTls();
+  tls = await testTls();
   pforte = Bun.serve({
     port: 0,
     hostname: "127.0.0.1",
@@ -35,7 +35,7 @@ beforeAll(async () => {
     },
   });
   // a certificate that ended two days ago
-  const alt = await pforteTls(Date.now() - 3 * 86_400_000);
+  const alt = await testTls(Date.now() - 3 * 86_400_000);
   abgelaufen = Bun.serve({
     port: 0,
     hostname: "127.0.0.1",
@@ -169,7 +169,7 @@ describe("sonde", () => {
   });
 
   it("tells a certificate it does not trust or that expired from no connection", async () => {
-    const fremd = await sonde(deps({ ca: (await pforteTls()).ca }))("localhost", "/health");
+    const fremd = await sonde(deps({ ca: (await testTls()).ca }))("localhost", "/health");
     expect(fremd.tls).toMatchObject({ ok: false, art: "zertifikat" });
     expect(fremd.http).toBeUndefined();
     const alt = await sonde(deps({ port: abgelaufen.port ?? 0 }))("localhost", "/health");

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { pforteTls } from "../../testhilfen/tls.ts";
+import { testTls } from "../../testhilfen/tls.ts";
 import { webhookEmpfaenger } from "../../testhilfen/webhook.ts";
-import { istOeffentlicheAdresse } from "../dns/plan.ts";
+import { istOeffentlicheAdresse } from "../aussen/oeffentlich.ts";
 import { type WebhookDeps, webhookSenden } from "./webhook.ts";
 
 /*
@@ -66,7 +66,7 @@ describe("webhookSenden", () => {
 
   it("goes to the checked address with the host as Host header and TLS name", async () => {
     // the handshake checks the certificate against the real clock, not against T
-    const tls = await pforteTls();
+    const tls = await testTls();
     const e = empfaenger({ tls: { cert: tls.zertifikat, key: tls.schluessel } });
     const aufgeloest: string[] = [];
     const deps = {

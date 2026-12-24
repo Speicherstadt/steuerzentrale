@@ -1,6 +1,6 @@
 import { lookup } from "node:dns/promises";
 import type { Planer } from "../aufbewahrung/index.ts";
-import { istOeffentlicheAdresse } from "../dns/plan.ts";
+import { istOeffentlicheAdresse } from "../aussen/oeffentlich.ts";
 import { ntfySenden } from "./ntfy.ts";
 import type { WebhookDeps } from "./oeffentlich.ts";
 import { mailSenden, type SmtpOptionen } from "./smtp.ts";

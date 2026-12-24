@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mitglieder, server as serverTabelle } from "../db/schema.ts";
-import { serverHinzufuegen } from "../testhilfen/agent.ts";
+import { dienste, mitglieder, quellen } from "../db/schema.ts";
 import { type TestServer, testServer } from "../testhilfen/server.ts";
 
 type Person = Pick<Awaited<ReturnType<TestServer["inhaber"]>>, "json">;
@@ -93,35 +92,66 @@ describe("no operator reaches another's data", () => {
     expect(teufel.betreiberId).not.toBe(partner.betreiberId);
   });
 
-  it("POST /api/v1/server adds the server to one's own operator only", async () => {
+  const dienstBei = async (person: Person, name: string) => {
+    const { daten } = await person.json("/api/v1/dienste", {
+      body: { name, adresse: `https://${name.toLowerCase()}.example.org`, pfad: "/" },
+    });
+    return (daten as { id: string }).id;
+  };
+  const quelleBei = async (person: Person) =>
+    (await person.json("/api/v1/quellen", { body: { name: "S" } })).daten as {
+      id: string;
+      token: string;
+    };
+
+  it("GET /api/v1/uebersicht shows one's own services, servers and findings only", async () => {
+    const { teufel, partner } = await zwei();
+    const id = await dienstBei(teufel, "Eigen");
+    await quelleBei(teufel);
+    expect((await partner.json("/api/v1/uebersicht")).daten).toEqual({
+      befunde: [],
+      dienste: [],
+      quellen: [],
+    });
+    expect((await partner.json(`/api/v1/dienste/${id}/verfuegbarkeit`)).status).toBe(404);
+  });
+
+  it("PUT and DELETE do not touch another's service or server", async () => {
     const { server, teufel, partner } = await zwei();
-    const eigener = await serverHinzufuegen(teufel);
-    const fremder = await serverHinzufuegen(partner);
-    const zeilen = server.db.select().from(serverTabelle).all();
-    expect(zeilen.map((z) => [z.serverId, z.betreiberId]).sort()).toEqual(
+    const id = await dienstBei(teufel, "Eigen");
+    const q = await quelleBei(teufel);
+    const body = { name: "X", adresse: "https://x.example.org", pfad: "/" };
+    for (const [method, pfad] of [
+      ["PUT", `dienste/${id}`],
+      ["DELETE", `dienste/${id}`],
+      ["DELETE", `quellen/${q.id}`],
+      ["POST", `quellen/${q.id}/token`],
+    ] as const)
+      expect((await partner.json(`/api/v1/${pfad}`, { method, body })).status, pfad).toBe(404);
+    expect(server.db.select().from(dienste).all()).toMatchObject([
+      { name: "Eigen", entferntAm: null },
+    ]);
+    expect(server.db.select().from(quellen).get()?.entferntAm).toBeNull();
+  });
+
+  it("a server's report stays with the operator of its token", async () => {
+    const { server, teufel, partner } = await zwei();
+    await dienstBei(teufel, "A");
+    const { token } = await quelleBei(partner);
+    const { status } = await server.browser().json("/api/v1/meldung", {
+      headers: { authorization: `Bearer ${token}` },
+      body: {
+        schema: 1,
+        instanzen: [{ name: "Neu", adresse: "https://a.example.org", zustand: "laeuft" }],
+      },
+    });
+    expect(status).toBe(204);
+    const zeilen = server.db.select().from(dienste).all();
+    expect(zeilen.map((d) => [d.betreiberId, d.name]).sort()).toEqual(
       [
-        [eigener.serverId, teufel.betreiberId],
-        [fremder.serverId, partner.betreiberId],
+        [teufel.betreiberId, "A"],
+        [partner.betreiberId, "Neu"],
       ].sort(),
     );
-  });
-
-  it("GET /api/v1/server and /api/v1/server/:serverId show one's own servers only", async () => {
-    const { teufel, partner } = await zwei();
-    const eigener = await serverHinzufuegen(teufel);
-    await serverHinzufuegen(partner);
-    const liste = (await teufel.json("/api/v1/server")).daten as { server: { serverId: string }[] };
-    expect(liste.server.map((s) => s.serverId)).toEqual([eigener.serverId]);
-    expect((await partner.json(`/api/v1/server/${eigener.serverId}`)).status).toBe(404);
-  });
-
-  it("POST /api/v1/server/:serverId/sperren does not revoke another's server", async () => {
-    const { server, teufel, partner } = await zwei();
-    const eigener = await serverHinzufuegen(teufel);
-    const antwort = await partner.json(`/api/v1/server/${eigener.serverId}/sperren`, {
-      body: { grund: "fremd" },
-    });
-    expect(antwort).toEqual({ status: 404, daten: { fehler: "kein_server" } });
-    expect(server.db.select().from(serverTabelle).get()?.gesperrtAm).toBeNull();
   });
 });

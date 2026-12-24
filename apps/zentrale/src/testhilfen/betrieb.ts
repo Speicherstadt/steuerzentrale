@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import type { SchreibDb } from "../db/oeffnen.ts";
+import { testDatenbank } from "../db/test-db.ts";
 import { schreiben } from "../modules/audit/index.ts";
 import type { Browser } from "./browser.ts";
 
 /*
- * For the tests of reading operations (Z-406): events, servers and jobs written straight through
- * `schreiben`, and reading a list page by page over HTTP as the interface does.
+ * For the tests of reading operations: events written straight through `schreiben`, and reading a list page by page over HTTP as the interface does.
  */
 
 const kontext = (betreiberId: string, jetzt: number) => ({
@@ -27,61 +28,41 @@ export const ereignisEinfuegen = (
       zeitpunkt: teil.zeitpunkt,
       art: teil.art ?? "test",
       schwere: teil.schwere ?? "info",
-      ziel: teil.ziel ?? "server:s1",
+      ziel: teil.ziel ?? "dienst:d1",
       text: teil.text ?? "Test",
     }),
   );
 
-export const serverEinfuegen = (
-  schreibDb: SchreibDb,
-  betreiberId: string,
-  serverId: string,
-  teil: { beigetretenAm?: number | null; name?: string } = {},
-) =>
-  schreiben(schreibDb, kontext(betreiberId, 1), "test.server", (w) =>
-    w.einfuegen("server", {
-      betreiberId,
-      serverId,
-      name: teil.name ?? serverId,
-      wartungsfenster: JSON.stringify({ tage: [0], von: "03:00", bis: "04:00" }),
-      beigetretenAm: teil.beigetretenAm ?? null,
-      angelegtVon: "test",
-      angelegtAm: 1,
-    }),
+/** A fresh database with the operators b1 and b2 */
+export const zweiBetreiber = () => {
+  const offen = testDatenbank();
+  for (const betreiberId of ["b1", "b2"])
+    schreiben(offen.schreibDb, kontext(betreiberId, 1), "test", (w) =>
+      w.einfuegen("betreiber", { betreiberId, name: betreiberId, angelegtAm: 1 }),
+    );
+  return offen;
+};
+
+export const quelleEinfuegen = (schreibDb: SchreibDb, betreiberId: string, quelleId: string) =>
+  schreiben(schreibDb, kontext(betreiberId, 1), "test", (w) =>
+    w.einfuegen("quellen", { betreiberId, quelleId, name: `Server ${quelleId}`, angelegtAm: 1 }),
   );
 
-export const auftragEinfuegen = (
+export const dienstEinfuegen = (
   schreibDb: SchreibDb,
   betreiberId: string,
-  serverId: string,
-  teil: {
-    angelegtAm: number;
-    zustand?: "gescheitert" | "bereit" | "erfolgreich";
-    installationId?: string;
-    aktion?: string;
-  },
+  dienstId: string,
+  teil: { name?: string; quelleId?: string; angelegtAm?: number } = {},
 ) =>
-  schreiben(schreibDb, kontext(betreiberId, teil.angelegtAm), "test.auftrag", (w) =>
-    w.einfuegen("auftraege", {
+  schreiben(schreibDb, kontext(betreiberId, teil.angelegtAm ?? 1), "test", (w) =>
+    w.einfuegen("dienste", {
       betreiberId,
-      auftragId: randomUUID(),
-      serverId,
-      installationId: teil.installationId ?? null,
-      aktion: teil.aktion ?? "migrieren",
-      app: "probe",
-      version: "1.0.0",
-      manifestHash: "0".repeat(64),
-      manifest: "schema: 1\n".repeat(200),
-      signatur: "untrusted comment: test\nRWQ",
-      argumente: "{}",
-      zeitlimitS: 60,
-      zustand: teil.zustand ?? "bereit",
-      wartetAuf: "[]",
-      ergebnis:
-        teil.zustand === "gescheitert" ? JSON.stringify({ ok: false, fehler: "kaputt" }) : null,
-      angelegtVon: "test",
-      angelegtAm: teil.angelegtAm,
-      geaendertAm: teil.angelegtAm,
+      dienstId,
+      quelleId: teil.quelleId ?? null,
+      name: teil.name ?? `Dienst ${dienstId}`,
+      host: `${dienstId}.example.org`,
+      pfad: "/health",
+      angelegtAm: teil.angelegtAm ?? 1,
     }),
   );
 
@@ -112,3 +93,15 @@ export const alleSeiten = async (
   }
   throw new Error(`${pfad}: no end`);
 };
+
+/** The database file and its write-ahead log, as bytes an attacker with the disk would read */
+export const dateiInhalt = (pfad: string): string =>
+  [pfad, `${pfad}-wal`]
+    .map((datei) => {
+      try {
+        return readFileSync(datei).toString("latin1");
+      } catch {
+        return "";
+      }
+    })
+    .join("");

@@ -1,39 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { darf, type Recht, ROLLEN, ROLLEN_ZUGRIFF, rollenVon } from "./rollen.ts";
 
-/*
- * BAULISTE.md Z-1204: two roles. The owner may do everything; a member sees everything and may
- * restart an installation and take its log excerpt, nothing else.
- */
+/* Two roles: the owner may do everything; a member sees everything and changes nothing */
 const LESEN: Recht[] = [
   "betreiber:lesen",
   "mitglieder:lesen",
-  "kunden:lesen",
-  "server:lesen",
-  "installationen:lesen",
   "audit:lesen",
-  "dns:lesen",
-  "backups:lesen",
-  "manifeste:lesen",
+  "dienste:lesen",
   "benachrichtigungen:lesen",
 ];
-const MITGLIED: Recht[] = [...LESEN, "installationen:neustart", "installationen:log_auszug"];
 const SCHREIBEN: Recht[] = [
   "mitglieder:einladen",
   "mitglieder:rolle",
   "mitglieder:entfernen",
-  "kunden:schreiben",
-  "kunden:intern",
-  "server:anlegen",
-  "server:sperren",
-  "server:neustart",
-  "installationen:schreiben",
-  "installationen:sperrzeit",
-  "dns:schreiben",
-  "backups:schreiben",
-  "manifeste:importieren",
-  "manifeste:abfragen",
   "benachrichtigungen:schreiben",
+  "dienste:schreiben",
 ];
 
 describe("darf", () => {
@@ -42,22 +23,20 @@ describe("darf", () => {
   });
 
   it("lets the owner do everything", () => {
-    for (const recht of [...MITGLIED, ...SCHREIBEN])
-      expect(darf("inhaber", recht), recht).toBe(true);
+    for (const recht of [...LESEN, ...SCHREIBEN]) expect(darf("inhaber", recht), recht).toBe(true);
   });
 
-  it("lets a member see everything, restart and take a log excerpt", () => {
-    for (const recht of MITGLIED) expect(darf("mitglied", recht), recht).toBe(true);
+  it("lets a member see everything", () => {
+    for (const recht of LESEN) expect(darf("mitglied", recht), recht).toBe(true);
   });
 
-  it("lets a member change nothing else: no install, removal, notice, restore, setting, secret or invitation", () => {
+  it("lets a member change nothing", () => {
     for (const recht of SCHREIBEN) expect(darf("mitglied", recht), recht).toBe(false);
   });
 
   it("knows the old roles technik and support no more", () => {
     for (const rolle of ["technik", "support"])
-      for (const recht of [...MITGLIED, ...SCHREIBEN])
-        expect(darf(rolle, recht), rolle).toBe(false);
+      for (const recht of [...LESEN, ...SCHREIBEN]) expect(darf(rolle, recht), rolle).toBe(false);
   });
 
   it("gives a member with several roles the rights of each", () => {

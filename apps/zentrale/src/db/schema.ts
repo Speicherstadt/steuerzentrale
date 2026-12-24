@@ -1,18 +1,8 @@
-import { AUFTRAG_ZUSTAENDE } from "@steuerzentrale/protokoll";
-import {
-  foreignKey,
-  index,
-  integer,
-  primaryKey,
-  sqliteTable,
-  text,
-  uniqueIndex,
-} from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 /*
  * The tables of the Zentrale. Every table with data of an operator carries `betreiber_id`
- * (docs/plan.md, "Mandanten"); exempt are only manifests (schema-manifeste.ts) and Better Auth's tables and
- * the migrations' own bookkeeping (src/db/migrieren.ts). Instants are UTC milliseconds.
+ * (docs/plan.md, "Mandanten"); exempt are only Better Auth's tables and the migrations' own bookkeeping (src/db/migrieren.ts). Instants are UTC milliseconds.
  */
 
 /**
@@ -41,57 +31,7 @@ export const auditLog = sqliteTable(
   (t) => [index("audit_log_betreiber").on(t.betreiberId, t.zeitpunkt)],
 );
 
-/** One heartbeat of a server's agent (Z-303); kept 30 days (docs/plan.md, "Daten der Zentrale") */
-export const heartbeats = sqliteTable(
-  "heartbeats",
-  {
-    betreiberId: text("betreiber_id").notNull(),
-    serverId: text("server_id").notNull(),
-    zeitpunkt: integer("zeitpunkt").notNull(),
-    daten: text("daten").notNull(),
-  },
-  (t) => [
-    primaryKey({ columns: [t.betreiberId, t.serverId, t.zeitpunkt] }),
-    index("heartbeats_zeitpunkt").on(t.zeitpunkt),
-  ],
-);
-
-/**
- * The facts a server's agent reported (Z-304), every 15 minutes: the history, kept 30 days
- * (docs/plan.md, "Daten der Zentrale"). `daten` is the `fakten` message as JSON; the newest also
- * stands at the server (`server.fakten`)
- */
-export const fakten = sqliteTable(
-  "fakten",
-  {
-    betreiberId: text("betreiber_id").notNull(),
-    serverId: text("server_id").notNull(),
-    zeitpunkt: integer("zeitpunkt").notNull(),
-    daten: text("daten").notNull(),
-  },
-  (t) => [
-    primaryKey({ columns: [t.betreiberId, t.serverId, t.zeitpunkt] }),
-    index("fakten_zeitpunkt").on(t.zeitpunkt),
-  ],
-);
-
-/** A log excerpt in a job (Z-405); holds customer data, kept 30 days */
-export const logAuszuege = sqliteTable(
-  "log_auszuege",
-  {
-    betreiberId: text("betreiber_id").notNull(),
-    auszugId: text("auszug_id").notNull(),
-    auftragId: text("auftrag_id").notNull(),
-    zeitpunkt: integer("zeitpunkt").notNull(),
-    inhalt: text("inhalt").notNull(),
-  },
-  (t) => [
-    primaryKey({ columns: [t.betreiberId, t.auszugId] }),
-    index("log_auszuege_zeitpunkt").on(t.zeitpunkt),
-  ],
-);
-
-/** Something that happened (a failure, an SSH login, a deletion record); kept 13 months */
+/** Something that happened (a finding that began or ended); kept 13 months */
 export const ereignisse = sqliteTable(
   "ereignisse",
   {
@@ -110,7 +50,7 @@ export const ereignisse = sqliteTable(
 );
 
 /**
- * A secret of an operator (S3 key, restic password, an `auto` value of an installation), encrypted
+ * A secret of an operator (the SMTP password), encrypted
  * with STEUERZENTRALE_SECRET_KEY (src/modules/geheim); `wert` never holds plain text
  */
 export const geheimnisse = sqliteTable(
@@ -126,7 +66,7 @@ export const geheimnisse = sqliteTable(
 );
 
 /**
- * A token stored only as its SHA-256 (join tokens of servers, later API tokens): whoever reads the
+ * A token stored only as its SHA-256 (of reporting servers and invitations): whoever reads the
  * database cannot use it
  */
 export const tokens = sqliteTable(
@@ -180,150 +120,7 @@ export const einladungen = sqliteTable(
   (t) => [primaryKey({ columns: [t.betreiberId, t.einladungId] })],
 );
 
-/**
- * A customer of an operator with one contact person (BAULISTE.md Z-801); customers never sign in
- * to the Zentrale (docs/plan.md, "Was der Kunde sieht"). `kuerzel` is its short name in the
- * addresses `<app>.<kuerzel>.<domain>` (Z-407), unique within the operator
- */
-export const kunden = sqliteTable(
-  "kunden",
-  {
-    betreiberId: text("betreiber_id").notNull(),
-    kundeId: text("kunde_id").notNull(),
-    name: text("name").notNull(),
-    kontaktName: text("kontakt_name").notNull(),
-    kontaktEmail: text("kontakt_email").notNull(),
-    kontaktTelefon: text("kontakt_telefon"),
-    notiz: text("notiz"),
-    kuerzel: text("kuerzel").notNull(),
-    // Our own customer (Z-501): its installations form the wave "intern" and alone are offered a
-    // pre-release; only the owner sets it, with a reason
-    intern: integer("intern", { mode: "boolean" }).notNull().default(false),
-    angelegtAm: integer("angelegt_am").notNull(),
-  },
-  (t) => [
-    primaryKey({ columns: [t.betreiberId, t.kundeId] }),
-    uniqueIndex("kunden_kuerzel").on(t.betreiberId, t.kuerzel),
-  ],
-);
-
-/**
- * A customer's contract: the day it begins and, once the customer gave notice, the day it ends
- * (docs/plan.md, "Kündigung und Löschung"); one per customer, made with it, no SLA (Z-1202)
- */
-export const vertraege = sqliteTable(
-  "vertraege",
-  {
-    betreiberId: text("betreiber_id").notNull(),
-    vertragId: text("vertrag_id").notNull(),
-    kundeId: text("kunde_id").notNull(),
-    beginn: integer("beginn").notNull(),
-    ende: integer("ende"),
-    angelegtAm: integer("angelegt_am").notNull(),
-  },
-  (t) => [
-    primaryKey({ columns: [t.betreiberId, t.vertragId] }),
-    uniqueIndex("vertraege_kunde").on(t.betreiberId, t.kundeId),
-    foreignKey({
-      columns: [t.betreiberId, t.kundeId],
-      foreignColumns: [kunden.betreiberId, kunden.kundeId],
-    }),
-  ],
-);
-
-/**
- * A managed server (BAULISTE.md Z-302): the operator's own server for several customers (no kind
- * and no customer since Z-1205). Its agent joins once with a one-time token (a row in
- * `tokens` with the server's id, only the hash) and from then on is known by the SHA-256 fingerprint
- * of its client certificate; the certificate itself stays on the server. A revoked server is refused
- * whatever certificate it shows, and comes back only when added anew. `wartungsfenster` is JSON
- * `{ tage, von, bis }` in Europe/Berlin (packages/planung, Wartungsfenster).
- */
-export const server = sqliteTable(
-  "server",
-  {
-    betreiberId: text("betreiber_id").notNull(),
-    serverId: text("server_id").notNull(),
-    name: text("name").notNull(),
-    wartungsfenster: text("wartungsfenster").notNull(),
-    fingerabdruck: text("fingerabdruck").unique(),
-    zertifikatGueltigBis: integer("zertifikat_gueltig_bis"),
-    // A rotated certificate (Z-303) the agent has not connected with yet: both are accepted until
-    // it does, so an agent that lost the answer keeps its way in with the old one
-    fingerabdruckNeu: text("fingerabdruck_neu").unique(),
-    zertifikatNeuGueltigBis: integer("zertifikat_neu_gueltig_bis"),
-    // Revoked (Z-303): no fingerprint of the server is accepted any more
-    gesperrtAm: integer("gesperrt_am"),
-    beigetretenAm: integer("beigetreten_am"),
-    architektur: text("architektur"),
-    agentVersion: text("agent_version"),
-    // The newest facts (Z-304), the `fakten` message as JSON, and when the Zentrale got them; a
-    // measurement like the rows in `fakten`, written only by modules/audit/messwerte.ts
-    fakten: text("fakten"),
-    faktenAm: integer("fakten_am"),
-    angelegtVon: text("angelegt_von").notNull(),
-    angelegtAm: integer("angelegt_am").notNull(),
-  },
-  (t) => [primaryKey({ columns: [t.betreiberId, t.serverId] })],
-);
-
-/**
- * A job for a server's agent (BAULISTE.md Z-305): the name of a command in a signed manifest with
- * its arguments, never a command line. Until manifests are imported (Z-501) the job carries the
- * manifest's exact text and signature, with app, version and SHA-256 of the text; the agent checks
- * the signature itself. `wartet_auf` is a JSON list of job ids of the same operator, on any server;
- * `argumente` and `ergebnis` are JSON. `fortschritt` is the agent's last step, a measurement
- * written past the audit log (modules/audit/messwerte.ts); every change of `zustand` goes through
- * `schreiben`. Log excerpts of a job stand in `log_auszuege` (30 days).
- */
-export const auftraege = sqliteTable(
-  "auftraege",
-  {
-    betreiberId: text("betreiber_id").notNull(),
-    auftragId: text("auftrag_id").notNull(),
-    serverId: text("server_id").notNull(),
-    installationId: text("installation_id"),
-    aktion: text("aktion").notNull(),
-    app: text("app").notNull(),
-    version: text("version").notNull(),
-    manifestHash: text("manifest_hash").notNull(),
-    manifest: text("manifest").notNull(),
-    signatur: text("signatur").notNull(),
-    argumente: text("argumente").notNull(),
-    zeitlimitS: integer("zeitlimit_s").notNull(),
-    zustand: text("zustand", { enum: AUFTRAG_ZUSTAENDE }).notNull(),
-    wartetAuf: text("wartet_auf").notNull(),
-    fortschritt: text("fortschritt"),
-    fortschrittAm: integer("fortschritt_am"),
-    ergebnis: text("ergebnis"),
-    angelegtVon: text("angelegt_von").notNull(),
-    angelegtAm: integer("angelegt_am").notNull(),
-    geaendertAm: integer("geaendert_am").notNull(),
-  },
-  (t) => [
-    primaryKey({ columns: [t.betreiberId, t.auftragId] }),
-    index("auftraege_server").on(t.betreiberId, t.serverId, t.zustand),
-    index("auftraege_zustand").on(t.betreiberId, t.zustand),
-    foreignKey({
-      columns: [t.betreiberId, t.serverId],
-      foreignColumns: [server.betreiberId, server.serverId],
-    }),
-  ],
-);
-
-// What follows the end of a contract for each installation (Z-604)
-export * from "./schema-abwicklung.ts";
-// The check from outside and the availability per hour (Z-704)
-export * from "./schema-aussen.ts";
-// The S3 target, the installations' own accesses and the runs of their backups (Z-601)
-export * from "./schema-backups.ts";
-// Notifications: mail server, recipients and the outbox of deliveries (Z-703)
+// Notifications: mail server, recipients and the outbox of deliveries
 export * from "./schema-benachrichtigungen.ts";
-// Observed services, their checks from outside and availability (Z-1101)
+// Reporting servers, services, their checks from outside, availability and findings
 export * from "./schema-dienste.ts";
-// Installations, their ports and the operator's app settings (Z-402), in a file of their own
-export * from "./schema-installationen.ts";
-// The imported manifests, for every operator (Z-501)
-export * from "./schema-manifeste.ts";
-// The updates of installations (Z-503)
-export * from "./schema-updates.ts";

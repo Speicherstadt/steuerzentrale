@@ -5,9 +5,6 @@ import type { Db, SchreibDb } from "../db/oeffnen.ts";
 import type { Schluesselbund } from "../db/schluessel.ts";
 import type { LogSink } from "../log.ts";
 import type { Versand } from "../modules/benachrichtigung/index.ts";
-import type { Auslieferung } from "../modules/server/index.ts";
-import type { Verbindungen } from "../modules/verbindung/verbindungen.ts";
-import type { Versionen } from "../modules/versionen/index.ts";
 import type { SocketAdresse } from "./zugang.ts";
 
 /** What the routes need; they stay thin and call into src/modules (docs/plan.md, "Projektstruktur") */
@@ -18,25 +15,13 @@ export type RoutenDeps = {
   /** Where the interface is reached, for invitation links (STEUERZENTRALE_URL) */
   url: string;
   now: () => number;
-  /** The keys of the database, for the secrets the routes write (the agents' CA) */
+  /** The keys of the database, for the secrets the routes write (the SMTP password) */
   schluessel: Schluesselbund;
-  /** Where agents reach the Zentrale (STEUERZENTRALE_AGENT_URL), for the install command */
-  agentUrl: string;
-  /** The install script and the agent binaries (STEUERZENTRALE_AGENT_DATEIEN) */
-  auslieferung: Auslieferung;
-  /** The socket's address of a request, for the rate limit of the token exchange */
+  /** The socket's address of a request, for the rate limits */
   socketAdresse: SocketAdresse;
-  /** The agents' open connections (src/modules/verbindung) */
-  verbindungen: Verbindungen;
   log: LogSink;
-  /** What the registries said and the query "Registry abfragen" (modules/versionen, Z-501) */
-  versionen: Versionen;
-  /** Starts setting or deleting the DNS records that are due (modules/dns, Z-407) */
-  dnsAnstossen?: () => void;
-  /** Starts making or deleting the S3 accesses that are due (modules/backups, Z-601) */
-  backupAnstossen?: () => void;
-  /** Takes the next steps after contracts ended (modules/abwicklung, Z-604) */
-  abwicklungAnstossen?: () => void;
+  /** When the Zentrale started (modules/quellen/lesen.ts) */
+  laeuftSeit: number;
   /** How notifications go out, for the test message (modules/benachrichtigung, Z-703) */
   versand?: Versand;
 };

@@ -6,9 +6,6 @@ import { createApp } from "./app.ts";
 import { createAuth } from "./auth/auth.ts";
 import type { Db } from "./db/oeffnen.ts";
 import { testDatenbank } from "./db/test-db.ts";
-import { auslieferung } from "./modules/server/index.ts";
-import { verbindungen } from "./modules/verbindung/verbindungen.ts";
-import { versionen } from "./modules/versionen/index.ts";
 
 const setup = (teil: { db?: Db; web?: string } = {}) => {
   const lines: string[] = [];
@@ -25,11 +22,8 @@ const setup = (teil: { db?: Db; web?: string } = {}) => {
     auth: createAuth({ schreibDb, url, geheimnis: anmeldeGeheimnis }),
     url,
     schluessel,
-    agentUrl: url,
-    auslieferung: auslieferung(undefined, url),
     socketAdresse: () => undefined,
-    verbindungen: verbindungen(4409),
-    versionen: versionen({ db, schreibDb, fetch, now: () => 0, log: () => {} }),
+    laeuftSeit: 0,
     ...(teil.web === undefined ? {} : { web: teil.web }),
   });
   return { app, lines };

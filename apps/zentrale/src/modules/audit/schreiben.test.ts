@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { auditLog, betreiber, logAuszuege } from "../../db/schema.ts";
+import { auditLog, betreiber, ereignisse } from "../../db/schema.ts";
 import { testDatenbank } from "../../db/test-db.ts";
 import { type Kontext, schreiben } from "./schreiben.ts";
 
@@ -13,12 +13,14 @@ const mitBetreiber = () => {
   return offen;
 };
 
-const auszug = (id: string, zeitpunkt = 1000, betreiberId = "b1") => ({
+const ereignis = (id: string, zeitpunkt = 1000, betreiberId = "b1") => ({
   betreiberId,
-  auszugId: id,
-  auftragId: "a1",
+  ereignisId: id,
   zeitpunkt,
-  inhalt: "Zeile",
+  art: "a",
+  schwere: "info",
+  ziel: "z",
+  text: "Zeile",
 });
 
 describe("schreiben", () => {
@@ -38,37 +40,37 @@ describe("schreiben", () => {
 
   it("records changes and deletions with their target", () => {
     const { db, schreibDb } = mitBetreiber();
-    schreiben(schreibDb, kontext, "auszug", (s) => {
-      s.einfuegen("logAuszuege", auszug("x"));
-      s.aendern("logAuszuege", { auszugId: "x" }, { inhalt: "neu" });
-      s.loeschen("logAuszuege", { auszugId: "x" });
+    schreiben(schreibDb, kontext, "test", (s) => {
+      s.einfuegen("ereignisse", ereignis("x"));
+      s.aendern("ereignisse", { ereignisId: "x" }, { text: "neu" });
+      s.loeschen("ereignisse", { ereignisId: "x" });
     });
     const eintraege = db.select().from(auditLog).all().slice(1);
     expect(eintraege.map((e) => [e.ziel, JSON.parse(e.inhalt).art])).toEqual([
-      ["logAuszuege:x", "einfuegen"],
-      ["logAuszuege:x", "aendern"],
-      ["logAuszuege:x", "loeschen"],
+      ["ereignisse:x", "einfuegen"],
+      ["ereignisse:x", "aendern"],
+      ["ereignisse:x", "loeschen"],
     ]);
-    expect(db.select().from(logAuszuege).all()).toEqual([]);
+    expect(db.select().from(ereignisse).all()).toEqual([]);
   });
 
   it("takes back rows and entries together when the transaction fails midway", () => {
     const { db, schreibDb } = mitBetreiber();
     expect(() =>
-      schreiben(schreibDb, kontext, "auszug", (s) => {
-        s.einfuegen("logAuszuege", auszug("x"));
+      schreiben(schreibDb, kontext, "test", (s) => {
+        s.einfuegen("ereignisse", ereignis("x"));
         throw new Error("mitten drin");
       }),
     ).toThrow("mitten drin");
-    expect(db.select().from(logAuszuege).all()).toEqual([]);
+    expect(db.select().from(ereignisse).all()).toEqual([]);
     expect(db.select().from(auditLog).all()).toHaveLength(1);
   });
 
   it("refuses a row of another operator", () => {
     const { schreibDb } = mitBetreiber();
     expect(() =>
-      schreiben(schreibDb, kontext, "auszug", (s) =>
-        s.einfuegen("logAuszuege", auszug("x", 1, "b2")),
+      schreiben(schreibDb, kontext, "test", (s) =>
+        s.einfuegen("ereignisse", ereignis("x", 1, "b2")),
       ),
     ).toThrow("row of another operator");
   });
@@ -79,35 +81,35 @@ describe("schreiben", () => {
     schreiben(schreibDb, fremd, "betreiber.anlegen", (s) =>
       s.einfuegen("betreiber", { betreiberId: "b2", name: "Zwei", angelegtAm: 1 }),
     );
-    schreiben(schreibDb, fremd, "auszug", (s) => s.einfuegen("logAuszuege", auszug("x", 1, "b2")));
+    schreiben(schreibDb, fremd, "test", (s) => s.einfuegen("ereignisse", ereignis("x", 1, "b2")));
     expect(() =>
-      schreiben(schreibDb, kontext, "auszug", (s) =>
-        s.aendern("logAuszuege", { auszugId: "x" }, { inhalt: "!" }),
+      schreiben(schreibDb, kontext, "test", (s) =>
+        s.aendern("ereignisse", { ereignisId: "x" }, { text: "!" }),
       ),
     ).toThrow("expected one row, found 0");
     expect(() =>
-      schreiben(schreibDb, kontext, "auszug", (s) => s.loeschen("logAuszuege", { auszugId: "x" })),
+      schreiben(schreibDb, kontext, "test", (s) => s.loeschen("ereignisse", { ereignisId: "x" })),
     ).toThrow("expected one row, found 0");
-    expect(db.select().from(logAuszuege).all()).toEqual([
-      expect.objectContaining({ inhalt: "Zeile" }),
+    expect(db.select().from(ereignisse).all()).toEqual([
+      expect.objectContaining({ text: "Zeile" }),
     ]);
   });
 
   it("refuses a change without the full key", () => {
     const { schreibDb } = mitBetreiber();
     expect(() =>
-      schreiben(schreibDb, kontext, "auszug", (s) => s.loeschen("logAuszuege", {})),
-    ).toThrow("key auszugId missing");
+      schreiben(schreibDb, kontext, "test", (s) => s.loeschen("ereignisse", {})),
+    ).toThrow("key ereignisId missing");
   });
 
   it("keeps the operator id of a row when a change names another", () => {
     const { db, schreibDb } = mitBetreiber();
-    schreiben(schreibDb, kontext, "auszug", (s) => {
-      s.einfuegen("logAuszuege", auszug("x"));
-      s.aendern("logAuszuege", { auszugId: "x" }, { betreiberId: "b2", inhalt: "neu" });
+    schreiben(schreibDb, kontext, "test", (s) => {
+      s.einfuegen("ereignisse", ereignis("x"));
+      s.aendern("ereignisse", { ereignisId: "x" }, { betreiberId: "b2", text: "neu" });
     });
-    expect(db.select().from(logAuszuege).all()).toEqual([
-      expect.objectContaining({ betreiberId: "b1", inhalt: "neu" }),
+    expect(db.select().from(ereignisse).all()).toEqual([
+      expect.objectContaining({ betreiberId: "b1", text: "neu" }),
     ]);
   });
 });

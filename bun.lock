@@ -9,12 +9,9 @@
         "@biomejs/biome": "2.6.8",
         "@inlang/paraglide-js": "3.2.2",
         "@inlang/plugin-message-format": "4.6.0",
-        "@noble/curves": "2.5.1",
-        "@noble/hashes": "2.5.1",
         "@playwright/test": "1.65.1",
         "@solidjs/vite-plugin": "3.0.1",
-        "@steuerzentrale/manifest": "workspace:*",
-        "@steuerzentrale/protokoll": "workspace:*",
+        "@steuerzentrale/planung": "workspace:*",
         "@tailwindcss/vite": "4.3.5",
         "@types/bun": "1.4.4",
         "fast-check": "4.10.3",
@@ -25,24 +22,12 @@
         "vitest": "5.1.1",
       },
     },
-    "apps/agent": {
-      "name": "@steuerzentrale/agent",
-      "version": "0.0.0",
-      "dependencies": {
-        "@steuerzentrale/manifest": "workspace:*",
-        "@steuerzentrale/planung": "workspace:*",
-        "@steuerzentrale/protokoll": "workspace:*",
-        "zod": "4.6.7",
-      },
-    },
     "apps/web": {
       "name": "@steuerzentrale/web",
       "version": "0.0.0",
       "dependencies": {
         "@solidjs/web": "2.0.3",
-        "@steuerzentrale/manifest": "workspace:*",
         "@steuerzentrale/planung": "workspace:*",
-        "@steuerzentrale/protokoll": "workspace:*",
         "@steuerzentrale/ui": "workspace:*",
         "@tanstack/solid-router": "2.0.0-rc.11",
         "solid-js": "2.0.3",
@@ -57,42 +42,23 @@
       "version": "0.0.0",
       "dependencies": {
         "@better-auth/passkey": "1.7.26",
-        "@peculiar/x509": "1.14.3",
         "@speicherstadt/auth-baseline": "https://github.com/Speicherstadt/bausteine/releases/download/auth-baseline-v0.2.12/auth-baseline.tgz",
         "@speicherstadt/auth-security": "https://github.com/Speicherstadt/bausteine/releases/download/auth-security-v0.2.11/auth-security.tgz",
         "@speicherstadt/mail": "https://github.com/Speicherstadt/bausteine/releases/download/mail-v0.2.13/mail.tgz",
-        "@steuerzentrale/manifest": "workspace:*",
         "@steuerzentrale/planung": "workspace:*",
-        "@steuerzentrale/protokoll": "workspace:*",
         "better-auth": "1.7.26",
         "drizzle-orm": "0.45.4",
         "hono": "4.13.26",
         "zod": "4.6.7",
       },
       "devDependencies": {
+        "@peculiar/x509": "1.14.3",
         "drizzle-kit": "0.31.11",
-      },
-    },
-    "packages/manifest": {
-      "name": "@steuerzentrale/manifest",
-      "version": "0.0.0",
-      "dependencies": {
-        "@noble/curves": "2.5.1",
-        "@noble/hashes": "2.5.1",
-        "yaml": "2.9.1",
-        "zod": "4.6.7",
       },
     },
     "packages/planung": {
       "name": "@steuerzentrale/planung",
       "version": "0.0.0",
-    },
-    "packages/protokoll": {
-      "name": "@steuerzentrale/protokoll",
-      "version": "0.0.0",
-      "dependencies": {
-        "zod": "4.6.7",
-      },
     },
     "packages/ui": {
       "name": "@steuerzentrale/ui",
@@ -308,8 +274,6 @@
 
     "@noble/ciphers": ["@noble/ciphers@2.4.0", "", {}, "sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw=="],
 
-    "@noble/curves": ["@noble/curves@2.5.1", "", { "dependencies": { "@noble/hashes": "2.5.1" } }, "sha512-1FShlPp+nntgIrpGmAShGLiF/hOJGFV7oP99Wckc1VQEXnt9NURZQqXwdAe9f/1lC3tbYs30ca3tiGI/Kg0wdQ=="],
-
     "@noble/hashes": ["@noble/hashes@2.5.1", "", {}, "sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g=="],
 
     "@nothing-but/utils": ["@nothing-but/utils@0.17.0", "", {}, "sha512-TuCHcHLOqDL0SnaAxACfuRHBNRgNJcNn9X0GiH5H3YSDBVquCr3qEIG3FOQAuMyZCbu9w8nk2CHhOsn7IvhIwQ=="],
@@ -482,13 +446,7 @@
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
-    "@steuerzentrale/agent": ["@steuerzentrale/agent@workspace:apps/agent"],
-
-    "@steuerzentrale/manifest": ["@steuerzentrale/manifest@workspace:packages/manifest"],
-
     "@steuerzentrale/planung": ["@steuerzentrale/planung@workspace:packages/planung"],
-
-    "@steuerzentrale/protokoll": ["@steuerzentrale/protokoll@workspace:packages/protokoll"],
 
     "@steuerzentrale/ui": ["@steuerzentrale/ui@workspace:packages/ui"],
 
@@ -851,8 +809,6 @@
     "ws": ["ws@8.23.0", "", { "peerDependencies": { "bufferutil": "^4.0.1", "utf-8-validate": ">=5.0.2" }, "optionalPeers": ["bufferutil", "utf-8-validate"] }, "sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ=="],
 
     "yallist": ["yallist@3.1.1", "", {}, "sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g=="],
-
-    "yaml": ["yaml@2.9.1", "", { "bin": { "yaml": "bin.mjs" } }, "sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw=="],
 
     "zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
 

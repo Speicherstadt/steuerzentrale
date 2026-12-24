@@ -10,13 +10,14 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 import { oeffneDatenbank } from "../../db/oeffnen.ts";
-import { server } from "../../db/schema.ts";
+import { quellen } from "../../db/schema.ts";
 import type { Schluesselbund } from "../../db/schluessel.ts";
 import { testDatenbank, testSchluessel } from "../../db/test-db.ts";
-import { agentCa, serverAnlegen } from "../server/index.ts";
+import { schreiben } from "../audit/index.ts";
+import { geheimnisLesen, geheimnisSetzen, tokenFinden } from "../geheim/index.ts";
+import { quelleAnlegen } from "../quellen/index.ts";
 import { DATEI, sichern, wiederherstellen } from "./index.ts";
 
 // Z-1002: the Zentrale backs up its database as one consistent file and restores it into the empty
@@ -34,26 +35,31 @@ afterEach(() => {
 const bund: Schluesselbund = { aktuell: testSchluessel(7), alt: [] };
 const kontext = { betreiberId: "b1", akteur: "test", jetzt: 1, grund: "Test" };
 
-/** A database with a server and the operator's agent CA, as after a join */
+/** A database with a reporting server, its token and a secret */
 const mitBestand = async () => {
   const offen = testDatenbank(bund);
-  const neu = serverAnlegen(offen.schreibDb, kontext, {
-    name: "s1",
-    wartungsfenster: { tage: [1], von: "03:30", bis: "04:30" },
-  });
-  const ca = await agentCa(offen.db, offen.schreibDb, bund, kontext);
-  return { offen, serverId: neu.server.serverId, ca: ca.zertifikat.toString("pem") };
+  const { token } = quelleAnlegen(offen.schreibDb, kontext, "s1");
+  schreiben(offen.schreibDb, kontext, "test", (s) =>
+    geheimnisSetzen(s, bund, {
+      betreiberId: "b1",
+      geheimnisId: "smtp",
+      zweck: "test",
+      klartext: "geheim",
+      jetzt: 1,
+    }),
+  );
+  return { offen, token };
 };
 
 const oeffnen = (b: Schluesselbund) => (pfad: string) => oeffneDatenbank(pfad, 2, b);
 
 describe("backing up the Zentrale", () => {
   it("writes one file with everything committed, also what is still in the write-ahead log", async () => {
-    const { offen, serverId } = await mitBestand();
+    const { offen } = await mitBestand();
     const ziel = join(neuerOrdner(), "zentrale.sicherung.db");
     expect(sichern(offen, ziel)).toEqual({ ok: true });
     const kopie = oeffneDatenbank(ziel, 2, bund);
-    const zeile = kopie.db.select().from(server).where(eq(server.serverId, serverId)).get();
+    const zeile = kopie.db.select().from(quellen).get();
     kopie.schliessen();
     expect(zeile?.name).toBe("s1");
   });
@@ -93,8 +99,8 @@ describe("backing up the Zentrale", () => {
 });
 
 describe("restoring the Zentrale", () => {
-  it("puts the backup into an empty data directory, with its servers and the same agent CA", async () => {
-    const { offen, serverId, ca } = await mitBestand();
+  it("puts the backup into an empty data directory, with its servers' tokens and its secrets", async () => {
+    const { offen, token } = await mitBestand();
     const datei = join(neuerOrdner(), "zentrale.sicherung.db");
     sichern(offen, datei);
     const daten = join(neuerOrdner(), "daten");
@@ -102,12 +108,11 @@ describe("restoring the Zentrale", () => {
     expect(statSync(join(daten, DATEI)).mode & 0o777).toBe(0o600);
     expect(existsSync(join(daten, `${DATEI}.wiederherstellen`))).toBe(false);
     const neu = oeffneDatenbank(join(daten, DATEI), 3, bund);
-    const zeile = neu.db.select().from(server).where(eq(server.serverId, serverId)).get();
-    // the agents' certificates chain to this CA: the same one lets them connect again
-    const wieder = await agentCa(neu.db, neu.schreibDb, bund, { ...kontext, jetzt: 3 });
+    const zeile = tokenFinden(neu.db, token, "quelle", 3);
+    const geheimnis = geheimnisLesen(neu.db, bund, "b1", "smtp");
     neu.schliessen();
-    expect(zeile?.name).toBe("s1");
-    expect(wieder.zertifikat.toString("pem")).toBe(ca);
+    expect(zeile).toBeDefined();
+    expect(geheimnis).toEqual({ ok: true, wert: "geheim" });
   });
 
   it("refuses a data directory that already holds a database and leaves it alone", async () => {

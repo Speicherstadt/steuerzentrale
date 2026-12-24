@@ -1,7 +1,7 @@
 import { instantVon, ortszeit } from "./zeit.ts";
 
 /*
- * The availability of an installation per month (BAULISTE.md Z-704; docs/plan.md, "Verfügbarkeit"):
+ * The availability of a service per month (docs/aussen.md, "Verfügbarkeit"):
  * the share of the checks from outside, one a minute, that were green. The checks are kept as
  * slices of one UTC hour each (how many, how many red); a month is a calendar month in
  * Europe/Berlin, and as Berlin is always a whole number of hours from UTC, every slice lies within
@@ -16,7 +16,7 @@ export const PRUEF_MINUTEN = 1;
 
 export type Pruefergebnis = { zeitpunkt: number; zustand: "gruen" | "rot" };
 
-/** The checks of one UTC hour of one installation */
+/** The checks of one UTC hour of one service */
 export type Zeitscheibe = { stunde: number; gemessen: number; rot: number };
 
 export type Monat = { jahr: number; monat: number };
@@ -128,7 +128,7 @@ const tagVor = (instant: number, n: number): Tag => {
 
 /**
  * The availability per day of the `anzahl` days up to and including today in Berlin, oldest first,
- * for the bars of the page "Messwerte" (docs/plan.md, "Verfügbarkeit"): like a month, the share of
+ * for the bars of the page "Messwerte": like a month, the share of
  * the minutes measured; as Berlin is a whole number of hours from UTC, every hourly slice lies
  * within one day
  */

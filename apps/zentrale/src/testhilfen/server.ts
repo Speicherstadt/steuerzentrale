@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { TRENNUNG } from "@steuerzentrale/protokoll";
 import type { Server } from "bun";
 import { onTestFinished } from "vitest";
 import { type AppDeps, createApp } from "../app.ts";
@@ -8,15 +7,11 @@ import { testDatenbank } from "../db/test-db.ts";
 import { einrichtungscodeErzeugen } from "../modules/anmeldung/einrichtungscode.ts";
 import { schreiben } from "../modules/audit/index.ts";
 import { betreiberAnlegen, mitgliedEintragen } from "../modules/mitglieder/index.ts";
-import { auslieferung } from "../modules/server/index.ts";
-import { verbindungen } from "../modules/verbindung/verbindungen.ts";
-import { versionen } from "../modules/versionen/index.ts";
-import { TEST_AGENT_URL, testAgentDateien } from "./agent-dateien.ts";
 import { authenticator } from "./authenticator.ts";
 import { type Browser, browserFuer, erfolgreich, SOCKET_HEADER, TEST_URL } from "./browser.ts";
 import { totpCode, totpSchluessel } from "./totp.ts";
 
-export { TEST_AGENT_URL, TEST_URL };
+export { TEST_URL };
 export const PASSWORT = "lang-genug-und-geheim-1";
 
 /** Sets up TOTP for the signed-in account; returns the key of its authenticator app */
@@ -41,20 +36,11 @@ export const passkeyEinrichten = async (b: Browser) => {
   return geraet;
 };
 
-/** No test reaches a real registry; one that asks them gives the stand-in (testhilfen/registry.ts) */
-const ohneNetz = (async () => {
-  throw new Error("no network in tests");
-}) as unknown as typeof fetch;
-
 /** A Zentrale on a fresh test database with Better Auth */
-const kern = (
-  aufraeumen: (fn: () => void) => void = onTestFinished,
-  registry: { fetch: typeof fetch; umleitung?: string } = { fetch: ohneNetz },
-) => {
+const kern = (aufraeumen: (fn: () => void) => void = onTestFinished) => {
   const uhr = { ms: 1_800_000_000_000 };
   const jetzt = () => uhr.ms;
   const datenbank = testDatenbank(undefined, aufraeumen);
-  const agentDateien = testAgentDateien(aufraeumen);
   const log: string[] = [];
   const auth = createAuth({
     schreibDb: datenbank.schreibDb,
@@ -70,20 +56,11 @@ const kern = (
     auth,
     url: TEST_URL,
     schluessel: datenbank.schluessel,
-    agentUrl: TEST_AGENT_URL,
-    auslieferung: auslieferung(agentDateien, TEST_AGENT_URL),
     // a test request names its address; a real one through Bun.serve has its socket's (connection tests)
     socketAdresse: (request, env) =>
       request.headers.get(SOCKET_HEADER) ??
       (env as Server<unknown> | undefined)?.requestIP?.(request)?.address,
-    verbindungen: verbindungen(TRENNUNG.ersetzt),
-    versionen: versionen({
-      db: datenbank.db,
-      schreibDb: datenbank.schreibDb,
-      now: jetzt,
-      log: (zeile) => log.push(zeile),
-      ...registry,
-    }),
+    laeuftSeit: 0,
   };
   const app = createApp(deps);
   return {
@@ -94,7 +71,6 @@ const kern = (
     auth,
     app,
     deps,
-    agentDateien,
     browser: browserFuer(app),
   };
 };
@@ -180,11 +156,8 @@ const personen = (k: Kern) => {
  * A Zentrale on a fresh test database with Better Auth, and people who act over HTTP as a browser
  * would (cookies kept between calls), after Speicherstadt/soll, apps/server/src/test-server.ts
  */
-export const testServer = (
-  aufraeumen?: (fn: () => void) => void,
-  registry?: { fetch: typeof fetch; umleitung?: string },
-) => {
-  const k = kern(aufraeumen, registry);
+export const testServer = (aufraeumen?: (fn: () => void) => void) => {
+  const k = kern(aufraeumen);
   return {
     ...k,
     ...personen(k),

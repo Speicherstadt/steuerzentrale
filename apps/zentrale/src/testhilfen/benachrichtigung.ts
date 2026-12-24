@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { SchreibDb } from "../db/oeffnen.ts";
 import { schreiben } from "../modules/audit/index.ts";
+import { ergebnisAnnehmen } from "../modules/aussen/pruefen.ts";
+import { befundeFortschreiben } from "../modules/befunde/index.ts";
 import {
   einstellungenSetzen,
   empfaengerAnlegen,
@@ -14,10 +16,10 @@ import { ntfySenden } from "../modules/benachrichtigung/ntfy.ts";
 import type { WebhookDeps } from "../modules/benachrichtigung/oeffentlich.ts";
 import { mailSenden } from "../modules/benachrichtigung/smtp.ts";
 import { webhookSenden } from "../modules/benachrichtigung/webhook.ts";
-import { bewertungsUmgebung } from "./bewertung.ts";
+import { dienstEinfuegen, zweiBetreiber } from "./betrieb.ts";
 
 /*
- * For the tests of notifications (Z-703): the operators of the rating tests with a clock that the
+ * For the tests of notifications (Z-703): two operators with a clock that the
  * test moves, the real SMTP client, webhook and ntfy sender pointed at stand-ins on localhost (plain SMTP,
  * http, any address: what production refuses, the tests of webhook.ts prove), and one run of the
  * loop as `lauf`.
@@ -39,7 +41,7 @@ export const versandImTest = (): Versand => ({
 });
 
 export const benachrichtigungsUmgebung = (versand: Versand = versandImTest()) => {
-  const offen = bewertungsUmgebung();
+  const offen = zweiBetreiber();
   const uhr = { ms: T0 };
   const deps = {
     db: offen.db,
@@ -71,6 +73,28 @@ export const benachrichtigungsUmgebung = (versand: Versand = versandImTest()) =>
   };
 };
 
+/**
+ * A service `d1` ("Wiki") of b1 and of b2, and one check of both from outside a minute, with the
+ * findings and the loop of the notifications after it
+ */
+export const mitDienst = (u: ReturnType<typeof benachrichtigungsUmgebung>) => {
+  const deps = { ...u.deps, laeuftSeit: 0, log: () => {} };
+  const wer = ["b1", "b2"].map((betreiberId) => ({ betreiberId, dienstId: "d1" }));
+  for (const d of wer)
+    dienstEinfuegen(u.schreibDb, d.betreiberId, d.dienstId, { name: "Wiki", angelegtAm: T0 });
+  return async (status: number) => {
+    const probe = {
+      dns: { ok: true as const, a: [], aaaa: [] },
+      tls: { ok: true as const, gueltigBis: T0 + 90 * 86_400_000 },
+      http: { ok: true as const, status, ms: 1 },
+    };
+    for (const d of wer) ergebnisAnnehmen(u.deps, d, probe, u.uhr.ms);
+    befundeFortschreiben(deps);
+    await u.lauf();
+    u.uhr.ms += 60_000;
+  };
+};
+
 /** Mail settings for the stand-in on `port`, without a user */
 export const smtpBei = (port: number): NeueEinstellungen["smtp"] => ({
   host: "127.0.0.1",
@@ -97,7 +121,7 @@ export const ereignisSchreiben = (
         zeitpunkt: e.zeitpunkt,
         art: e.art,
         schwere: e.schwere,
-        ziel: e.ziel ?? "server:s1",
+        ziel: e.ziel ?? "dienst:d1",
         text: e.text ?? `${e.art} auf s1`,
       }),
   );

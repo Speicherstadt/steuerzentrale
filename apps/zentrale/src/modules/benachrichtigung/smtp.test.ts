@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { mailInhalt, smtpNachbau } from "../../testhilfen/smtp.ts";
-import { pforteTls } from "../../testhilfen/tls.ts";
+import { testTls } from "../../testhilfen/tls.ts";
 import { type Mail, mailSenden, mailText, type SmtpZugang } from "./smtp.ts";
 
 /*
@@ -57,7 +57,7 @@ describe("mailSenden", () => {
   });
 
   it("upgrades with STARTTLS, signs in only then, and keeps the password out of everything", async () => {
-    const tls = await pforteTls();
+    const tls = await testTls();
     const n = await nachbau({
       tls: { zertifikat: tls.zertifikat, schluessel: tls.schluessel },
       benutzer: { name: "zentrale", passwort: PASSWORT },
@@ -78,7 +78,7 @@ describe("mailSenden", () => {
   });
 
   it("refuses a server whose certificate does not name the host", async () => {
-    const tls = await pforteTls();
+    const tls = await testTls();
     const n = await nachbau({ tls: { zertifikat: tls.zertifikat, schluessel: tls.schluessel } });
     const z = zugang(n.port, { host: "127.0.0.2", sicherheit: "starttls" });
     const r = await mailSenden(z, MAIL, { zeitlimitMs: 5000, ca: tls.ca });

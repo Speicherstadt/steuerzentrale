@@ -7,13 +7,7 @@
   "include": ["src"],
   "references": [
     {
-      "path": "../../packages/manifest"
-    },
-    {
       "path": "../../packages/planung"
-    },
-    {
-      "path": "../../packages/protokoll"
     }
   ]
 }

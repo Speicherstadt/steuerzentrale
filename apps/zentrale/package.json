@@ -10,19 +10,17 @@
   },
   "dependencies": {
     "@better-auth/passkey": "1.7.26",
-    "@peculiar/x509": "1.14.3",
     "@speicherstadt/auth-baseline": "https://github.com/Speicherstadt/bausteine/releases/download/auth-baseline-v0.2.12/auth-baseline.tgz",
     "@speicherstadt/auth-security": "https://github.com/Speicherstadt/bausteine/releases/download/auth-security-v0.2.11/auth-security.tgz",
     "@speicherstadt/mail": "https://github.com/Speicherstadt/bausteine/releases/download/mail-v0.2.13/mail.tgz",
-    "@steuerzentrale/manifest": "workspace:*",
     "@steuerzentrale/planung": "workspace:*",
-    "@steuerzentrale/protokoll": "workspace:*",
     "better-auth": "1.7.26",
     "drizzle-orm": "0.45.4",
     "hono": "4.13.26",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@peculiar/x509": "1.14.3",
     "drizzle-kit": "0.31.11"
   }
 }

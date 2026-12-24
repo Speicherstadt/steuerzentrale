@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { auditLog, benachrichtigungEinstellungen, empfaenger } from "../db/schema.ts";
 import { versandImTest } from "../testhilfen/benachrichtigung.ts";
-import { dateiInhalt } from "../testhilfen/installationen.ts";
+import { dateiInhalt } from "../testhilfen/betrieb.ts";
 import { type TestServer, testServer } from "../testhilfen/server.ts";
 import { webhookEmpfaenger } from "../testhilfen/webhook.ts";
 

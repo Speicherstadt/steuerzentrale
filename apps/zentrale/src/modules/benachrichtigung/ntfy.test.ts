@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { ntfyServer } from "../../testhilfen/ntfy.ts";
-import { istOeffentlicheAdresse } from "../dns/plan.ts";
+import { istOeffentlicheAdresse } from "../aussen/oeffentlich.ts";
 import { ntfyNachricht, ntfySenden, ntfyThema } from "./ntfy.ts";
 import type { WebhookDeps } from "./oeffentlich.ts";
 
