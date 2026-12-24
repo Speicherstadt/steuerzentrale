@@ -628,7 +628,7 @@ jobs:
           vm() { sudo incus exec "$VM" -- "$@"; }
           a="$RUNNER_TEMP/release-kandidat"
           # 1. packages
-          vm sh -c 'apt-get update -q && apt-get install -y -q podman curl ca-certificates minisign jq'
+          vm sh -c 'apt-get update -q && apt-get install -y -q podman uidmap dbus-user-session curl ca-certificates minisign jq'
           # (test) the runner's registry over HTTP, the hosts on this VM
           printf '[[registry]]\nlocation = "%s:5000"\ninsecure = true\n' "$BRUECKE" > "$RUNNER_TEMP/registry.conf"
           sudo incus file push --create-dirs "$RUNNER_TEMP/registry.conf" "$VM/etc/containers/registries.conf.d/sz-test-registry.conf"
@@ -654,7 +654,7 @@ jobs:
           vm sh -c 'chown -R sz-zentrale: /home/sz-zentrale && chmod 600 /home/sz-zentrale/steuerzentrale.env'
           als='als() ( u="$1"; shift; uid="$(id -u "$u")"; cd / && runuser -u "$u" -- env -i HOME="$(getent passwd "$u" | cut -d: -f6)" XDG_RUNTIME_DIR="/run/user/$uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" PATH=/usr/local/bin:/usr/bin:/bin "$@"; )'
           echo "ALS=$als" >> "$GITHUB_ENV"
-          vm bash -c "$als; head -c 32 /dev/urandom | base64 | als sz-zentrale podman secret create steuerzentrale-secret-key -"
+          vm bash -c "$als; head -c 32 /dev/urandom | base64 > /root/steuerzentrale-schluessel; cat /root/steuerzentrale-schluessel | als sz-zentrale podman secret create steuerzentrale-secret-key -"
           # 5. start, /health on loopback
           vm bash -c "$als; als sz-zentrale systemctl --user daemon-reload && als sz-zentrale systemctl --user start steuerzentrale"
           vm sh -c 'for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8300/health && exit 0; sleep 2; done; exit 1'

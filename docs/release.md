@@ -59,8 +59,8 @@ als Vorabversion markiert.
 
 Wer einen Release testen will, bevor der Release-Schlüssel da ist, startet **Actions → CI → Run workflow**
 und nimmt das Artefakt `release-kandidat` dieses Laufs: Es ist mit dem öffentlichen Test-Schlüssel signiert und lässt
-sich nur mit `install.sh --testmodus` einrichten, wie in [Installation](installation.md) am Ende
-beschrieben.
+sich nur mit `install.sh --testmodus` einrichten
+([Einen Release-Kandidaten testen](installation.md#einen-release-kandidaten-testen)).
 
 ## Demo und Bilder
 

@@ -57,8 +57,11 @@ als() (
 ## 1. Pakete
 
 ```sh
-apt-get update && apt-get install -y podman curl ca-certificates minisign
+apt-get update && apt-get install -y podman uidmap dbus-user-session curl ca-certificates minisign
 ```
+
+`uidmap` und `dbus-user-session` braucht Podman ohne Root. Eine Minimalinstallation bringt sie nicht mit, weil sie nur
+empfohlene Pakete von Podman sind.
 
 Podman 4.9 ist das Minimum (Ubuntu 24.04 bringt es mit, Debian 13 eine neuere Version).
 
@@ -105,7 +108,7 @@ Podman-Secret auf dem Server und eine Kopie **offline** beim Betreiber, getrennt
 
 ```sh
 head -c 32 /dev/urandom | base64 > /root/steuerzentrale-schluessel   # offline sichern, dann löschen
-als sz-zentrale podman secret create steuerzentrale-secret-key - < /root/steuerzentrale-schluessel
+cat /root/steuerzentrale-schluessel | als sz-zentrale podman secret create steuerzentrale-secret-key -
 ```
 
 Die Adressen stehen in einer Datei neben der Unit:
@@ -208,6 +211,9 @@ ingress:
 weil `zentrale.example.de` auf Cloudflare zeigt und keine ACME-Prüfung den Server erreicht; die
 Verbindung geht nur über Loopback, daher `noTLSVerify` (Cloudflare-Doku „Origin parameters“).
 
+Dieser Weg gilt ab 0.1.0-rc.6: Ältere Versionen kennen `pforte --tunnel` nicht und übergehen die beiden
+Variablen ohne Meldung.
+
 Die Zentrale prüft das Token von Access selbst. Team-Name (der Teil vor `.cloudflareaccess.com`) und
 AUD-Tag kommen in die Datei neben der Unit, danach startet die Zentrale neu:
 
@@ -289,3 +295,41 @@ durch. Er weicht nur hier ab:
 Der Kandidat liegt als Workflow-Artefakt `release-kandidat` vor: Image als OCI-Archiv, Quadlet-Unit,
 Digest und Agent-Dateien, jeweils mit `SHA256SUMS` und Signatur des Test-Schlüssels. Er ist nur zum
 Testen: Kein Server außerhalb der CI nimmt den Test-Schlüssel ohne `--testmodus`.
+
+## Einen Release-Kandidaten testen
+
+Der Kandidat lässt sich auf einem eigenen Testserver nach dieser Anleitung einrichten. Den Test-Schlüssel kennt jeder,
+deshalb gehören weder Kunden noch echte Daten auf diesen Server. Das Artefakt gibt es 14 Tage lang, die Nummer des
+Laufs steht in seiner Adresse unter **Actions → CI**:
+
+```sh
+gh run download <nummer> --repo Speicherstadt/steuerzentrale --name release-kandidat --dir release-kandidat
+```
+
+Den Ordner als `/root/release-kandidat` auf den Server legen. Anders als oben sind nur diese Schritte:
+
+**Schritt 3:** Die Agent-Dateien kommen aus dem Artefakt, geprüft mit der `minisign.pub`, die dabeiliegt:
+
+```sh
+cd /root/release-kandidat && minisign -Vm SHA256SUMS -p minisign.pub && sha256sum -c SHA256SUMS
+cp -r agent-dateien /home/sz-zentrale/ && cd /home/sz-zentrale/agent-dateien
+minisign -Vm SHA256SUMS -p minisign.pub && sha256sum -c SHA256SUMS
+chmod -R a+rX /home/sz-zentrale/agent-dateien
+```
+
+**Schritt 4:** Das Image in der Unit des Artefakts liegt nicht auf ghcr.io, es kommt aus dem Archiv. Nach dem Schlüssel
+und den Adressen:
+
+```sh
+install -o sz-zentrale -m 0600 /root/release-kandidat/steuerzentrale-image.tar /home/sz-zentrale/
+id="$(als sz-zentrale podman pull -q oci-archive:/home/sz-zentrale/steuerzentrale-image.tar)"
+als sz-zentrale podman tag "$id" localhost/steuerzentrale:kandidat
+rm /home/sz-zentrale/steuerzentrale-image.tar
+sed -i 's|^Image=.*|Image=localhost/steuerzentrale:kandidat\nPull=never|' \
+  /root/release-kandidat/quadlet/steuerzentrale.container
+install -D -m 0644 /root/release-kandidat/quadlet/steuerzentrale.container \
+  /home/sz-zentrale/.config/containers/systemd/steuerzentrale.container
+chown -R sz-zentrale: /home/sz-zentrale && chmod 600 /home/sz-zentrale/steuerzentrale.env
+```
+
+**Schritt 8:** An den angezeigten Befehl kommt am Ende ` --testmodus`, sonst lehnt `install.sh` den Test-Schlüssel ab.
