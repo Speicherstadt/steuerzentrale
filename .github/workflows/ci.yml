@@ -677,6 +677,8 @@ jobs:
           test -s "$ca"
           echo "$VM_IP $UI_HOST $AGENT_HOST" | sudo tee -a /etc/hosts
           export NODE_EXTRA_CA_CERTS="$ca"
+          # again until it works: with the VM's clock a moment ahead, the new certificate is "not yet valid" here
+          for i in $(seq 1 30); do curl -fsS --cacert "$ca" "https://$UI_HOST/health" && break; sleep 2; done
           curl -fsS --cacert "$ca" "https://$UI_HOST/health"
           # the interface is served by the image, and agent.<domain> opens only the agent's paths
           curl -fsS --cacert "$ca" "https://$UI_HOST/erster-inhaber" | grep -qi '<!doctype html>'
