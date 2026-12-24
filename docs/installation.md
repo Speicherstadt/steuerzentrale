@@ -11,7 +11,7 @@ description: >-
 Diese Seite richtet die Steuerzentrale im **Ein-Server-Betrieb** ein: Zentrale, Pforte und Agent
 laufen auf demselben Server, der danach auch Apps aufnehmen kann. Die CI geht genau diese Schritte
 mit jedem Release-Kandidaten in einer Incus-VM durch (Job `release-kandidat`); was der Test anders
-macht, steht am Ende.
+macht, steht [unten](#was-der-test-in-der-ci-anders-macht).
 
 Was ein Release enthält:
 
@@ -299,8 +299,9 @@ Testen: Kein Server außerhalb der CI nimmt den Test-Schlüssel ohne `--testmodu
 ## Einen Release-Kandidaten testen
 
 Der Kandidat lässt sich auf einem eigenen Testserver nach dieser Anleitung einrichten. Den Test-Schlüssel kennt jeder,
-deshalb gehören weder Kunden noch echte Daten auf diesen Server. Das Artefakt gibt es 14 Tage lang, die Nummer des
-Laufs steht in seiner Adresse unter **Actions → CI**:
+deshalb gehören weder Kunden noch echte Daten auf diesen Server. Das Artefakt hat nur ein
+Lauf, der von Hand gestartet wurde (**Actions → CI → Run workflow**) oder zu einem Tag gehört (**Actions → Release**), und
+nur 14 Tage lang. Die Nummer des Laufs steht in seiner Adresse:
 
 ```sh
 gh run download <nummer> --repo Speicherstadt/steuerzentrale --name release-kandidat --dir release-kandidat
@@ -318,18 +319,19 @@ chmod -R a+rX /home/sz-zentrale/agent-dateien
 ```
 
 **Schritt 4:** Das Image in der Unit des Artefakts liegt nicht auf ghcr.io, es kommt aus dem Archiv. Nach dem Schlüssel
-und den Adressen:
+und den Adressen kommt zuerst die Unit, dann das Image. Ein `chown -R` nach dem Laden ändert die Besitzer im Image, und
+die Zentrale kann ihre Daten nicht schreiben.
 
 ```sh
-install -o sz-zentrale -m 0600 /root/release-kandidat/steuerzentrale-image.tar /home/sz-zentrale/
-id="$(als sz-zentrale podman pull -q oci-archive:/home/sz-zentrale/steuerzentrale-image.tar)"
-als sz-zentrale podman tag "$id" localhost/steuerzentrale:kandidat
-rm /home/sz-zentrale/steuerzentrale-image.tar
 sed -i 's|^Image=.*|Image=localhost/steuerzentrale:kandidat\nPull=never|' \
   /root/release-kandidat/quadlet/steuerzentrale.container
 install -D -m 0644 /root/release-kandidat/quadlet/steuerzentrale.container \
   /home/sz-zentrale/.config/containers/systemd/steuerzentrale.container
 chown -R sz-zentrale: /home/sz-zentrale && chmod 600 /home/sz-zentrale/steuerzentrale.env
+install -o sz-zentrale -m 0600 /root/release-kandidat/steuerzentrale-image.tar /home/sz-zentrale/
+id="$(als sz-zentrale podman pull -q oci-archive:/home/sz-zentrale/steuerzentrale-image.tar)"
+als sz-zentrale podman tag "$id" localhost/steuerzentrale:kandidat
+rm /home/sz-zentrale/steuerzentrale-image.tar
 ```
 
 **Schritt 8:** An den angezeigten Befehl kommt am Ende ` --testmodus`, sonst lehnt `install.sh` den Test-Schlüssel ab.
