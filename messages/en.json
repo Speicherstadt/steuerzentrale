@@ -270,7 +270,6 @@
   "grund_zertifikat": "Invalid certificate: {fehler}",
   "grund_health": "Answers with HTTP {status}",
   "grund_keine_pruefung": "Not checked for 3 minutes",
-  "uebersicht_befunde": "What needs you",
   "uebersicht_seit": "since {zeit}",
   "server_leer": "No server yet.",
   "server_gemeldet": "Last report",
@@ -295,5 +294,12 @@
   "audit_spalte_wer": "Who",
   "audit_spalte_ziel": "Target",
   "audit_spalte_grund": "What",
-  "einst_nav_server_text": "who reports instances"
+  "einst_nav_server_text": "who reports instances",
+  "urteil_gestoert": "{n} services are down right now",
+  "urteil_gestoert_eins": "1 service is down right now",
+  "urteil_ungeprueft": "{n} services are not checked",
+  "urteil_ungeprueft_eins": "1 service is not checked",
+  "urteil_leer": "Nothing to watch yet",
+  "ereignis_behoben": "Fixed",
+  "anm_zurueck": "Back"
 }

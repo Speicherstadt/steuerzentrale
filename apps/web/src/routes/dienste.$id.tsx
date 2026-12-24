@@ -73,31 +73,44 @@ const Monate = (props: { id: string }) => {
     const a = antwort();
     return a.ok ? a.daten.filter((v) => v.gemessen > 0) : [];
   };
+  const fehler = () => {
+    const a = antwort();
+    return a.ok ? "" : fehlerText(a);
+  };
   return (
     <Karte class="overflow-hidden">
       <KartenKopf titel={m.dienst_verfuegbarkeit()} text={m.dienst_verfuegbarkeit_text()} />
       <div class="border-t">
         <Loading fallback={<p class="p-5 text-muted-foreground">{m.liste_laedt()}</p>}>
-          <Tabelle
-            name={m.dienst_verfuegbarkeit()}
-            rahmen={false}
-            minBreite={280}
-            leer={m.dienst_noch_nicht_geprueft()}
-            anzahl={monate().length}
-            spalten={[
-              { name: m.dienst_monat() },
-              { name: m.dienst_verfuegbarkeit(), class: "text-right" },
-            ]}
+          <Show
+            when={antwort().ok}
+            fallback={
+              <div class="p-5">
+                <Fehler text={fehler()} />
+              </div>
+            }
           >
-            <For each={monate()}>
-              {(v) => (
-                <Reihe>
-                  <td>{monat(v)}</td>
-                  <td class="text-right tabular-nums">{verfuegbarText(v)}</td>
-                </Reihe>
-              )}
-            </For>
-          </Tabelle>
+            <Tabelle
+              name={m.dienst_verfuegbarkeit()}
+              rahmen={false}
+              minBreite={280}
+              leer={m.dienst_noch_nicht_geprueft()}
+              anzahl={monate().length}
+              spalten={[
+                { name: m.dienst_monat() },
+                { name: m.dienst_verfuegbarkeit(), class: "text-right" },
+              ]}
+            >
+              <For each={monate()}>
+                {(v) => (
+                  <Reihe>
+                    <td>{monat(v)}</td>
+                    <td class="text-right tabular-nums">{verfuegbarText(v)}</td>
+                  </Reihe>
+                )}
+              </For>
+            </Tabelle>
+          </Show>
         </Loading>
       </div>
     </Karte>

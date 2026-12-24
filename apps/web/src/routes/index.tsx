@@ -1,8 +1,15 @@
 import { Button, Icon, m } from "@steuerzentrale/ui";
-import { CircleAlert, CircleCheck, Plus } from "@steuerzentrale/ui/icons";
+import {
+  CircleAlert,
+  CircleCheck,
+  CircleHelp,
+  type IconNode,
+  Plus,
+  TriangleAlert,
+} from "@steuerzentrale/ui/icons";
 import { createFileRoute } from "@tanstack/solid-router";
 import { createMemo, createSignal, For, Loading, onSettled, refresh, Show } from "solid-js";
-import { befundeGeordnet } from "../daten/dienste.ts";
+import { befundeGeordnet, type Lage, lage } from "../daten/dienste.ts";
 import { type OffenerBefund, type Uebersicht, zentrale } from "../daten/zentrale.ts";
 import { uhrzeit, zeitpunkt } from "../format/zeit.ts";
 import { Fehler, fehlerText } from "../seiten/anmeldung-teile.tsx";
@@ -10,7 +17,7 @@ import { DienstDialog } from "../seiten/dienst-dialoge.tsx";
 import { DiensteTabelle } from "../seiten/dienste.tsx";
 import { inhaberRecht } from "../seiten/recht.tsx";
 import { ServerTabelle } from "../seiten/server.tsx";
-import { Karte, KartenInhalt, KartenKopf } from "../teile/karte.tsx";
+import { Karte } from "../teile/karte.tsx";
 import { SchwereSymbol } from "../teile/listen.tsx";
 import { ZuDienst, ZuServern } from "../teile/verweise.tsx";
 
@@ -21,28 +28,42 @@ import { ZuDienst, ZuServern } from "../teile/verweise.tsx";
 
 const AUFFRISCHEN_MS = 60_000;
 
-const Urteil = (props: { n: number }) => (
-  <div class="flex items-start gap-4">
-    <Show
-      when={props.n > 0}
-      fallback={<Icon icon={CircleCheck} size={34} class="mt-0.5 shrink-0 text-ok" />}
-    >
-      <Icon icon={CircleAlert} size={34} class="mt-0.5 shrink-0 text-destructive" />
-    </Show>
-    <div class="grid gap-1">
-      <h2 class="text-2xl font-semibold tracking-tight lg:text-[1.75rem]">
-        {props.n === 0
-          ? m.uebersicht_urteil_nichts()
-          : props.n === 1
-            ? m.uebersicht_urteil_eins()
-            : m.uebersicht_urteil({ n: props.n })}
-      </h2>
-      <p class="text-muted-foreground">
-        {m.uebersicht_stand({ zeit: uhrzeit(zentrale().jetzt()) })}
-      </p>
+const URTEIL: Record<Lage["art"], { icon: IconNode; farbe: string }> = {
+  befunde: { icon: TriangleAlert, farbe: "text-warn" },
+  gestoert: { icon: CircleAlert, farbe: "text-destructive" },
+  ungeprueft: { icon: CircleHelp, farbe: "text-muted-foreground" },
+  leer: { icon: CircleHelp, farbe: "text-muted-foreground" },
+  gut: { icon: CircleCheck, farbe: "text-ok" },
+};
+
+const urteilText = (l: Lage): string => {
+  if (l.art === "gut") return m.uebersicht_urteil_nichts();
+  if (l.art === "leer") return m.urteil_leer();
+  if (l.art === "gestoert")
+    return l.n === 1 ? m.urteil_gestoert_eins() : m.urteil_gestoert({ n: l.n });
+  if (l.art === "ungeprueft")
+    return l.n === 1 ? m.urteil_ungeprueft_eins() : m.urteil_ungeprueft({ n: l.n });
+  return l.n === 1 ? m.uebersicht_urteil_eins() : m.uebersicht_urteil({ n: l.n });
+};
+
+const Urteil = (props: { u: Uebersicht; gelesenAm: number }) => {
+  const l = () => lage(props.u);
+  const zeichen = () => {
+    const jetzt = l();
+    return URTEIL[jetzt.art === "befunde" && jetzt.fehler ? "gestoert" : jetzt.art];
+  };
+  return (
+    <div class="flex items-start gap-4">
+      <Icon icon={zeichen().icon} size={34} class={`mt-0.5 shrink-0 ${zeichen().farbe}`} />
+      <div class="grid gap-1">
+        <h2 class="text-2xl font-semibold tracking-tight lg:text-[1.75rem]">{urteilText(l())}</h2>
+        <p class="text-muted-foreground">
+          {m.uebersicht_stand({ zeit: uhrzeit(props.gelesenAm) })}
+        </p>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const Befund = (props: { b: OffenerBefund }) => {
   const id = () => props.b.ziel.slice(props.b.ziel.indexOf(":") + 1);
@@ -67,19 +88,23 @@ const Befund = (props: { b: OffenerBefund }) => {
 const Befunde = (props: { befunde: OffenerBefund[] }) => (
   <Show when={props.befunde.length > 0}>
     <Karte>
-      <KartenKopf titel={m.uebersicht_befunde()} />
-      <KartenInhalt>
-        <ul class="divide-y">
-          <For each={befundeGeordnet(props.befunde)}>{(b) => <Befund b={b} />}</For>
-        </ul>
-      </KartenInhalt>
+      <ul class="divide-y px-5 py-2">
+        <For each={befundeGeordnet(props.befunde)} keyed={(b) => `${b.ziel} ${b.art} ${b.merkmal}`}>
+          {(b) => <Befund b={b()} />}
+        </For>
+      </ul>
     </Karte>
   </Show>
 );
 
-const Inhalt = (props: { u: Uebersicht; darf: boolean; neu: () => void }) => (
+/** The servers come with the data, after the router looked for the anchor of a link to them */
+const zumAnker = (el: HTMLElement) => {
+  if (location.hash.endsWith("#server")) queueMicrotask(() => el.scrollIntoView());
+};
+
+const Inhalt = (props: { u: Uebersicht; gelesenAm: number; darf: boolean; neu: () => void }) => (
   <>
-    <Urteil n={props.u.befunde.length} />
+    <Urteil u={props.u} gelesenAm={props.gelesenAm} />
     <Befunde befunde={props.u.befunde} />
     <section class="grid gap-3">
       <div class="flex flex-wrap items-end justify-between gap-3">
@@ -94,7 +119,7 @@ const Inhalt = (props: { u: Uebersicht; darf: boolean; neu: () => void }) => (
       <DiensteTabelle u={props.u} />
     </section>
     <Show when={props.u.quellen.length > 0}>
-      <section class="grid gap-3">
+      <section id="server" class="grid scroll-mt-20 gap-3" ref={zumAnker}>
         <h2 class="text-base font-semibold">{m.nav_server()}</h2>
         <ServerTabelle quellen={props.u.quellen} />
       </section>
@@ -103,7 +128,10 @@ const Inhalt = (props: { u: Uebersicht; darf: boolean; neu: () => void }) => (
 );
 
 const Seite = () => {
-  const antwort = createMemo(() => zentrale().uebersicht());
+  const antwort = createMemo(async () => {
+    const a = await zentrale().uebersicht();
+    return { ...a, gelesenAm: zentrale().jetzt() };
+  });
   const darf = inhaberRecht();
   const [neu, setNeu] = createSignal(false);
   onSettled(() => {
@@ -114,7 +142,7 @@ const Seite = () => {
   });
   const daten = () => {
     const a = antwort();
-    return a.ok ? a.daten : undefined;
+    return a.ok ? a : undefined;
   };
   const fehler = () => {
     const a = antwort();
@@ -126,7 +154,14 @@ const Seite = () => {
       <Loading fallback={<p class="text-muted-foreground">{m.uebersicht_laden()}</p>}>
         <Fehler text={fehler()} />
         <Show when={daten()}>
-          {(u) => <Inhalt u={u()} darf={darf()} neu={() => setNeu(true)} />}
+          {(a) => (
+            <Inhalt
+              u={a().daten}
+              gelesenAm={a().gelesenAm}
+              darf={darf()}
+              neu={() => setNeu(true)}
+            />
+          )}
         </Show>
       </Loading>
       <DienstDialog

@@ -15,7 +15,7 @@ test.describe("the overview", { tag: "@phone" }, () => {
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: /^(Alles läuft|1 Ding braucht dich|\d+ Dinge brauchen dich)$/,
+        name: /^(Alles läuft|Noch nichts zu beobachten|\d+ (Ding|Dinge|Dienst|Dienste) .+)$/,
       }),
     ).toBeVisible();
   });
@@ -25,7 +25,10 @@ test.describe("the overview", { tag: "@phone" }, () => {
   }) => {
     const { server, instanz } = await serverMeldet(page.request);
     await page.goto("/");
-    const zeile = page.getByRole("region", { name: "Server" }).getByRole("row", { name: server });
+    const zeile = page
+      .locator("#server")
+      .locator("tr, li")
+      .filter({ hasText: server, visible: true });
     await expect(zeile).toContainText("Bitte prüfen");
     await expect(zeile).toContainText("Platte: 91 % belegt");
     await page.getByRole("link", { name: instanz }).filter({ visible: true }).click();

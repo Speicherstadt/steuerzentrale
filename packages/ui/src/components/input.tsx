@@ -14,7 +14,7 @@ export type InputProps = JSX.InputHTMLAttributes<HTMLInputElement> & {
 export const Input = (props: InputProps) => {
   const id = createUniqueId();
   return (
-    <div class="grid gap-1.5">
+    <div class="grid content-start gap-1.5">
       <label for={id} class="text-xs font-medium">
         {props.label}
       </label>

@@ -93,18 +93,18 @@ export const DiensteTabelle = (props: { u: Uebersicht }) => {
       anzahl={dienste().length}
       liste={() => (
         <Liste name={m.dienste_titel()}>
-          <For each={dienste()}>
+          <For each={dienste()} keyed={(d) => d.id}>
             {(d) => (
               <Eintrag
                 name={
-                  <ZuDienst id={d.id} class={EintragVerweis}>
-                    {d.name}
+                  <ZuDienst id={d().id} class={EintragVerweis}>
+                    {d().name}
                   </ZuDienst>
                 }
-                badge={<DienstZeichen d={d} q={quelleVon(props.u, d)} />}
+                badge={<DienstZeichen d={d()} q={quelleVon(props.u, d())} />}
                 angaben={[
-                  { name: m.dienst_version(), wert: d.meldung?.version ?? "–" },
-                  { name: m.dienst_backup(), wert: sicherungText(d) },
+                  { name: m.dienst_version(), wert: d().meldung?.version ?? "–" },
+                  { name: m.dienst_backup(), wert: sicherungText(d()) },
                 ]}
               />
             )}
@@ -112,7 +112,9 @@ export const DiensteTabelle = (props: { u: Uebersicht }) => {
         </Liste>
       )}
     >
-      <For each={dienste()}>{(d) => <Zeile d={d} q={quelleVon(props.u, d)} />}</For>
+      <For each={dienste()} keyed={(d) => d.id}>
+        {(d) => <Zeile d={d()} q={quelleVon(props.u, d())} />}
+      </For>
     </Tabelle>
   );
 };

@@ -270,7 +270,6 @@
   "grund_zertifikat": "Zertifikat ungültig: {fehler}",
   "grund_health": "Antwortet mit HTTP {status}",
   "grund_keine_pruefung": "Seit 3 Minuten nicht geprüft",
-  "uebersicht_befunde": "Was braucht dich",
   "uebersicht_seit": "seit {zeit}",
   "server_leer": "Noch kein Server.",
   "server_gemeldet": "Letzte Meldung",
@@ -295,5 +294,12 @@
   "audit_spalte_wer": "Wer",
   "audit_spalte_ziel": "Ziel",
   "audit_spalte_grund": "Was",
-  "einst_nav_server_text": "wer seine Instanzen meldet"
+  "einst_nav_server_text": "wer seine Instanzen meldet",
+  "urteil_gestoert": "{n} Dienste sind gerade gestört",
+  "urteil_gestoert_eins": "1 Dienst ist gerade gestört",
+  "urteil_ungeprueft": "{n} Dienste sind nicht geprüft",
+  "urteil_ungeprueft_eins": "1 Dienst ist nicht geprüft",
+  "urteil_leer": "Noch nichts zu beobachten",
+  "ereignis_behoben": "Behoben",
+  "anm_zurueck": "Zurück"
 }

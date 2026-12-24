@@ -61,7 +61,7 @@ export const Seitenweise = <T,>(props: {
   return (
     <Loading fallback={<p class="text-muted-foreground">{props.ladenText}</p>}>
       <Fehler text={fehler()} />
-      {props.zeigen(eintraege)}
+      <Show when={erste().ok}>{props.zeigen(eintraege)}</Show>
       <Show when={weiter()}>
         <div>
           <Button variant="outline" size="sm" onClick={() => void mehr()} disabled={laedt()}>

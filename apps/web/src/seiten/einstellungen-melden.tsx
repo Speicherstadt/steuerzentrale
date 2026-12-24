@@ -1,5 +1,5 @@
 import { m } from "@steuerzentrale/ui";
-import { createMemo, createSignal, For, Loading, refresh, Show } from "solid-js";
+import { createMemo, For, Loading, refresh, Show } from "solid-js";
 import { benachrichtigungsQuelle, type Zustellung } from "../daten/benachrichtigungen.ts";
 import { zentrale } from "../daten/zentrale.ts";
 import { zeitpunkt } from "../format/zeit.ts";
@@ -65,22 +65,14 @@ const Zustellungen = (props: { liste: Zustellung[] }) => (
 
 export const Benachrichtigungen = () => {
   const antwort = createMemo(() => benachrichtigungsQuelle().lesen());
-  const [hinweis, setHinweis] = createSignal("");
   const gelesen = () => {
     const a = antwort();
     return a.ok ? a.daten : undefined;
-  };
-  const geaendert = (text: string) => {
-    setHinweis(text);
-    refresh(antwort);
   };
   return (
     <Loading fallback={<p class="text-muted-foreground">{m.liste_laedt()}</p>}>
       <div class="grid gap-4">
         <Fehler text={fehlerText(antwort())} />
-        <p role="status" class="text-xs text-muted-foreground">
-          {hinweis()}
-        </p>
         <Show when={gelesen()}>
           {(b) => (
             <>
@@ -98,7 +90,7 @@ export const Benachrichtigungen = () => {
               <Karte>
                 <KartenKopf titel={m.melden_empfaenger()} text={m.melden_empfaenger_text()} />
                 <KartenInhalt>
-                  <EmpfaengerListe liste={b().empfaenger} geaendert={geaendert} />
+                  <EmpfaengerListe liste={b().empfaenger} geaendert={() => refresh(antwort)} />
                 </KartenInhalt>
               </Karte>
               <Karte class="overflow-hidden">

@@ -51,6 +51,31 @@ export const geordnet = (u: Uebersicht): Dienst[] =>
     .sort((a, b) => a.rang - b.rang || a.n - b.n)
     .map(({ d }) => d);
 
+export type Lage =
+  | { art: "befunde"; n: number; fehler: boolean }
+  | { art: "gestoert"; n: number }
+  | { art: "ungeprueft"; n: number }
+  | { art: "leer" }
+  | { art: "gut" };
+
+/**
+ * What the overview says first: the findings; without one what is down (too short for a finding) or
+ * not checked. Only services that were checked and run are good.
+ */
+export const lage = (u: Uebersicht): Lage => {
+  if (u.befunde.length > 0)
+    return {
+      art: "befunde",
+      n: u.befunde.length,
+      fehler: u.befunde.some((b) => b.schwere === "fehler"),
+    };
+  const stufen = u.dienste.map((d) => stufe(d, quelleVon(u, d)));
+  const zahl = (s: Stufe) => stufen.filter((x) => x === s).length;
+  if (zahl("gestoert") > 0) return { art: "gestoert", n: zahl("gestoert") };
+  if (zahl("unbekannt") > 0) return { art: "ungeprueft", n: zahl("unbekannt") };
+  return { art: stufen.length > 0 ? "gut" : "leer" };
+};
+
 const SCHWERE = { fehler: 0, warn: 1, info: 2 };
 
 /** Faults first, then what is open longest */

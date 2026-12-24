@@ -1,11 +1,12 @@
 import { getLocale, type Locale, locales, m, setLocale } from "@steuerzentrale/ui";
-import { createMemo, createUniqueId, For, Loading } from "solid-js";
+import { createMemo, createUniqueId, For, Loading, Show } from "solid-js";
 import { zentrale } from "../daten/zentrale.ts";
 import { datum } from "../format/zeit.ts";
 import { rolleName } from "../rahmen/seitenleiste.tsx";
 import { aktuellesThema, THEMEN, type Thema, waehleThema } from "../rahmen/theme.ts";
 import { Karte, KartenInhalt, KartenKopf } from "../teile/karte.tsx";
 import { Reihe, Tabelle } from "../teile/tabelle.tsx";
+import { Fehler, fehlerText } from "./anmeldung-teile.tsx";
 
 /** The operator's members with their roles, from the Zentrale (GET /api/v1/mitglieder) */
 export const Konten = () => {
@@ -14,35 +15,48 @@ export const Konten = () => {
     const a = antwort();
     return a.ok ? a.daten : [];
   };
+  const fehler = () => {
+    const a = antwort();
+    return a.ok ? "" : fehlerText(a);
+  };
   return (
     <Karte class="overflow-hidden">
       <KartenKopf titel={m.einst_konten()} text={m.einst_konten_text()} />
       <div class="border-t">
         <Loading fallback={<p class="p-5 text-muted-foreground">{m.einst_konten_laden()}</p>}>
-          <Tabelle
-            name={m.einst_konten()}
-            rahmen={false}
-            minBreite={560}
-            leer={m.einst_konten_keine()}
-            anzahl={liste().length}
-            spalten={[
-              { name: m.einst_name() },
-              { name: m.anm_email() },
-              { name: m.einst_rolle() },
-              { name: m.einst_mitglied_seit() },
-            ]}
+          <Show
+            when={antwort().ok}
+            fallback={
+              <div class="p-5">
+                <Fehler text={fehler()} />
+              </div>
+            }
           >
-            <For each={liste()}>
-              {(k) => (
-                <Reihe>
-                  <td class="font-medium">{k.name}</td>
-                  <td class="font-mono text-xs">{k.email}</td>
-                  <td class="text-xs">{rolleName(k.rolle)}</td>
-                  <td class="text-xs text-muted-foreground">{datum(k.angelegtAm)}</td>
-                </Reihe>
-              )}
-            </For>
-          </Tabelle>
+            <Tabelle
+              name={m.einst_konten()}
+              rahmen={false}
+              minBreite={560}
+              leer={m.einst_konten_keine()}
+              anzahl={liste().length}
+              spalten={[
+                { name: m.einst_name() },
+                { name: m.anm_email() },
+                { name: m.einst_rolle() },
+                { name: m.einst_mitglied_seit() },
+              ]}
+            >
+              <For each={liste()}>
+                {(k) => (
+                  <Reihe>
+                    <td class="font-medium">{k.name}</td>
+                    <td class="font-mono text-xs">{k.email}</td>
+                    <td class="text-xs">{rolleName(k.rolle)}</td>
+                    <td class="text-xs text-muted-foreground">{datum(k.angelegtAm)}</td>
+                  </Reihe>
+                )}
+              </For>
+            </Tabelle>
+          </Show>
         </Loading>
       </div>
       <p class="p-5 pt-4 text-xs text-muted-foreground">{m.einst_rollen()}</p>

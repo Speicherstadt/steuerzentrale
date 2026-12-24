@@ -188,22 +188,30 @@ export const Server = () => {
             </Show>
           }
         />
-        <Fehler text={fehler()} />
         <div class="border-t">
-          <Tabelle
-            name={m.nav_server()}
-            rahmen={false}
-            minBreite={480}
-            leer={m.server_leer()}
-            anzahl={quellen().length}
-            spalten={[
-              { name: m.einst_name() },
-              { name: m.server_gemeldet() },
-              ...(darf() ? [{ name: m.dienst_spalte_aktionen(), class: "text-right" }] : []),
-            ]}
+          <Show
+            when={antwort().ok}
+            fallback={
+              <div class="p-5">
+                <Fehler text={fehler()} />
+              </div>
+            }
           >
-            <For each={quellen()}>{(q) => <Zeile q={q} darf={darf()} oeffnen={setOffen} />}</For>
-          </Tabelle>
+            <Tabelle
+              name={m.nav_server()}
+              rahmen={false}
+              minBreite={480}
+              leer={m.server_leer()}
+              anzahl={quellen().length}
+              spalten={[
+                { name: m.einst_name() },
+                { name: m.server_gemeldet() },
+                ...(darf() ? [{ name: m.dienst_spalte_aktionen(), class: "text-right" }] : []),
+              ]}
+            >
+              <For each={quellen()}>{(q) => <Zeile q={q} darf={darf()} oeffnen={setOffen} />}</For>
+            </Tabelle>
+          </Show>
         </div>
       </Loading>
       <Dialog

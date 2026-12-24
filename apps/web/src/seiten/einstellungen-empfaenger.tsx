@@ -267,10 +267,7 @@ const Zeile = (props: {
 );
 
 /** The list with its dialogs; `geaendert` after a recipient was added or removed */
-export const EmpfaengerListe = (props: {
-  liste: Empfaenger[];
-  geaendert: (text: string) => void;
-}) => {
+export const EmpfaengerListe = (props: { liste: Empfaenger[]; geaendert: () => void }) => {
   const [hinzufuegen, setHinzufuegen] = createSignal(false);
   const [weg, setWeg] = createSignal<Empfaenger>();
   const [meldung, setMeldung] = createSignal("");
@@ -307,7 +304,7 @@ export const EmpfaengerListe = (props: {
       </Tabelle>
       <NurInhaber>
         <div>
-          <Button variant="primary" size="sm" onClick={() => setHinzufuegen(true)}>
+          <Button size="sm" onClick={() => setHinzufuegen(true)}>
             {m.melden_hinzufuegen()}
           </Button>
         </div>
@@ -323,7 +320,8 @@ export const EmpfaengerListe = (props: {
             onClose={() => setHinzufuegen(false)}
             angelegt={() => {
               setHinzufuegen(false);
-              props.geaendert(m.melden_angelegt());
+              setMeldung(m.melden_angelegt());
+              props.geaendert();
             }}
           />
         </Show>
@@ -341,7 +339,8 @@ export const EmpfaengerListe = (props: {
               onClose={() => setWeg(undefined)}
               entfernt={() => {
                 setWeg(undefined);
-                props.geaendert(m.melden_entfernt());
+                setMeldung(m.melden_entfernt());
+                props.geaendert();
               }}
             />
           )}

@@ -11,8 +11,9 @@ export const ZuDienst = (props: { id: string; class?: string; children: JSX.Elem
   </Link>
 );
 
+/** To the servers of the overview, where their own checks stand */
 export const ZuServern = (props: { children: JSX.Element }) => (
-  <Link to="/einstellungen" search={{ tab: "server" }} class={linkClass}>
+  <Link to="/" hash="server" class={linkClass}>
     {props.children}
   </Link>
 );

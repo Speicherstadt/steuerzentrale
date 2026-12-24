@@ -77,7 +77,7 @@ describe("the overview", () => {
     ]);
     const ziele = befunde.map((li) => li.querySelector("a")?.getAttribute("href"));
     expect(ziele[0]).toBe("/dienste/atelier-nord");
-    expect(ziele).toContain("/einstellungen?tab=server");
+    expect(ziele).toContain("/#server");
   });
 
   it("lists every service, the disturbed first, and every server with its checks", async () => {
@@ -93,13 +93,12 @@ describe("the overview", () => {
     expect(zeilen(root, "Server")[0]).toContain("Bitte prüfen");
   });
 
-  it("says that all is well, and how services get here when there is none", async () => {
+  it("says how services get here when there is none", async () => {
     const leer: Uebersicht = { befunde: [], dienste: [], quellen: [] };
     zentraleEinsetzen(demoZentrale(leer));
     const { root } = await oeffne("/");
-    expect(root.querySelector("main h2")?.textContent).toBe("Alles läuft");
+    expect(root.querySelector("main h2")?.textContent).toBe("Noch nichts zu beobachten");
     expect(root.textContent).toContain("Noch kein Dienst.");
-    expect(root.textContent).not.toContain("Was braucht dich");
   });
 
   it("reads itself anew every minute", async () => {
