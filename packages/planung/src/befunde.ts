@@ -71,8 +71,10 @@ export type DienstLage = {
   zertifikatBis: number | null;
   /** What its server last reported; null for a service entered by hand */
   meldung: InstanzMeldung | null;
-  /** Whether that server has fallen silent, so its report is old */
+  /** Whether its report is old */
   still: boolean;
+  /** The report is old only because the Zentrale itself was away: what it named may still be so */
+  pause?: boolean;
 };
 
 const stoerung = (d: DienstLage, jetzt: number): Befund | "offen" | null => {
@@ -92,7 +94,8 @@ const stoerung = (d: DienstLage, jetzt: number): Befund | "offen" | null => {
       schwere: "fehler",
       text: `${d.name}: ${gruende.join(", ")}`,
     };
-  return aussen?.zustand === "gruen" ? null : "offen";
+  const vielleichtNoch = d.pause && d.meldung && d.meldung.zustand !== "laeuft";
+  return aussen?.zustand === "gruen" && !vielleichtNoch ? null : "offen";
 };
 
 const zertifikat = (d: DienstLage, jetzt: number): Befund | "offen" | null => {

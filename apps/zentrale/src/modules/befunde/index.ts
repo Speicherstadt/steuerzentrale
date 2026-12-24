@@ -67,6 +67,7 @@ const lagen = ({ db, laeuftSeit }: BefundDeps, jetzt: number): Lage[] => {
         zertifikatBis: pruefung?.zertifikatBis ?? null,
         meldung: instanzMeldung(q, d),
         still: veraltet(q),
+        pause: veraltet(q) && !still(q),
       };
       return {
         betreiberId: d.betreiberId,

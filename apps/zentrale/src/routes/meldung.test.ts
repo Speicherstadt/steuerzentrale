@@ -83,3 +83,17 @@ it("takes one report a minute from a server, so a stolen token cannot fill the d
   server.uhr.ms += 1000;
   expect(await melden()).toBe(204);
 });
+
+it("takes a report after the clock of the Zentrale was set back", async () => {
+  const { token } = await quelle("Uhr");
+  const melden = async () =>
+    (
+      await server.app.request(
+        `${TEST_URL}/api/v1/meldung`,
+        anfrage(token, meldung("uhr.example.org")),
+      )
+    ).status;
+  expect(await melden()).toBe(204);
+  server.uhr.ms -= 3_600_000;
+  expect(await melden()).toBe(204);
+});

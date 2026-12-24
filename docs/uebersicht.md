@@ -22,7 +22,8 @@ Die Seite eines Dienstes zeigt den Stand jetzt, die Verfügbarkeit je Monat und 
 
 ## Was braucht dich
 
-Oben steht, ob etwas zu tun ist, das Dringendste zuerst. Die Zentrale rechnet die Befunde alle 30 Sekunden neu:
+Oben steht, ob etwas zu tun ist, das Dringendste zuerst. „Alles läuft“ heißt: kein Befund, und jeder Dienst ist
+geprüft und in Ordnung oder gesperrt. Die Zentrale rechnet die Befunde alle 30 Sekunden neu:
 
 | Befund | Schwere | Wann |
 | --- | --- | --- |
@@ -33,7 +34,8 @@ Oben steht, ob etwas zu tun ist, das Dringendste zuerst. Die Zentrale rechnet di
 | Prüfung des Servers | Warnung | eine eigene Prüfung des Servers meldet ein Problem, seit 6 Minuten |
 
 Fehlt die Grundlage, etwa weil ein Server schweigt, bleibt ein Befund stehen, wie er war; nur eine
-Störung endet schon, wenn der Dienst von außen erreichbar ist. Beginn und Ende sind je ein
+Störung endet schon, wenn der Dienst von außen erreichbar ist. War die Zentrale selbst weg, wartet auch sie auf die
+nächste Meldung. Beginn und Ende sind je ein
 Ereignis; daraus entstehen die [Benachrichtigungen](benachrichtigungen.md).
 
 ## Protokoll

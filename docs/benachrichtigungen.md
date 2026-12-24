@@ -52,7 +52,7 @@ erscheint nur als „gesetzt“ und geht nur innerhalb von TLS an den Server.
 | keine | nur für ein Relay auf dem Rechner der Zentrale (`localhost`, `127.0.0.1`) |
 
 Das Zertifikat des Servers muss zum Host passen. Ohne SMTP-Server melden nur Webhooks und ntfy; eine Mail an
-einen Empfänger wartet dann, bis einer eingetragen ist. Betreff ist die Art und der Text des
+einen Empfänger wartet dann bis zu 30 Tage, bis einer eingetragen ist. Betreff ist die Art und der Text des
 Ereignisses, etwa `[Störung] Buchladen: von außen nicht erreichbar (Antwort HTTP 503)`; die Mail nennt
 Zeitpunkt (Europe/Berlin), Schwere, Art und Ziel und verweist auf die Ereignisse der Zentrale.
 

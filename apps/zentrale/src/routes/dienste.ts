@@ -61,8 +61,9 @@ const meldungRoute = (route: Registrar, deps: RoutenDeps) =>
     // removed or its token renewed while the body was on its way
     const q = quelleZumToken(deps.db, c.req.header("authorization")?.slice(7) ?? "", deps.now());
     if (!q) return c.json({ fehler: "kein_token" }, 401);
-    if (q.gemeldetAm !== null && deps.now() - q.gemeldetAm < MELDUNG_ABSTAND_MS)
-      return c.json({ fehler: "zu_oft" }, 429);
+    // negative when the clock was set back: then the report counts
+    const abstand = deps.now() - (q.gemeldetAm ?? 0);
+    if (abstand >= 0 && abstand < MELDUNG_ABSTAND_MS) return c.json({ fehler: "zu_oft" }, 429);
     meldungAnnehmen(deps.db, deps.schreibDb, q, m.data, deps.now(), deps.laeuftSeit);
     return c.body(null, 204);
   });

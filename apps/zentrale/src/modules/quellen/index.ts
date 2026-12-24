@@ -80,24 +80,32 @@ const aktiveAndere = (db: Db, q: QuelleZeile, jetzt: number, laeuftSeit: number)
       .map((z) => z.quelleId),
   );
 
-/** The service an instance belongs to: this server's, or one whose server fell silent (it moved) */
+/** Whether a service is this server's to report; one entered by hand never is */
+const gehoert = (d: DienstZeile, q: QuelleZeile, aktiv: ReadonlySet<string>): boolean =>
+  d.quelleId !== null && (d.quelleId === q.quelleId || !aktiv.has(d.quelleId));
+
+/**
+ * The service an instance belongs to: this server's or one whose server fell silent (it moved); of
+ * several the oldest, it has the history
+ */
 const dienstFuer = (
   bestand: readonly DienstZeile[],
   q: QuelleZeile,
   aktiv: ReadonlySet<string>,
   host: string,
 ): DienstZeile | undefined => {
-  const gleiche = bestand.filter((d) => d.host === host && d.quelleId !== null);
-  return (
-    gleiche.find((d) => d.quelleId !== q.quelleId && !aktiv.has(d.quelleId as string)) ??
-    gleiche.find((d) => d.quelleId === q.quelleId)
-  );
+  const [aeltester] = bestand
+    .filter((d) => d.host === host && gehoert(d, q, aktiv))
+    .sort((a, b) => a.angelegtAm - b.angelegtAm);
+  return aeltester;
 };
 
 type Abgleich = {
   neu: Meldung["instanzen"];
   geaendert: { dienstId: string; name: string; pfad: string }[];
   weg: DienstZeile[];
+  /** The same service a second time, from when two servers reported it */
+  doppelt: DienstZeile[];
 };
 
 const abgleichen = (
@@ -111,6 +119,8 @@ const abgleichen = (
   const aktiv = aktiveAndere(db, q, jetzt, laeuftSeit);
   const paare = m.instanzen.map((i) => ({ i, d: dienstFuer(bestand, q, aktiv, i.adresse) }));
   const gemeldet = new Set(paare.map(({ d }) => d?.dienstId));
+  const hosts = new Set(m.instanzen.map((i) => i.adresse));
+  const uebrig = bestand.filter((d) => !gemeldet.has(d.dienstId));
   return {
     neu: paare.filter(({ d }) => !d).map(({ i }) => i),
     geaendert: paare.flatMap(({ i, d }) =>
@@ -118,7 +128,8 @@ const abgleichen = (
         ? [{ dienstId: d.dienstId, name: i.name, pfad: i.pfad }]
         : [],
     ),
-    weg: bestand.filter((d) => d.quelleId === q.quelleId && !gemeldet.has(d.dienstId)),
+    weg: uebrig.filter((d) => d.quelleId === q.quelleId && !hosts.has(d.host)),
+    doppelt: uebrig.filter((d) => hosts.has(d.host) && gehoert(d, q, aktiv)),
   };
 };
 
@@ -132,8 +143,8 @@ export const meldungAnnehmen = (
   laeuftSeit = 0,
 ): void => {
   const { betreiberId, quelleId } = q;
-  const { neu, geaendert, weg } = abgleichen(db, q, m, jetzt, laeuftSeit);
-  if (neu.length + geaendert.length + weg.length > 0) {
+  const { neu, geaendert, weg, doppelt } = abgleichen(db, q, m, jetzt, laeuftSeit);
+  if (neu.length + geaendert.length + weg.length + doppelt.length > 0) {
     const kontext = { betreiberId, akteur: `quelle:${quelleId}`, jetzt, grund: "Meldung" };
     schreiben(schreibDb, kontext, "dienst.abgleich", (s) => {
       for (const i of neu)
@@ -148,8 +159,9 @@ export const meldungAnnehmen = (
         });
       for (const { dienstId, ...werte } of geaendert)
         s.aendern("dienste", { dienstId }, { ...werte, quelleId });
-      for (const d of weg) {
+      for (const d of [...weg, ...doppelt])
         s.aendern("dienste", { dienstId: d.dienstId }, { entferntAm: jetzt });
+      for (const d of weg)
         s.einfuegen("ereignisse", {
           betreiberId,
           ereignisId: randomUUID(),
@@ -159,7 +171,6 @@ export const meldungAnnehmen = (
           ziel: dienstZiel(d.dienstId),
           text: `${d.name}: vom Server ${q.name} nicht mehr gemeldet`,
         });
-      }
     });
   }
   meldungSetzen(schreibDb, { betreiberId, quelleId }, JSON.stringify(m), jetzt);
