@@ -6,6 +6,8 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["github>firsttris/workflows//renovate/default.json5"],
+  // Every commit needs a sign-off (DCO, scripts/pr-regeln), Renovate's too; Dependabot adds its own
+  commitBody: "Signed-off-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
   customManagers: [
     {
       // The Bun of package.json (packageManager; CI takes its version from there)
