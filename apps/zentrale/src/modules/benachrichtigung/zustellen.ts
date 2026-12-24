@@ -127,7 +127,9 @@ export const zustellungenSenden = async (deps: ZustellDeps): Promise<Gesendete> 
     .from(zustellungen)
     .where(and(eq(zustellungen.zustand, "wartet"), lte(zustellungen.faelligAm, jetzt)))
     .orderBy(asc(zustellungen.faelligAm), asc(zustellungen.angelegtAm))
-    .all();
+    .all()
+    // faults first: a flood of notes must not hold one back
+    .sort((a, b) => Number(b.schwere === "fehler") - Number(a.schwere === "fehler"));
   for (const z of faellig) {
     if (zustellbarAb(ruhezeitVon(deps.db, z.betreiberId), z.schwere, jetzt) > jetzt) {
       ergebnis.gehalten += 1;

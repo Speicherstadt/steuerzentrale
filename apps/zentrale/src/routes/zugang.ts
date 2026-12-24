@@ -143,6 +143,9 @@ export const wache = (auth: Auth, db: Db, jetzt: () => number, ursprung: string)
       if (zugang.art === "oeffentlich" || zugang.art === "better-auth") return next();
       if (zugang.art === "quelle") return quelleWache(db, jetzt)(c, next);
       if (!ursprungPruefen(c.req.raw).ok) return c.json({ fehler: "fremder_ursprung" }, 403);
+      // the body before the session and the role (Hono keeps it for the route): someone removed while
+      // it is on its way does not get through
+      await c.req.text();
       const sitzung = await auth.sitzung(c.req.raw.headers);
       if (!sitzung) return c.json({ fehler: "nicht_angemeldet" }, 401);
       c.set("nutzerId", sitzung.nutzerId);

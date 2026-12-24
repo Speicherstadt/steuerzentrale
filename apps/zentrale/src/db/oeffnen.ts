@@ -89,6 +89,8 @@ export const oeffneDatenbank = (
     rotationAbschliessen: () => {
       pruefwertErneuern(sqlite, schluessel.aktuell);
       anmeldeGeheimnisErneuern(sqlite, schluessel);
+      // deleted rows stay in the file's free pages until it is written anew (sqlite.org/lang_vacuum.html)
+      sqlite.run("VACUUM");
       // The write-ahead log still holds the pages with the old ciphertexts; emptying it leaves
       // nothing on the old key behind (sqlite.org/pragma.html#pragma_wal_checkpoint)
       sqlite.run("PRAGMA wal_checkpoint(TRUNCATE)");
