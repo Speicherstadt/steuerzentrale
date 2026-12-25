@@ -11,3 +11,5 @@ export const kontoSchema = z
     passwort: z.string().min(12).max(128).optional(),
   })
   .strict();
+
+export type KontoEingabe = z.input<typeof kontoSchema>;

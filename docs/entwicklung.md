@@ -43,6 +43,12 @@ Die Technik folgt `tech-stack.md` in [firsttris/workflows](https://github.com/fi
 **Solid 2 statt React** und **ein Hono-Server mit statischer SPA statt TanStack Start**. Die Versionen für Solid 2 nennt
 der Skill `solid-2`.
 
+Die Oberfläche schreibt keine Typen von `/api/v1` ab: Die Zentrale exportiert den Typ jeder erfolgreichen Antwort, die
+die Oberfläche liest, und jeder Eingabe, die sie schickt; `apps/web/src` holt ihn mit `import type` aus
+`apps/zentrale/src`. Ändert sich so ein Typ an einer Stelle, die die Oberfläche benutzt, wird `bun run typecheck` rot.
+Nur Fehler (`fehler`, `detail`) liest `anmeldung/api.ts` mit einem eigenen Typ. Zur Laufzeit importiert sie nichts aus der
+Zentrale.
+
 ### Code { #code }
 
 Clean Code, funktional geschrieben: klare Namen, kleine Funktionen, die eine Sache tun, Abhängigkeiten werden
@@ -60,6 +66,10 @@ map/filter/reduce oder Array.from. Mutation über Umwege, etwa ein leeres `{} as
 - **Rechte:** Jede Route steht mit ihrem Recht in `apps/zentrale/src/routes/zugang.ts` (`ROUTEN`) und wird nur darüber
   angelegt; `zugang.test.ts` fragt jede in jeder Rolle ab. Von Better Auths Pfaden sind nur die in `AUTH_PFADE`
   erreichbar.
+- **Eingaben:** Jede ändernde Route unter `/api/v1` prüft ihren Körper mit `eingabe` (`routes/deps.ts`) und einem
+  strikten Schema, ohne Angaben mit `ohneAngaben`; ein unbekanntes Feld wird abgewiesen. `zugang.test.ts` prüft das.
+  Ausnahme ist die Meldung eines Servers: Sie hat ihr eigenes Schema und übergeht unbekannte Felder
+  ([Meldung](meldung.md)).
 - **Schreiben** geht nur über `schreiben` (`modules/audit`), das in derselben Transaktion ans Audit-Log anfügt; nur
   Messwerte (Meldungen, Prüfungen, offene Befunde) gehen daneben über `messwerte.ts`. Alle anderen Module lesen über eine
   Verbindung, die nicht schreiben kann; ein Test sucht nach Umwegen.

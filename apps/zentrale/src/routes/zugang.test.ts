@@ -135,6 +135,54 @@ describe("a write from a page of another origin", () => {
   });
 });
 
+/** A valid body of each write that takes one; the others take none */
+const DIENST = { name: "Wiki", adresse: "https://wiki.example.org", pfad: "/" };
+const GUELTIG: Partial<Record<RoutenName, object>> = {
+  "PATCH /api/v1/mitglieder/:nutzerId": { rolle: "mitglied" },
+  "POST /api/v1/einladungen": { rolle: "mitglied" },
+  "POST /api/v1/dienste": DIENST,
+  "PUT /api/v1/dienste/:dienstId": DIENST,
+  "POST /api/v1/quellen": { name: "Server 1" },
+  "PUT /api/v1/benachrichtigungen": { smtp: null, ruhezeit: null },
+  "POST /api/v1/benachrichtigungen/empfaenger": {
+    art: "mail",
+    adresse: "a@example.org",
+    abSchwere: "warn",
+  },
+};
+
+describe("the input of a write", () => {
+  it.each(SCHREIBEND)("%s is refused for one field it does not know", async (name) => {
+    const { pfad, init } = anfrage(name);
+    const body = GUELTIG[name] ?? {};
+    const gueltig = await personen.inhaber.json(pfad, { ...init, body });
+    expect(gueltig.status).not.toBe(400);
+    const { status, daten } = await personen.inhaber.json(pfad, {
+      ...init,
+      body: { ...body, gibt_es_nicht: true },
+    });
+    expect({ status, daten }).toEqual({ status: 400, daten: { fehler: "ungueltig" } });
+  });
+
+  it("is checked without a session too: valid but for one field it does not know", async () => {
+    const einladung = await personen.inhaber.json("/api/v1/einladungen", {
+      body: { rolle: "mitglied" },
+    });
+    const token = (einladung.daten as { link: string }).link.split("#")[1];
+    const konto = { name: "Nora Neu", email: "nora@betreiber.test" };
+    const status = async (pfad: string, body: object) =>
+      (await server.browser().json(pfad, { body })).status;
+    const fremd = { gibt_es_nicht: true };
+    const ansehen = "/api/v1/einladung/ansehen";
+    expect(await status(ansehen, { token })).toBe(200);
+    expect(await status(ansehen, { token, ...fremd })).toBe(404);
+    expect(await status("/api/v1/einladung/annehmen", { ...konto, token, ...fremd })).toBe(400);
+    const inhaber = { ...konto, code: "falsch", betreiber: "Zweiter" };
+    expect(await status("/api/v1/erster-inhaber", inhaber)).toBe(409);
+    expect(await status("/api/v1/erster-inhaber", { ...inhaber, ...fremd })).toBe(400);
+  });
+});
+
 describe("the public routes", () => {
   it.each(NAMEN.filter((name) => ROUTEN[name].art === "oeffentlich"))(
     "%s answers without a session",

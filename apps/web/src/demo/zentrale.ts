@@ -211,6 +211,7 @@ export const demoZentrale = (
     jetzt: () => JETZT,
     ich: async () =>
       ok({
+        nutzerId: "demo-1",
         name: "Jana Beispiel",
         email: "jana@example.org",
         rolle: "inhaber" as const,
@@ -241,13 +242,13 @@ export const demoZentrale = (
     },
     dienstAnlegen: async (a) => {
       const id = `demo-${stand.dienste.length + 1}`;
-      const neu = dienst(id, a.name, null, { adresse: host(a), pfad: a.pfad, aussen: null });
+      const neu = dienst(id, a.name, null, { adresse: host(a), pfad: a.pfad ?? "/", aussen: null });
       stand.dienste = [...stand.dienste, neu];
       return ok({ id });
     },
     dienstAendern: async (id, a) => {
       stand.dienste = stand.dienste.map((d) =>
-        d.id === id ? { ...d, name: a.name, adresse: host(a), pfad: a.pfad } : d,
+        d.id === id ? { ...d, name: a.name, adresse: host(a), pfad: a.pfad ?? "/" } : d,
       );
       return ok({ id });
     },

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, isNull } from "drizzle-orm";
+import type { Rolle } from "../../auth/rollen.ts";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import { einladungen } from "../../db/schema.ts";
 import { type Kontext, type Schreiber, schreiben } from "../audit/index.ts";
@@ -17,7 +18,7 @@ export type Einladung = typeof einladungen.$inferSelect;
 export const einladungErstellen = (
   schreibDb: SchreibDb,
   kontext: Kontext,
-  rolle: string,
+  rolle: Rolle,
   neueId: () => string = randomUUID,
 ): { einladung: Einladung; token: string } => {
   const einladungId = neueId();

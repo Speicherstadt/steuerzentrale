@@ -4,6 +4,7 @@ import type { Antwort } from "../anmeldung/api.ts";
 import {
   type Benachrichtigungen,
   benachrichtigungsQuelle,
+  type EinstellungenEingabe,
   type Sicherheit,
 } from "../daten/benachrichtigungen.ts";
 import { Angaben } from "../teile/karte.tsx";
@@ -83,7 +84,7 @@ const SicherheitWahl = (props: { wert: Sicherheit }) => {
 };
 
 /** What the form's fields say, as the Zentrale takes it */
-const aenderung = (w: Record<string, string>) => ({
+const aenderung = (w: Record<string, string>): EinstellungenEingabe => ({
   smtp: w.host
     ? {
         host: w.host.toLowerCase(),
@@ -91,7 +92,7 @@ const aenderung = (w: Record<string, string>) => ({
         sicherheit: (w.sicherheit ?? "starttls") as Sicherheit,
         benutzer: w.benutzer ?? null,
         absender: w.absender ?? "",
-        ...(w.passwort ? { passwort: w.passwort } : {}),
+        passwort: w.passwort || undefined,
       }
     : null,
   ruhezeit: w.von && w.bis ? { von: w.von, bis: w.bis } : null,

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { Schwere } from "@steuerzentrale/planung";
 import type { SchreibDb } from "../db/oeffnen.ts";
 import { schreiben } from "../modules/audit/index.ts";
 import { ergebnisAnnehmen } from "../modules/aussen/pruefen.ts";
@@ -108,7 +109,7 @@ export const smtpBei = (port: number): NeueEinstellungen["smtp"] => ({
 export const ereignisSchreiben = (
   schreibDb: SchreibDb,
   betreiberId: string,
-  e: { zeitpunkt: number; art: string; schwere: string; ziel?: string; text?: string },
+  e: { zeitpunkt: number; art: string; schwere: Schwere; ziel?: string; text?: string },
 ) =>
   schreiben(
     schreibDb,

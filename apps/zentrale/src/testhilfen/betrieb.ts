@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import type { Schwere } from "@steuerzentrale/planung";
 import type { SchreibDb } from "../db/oeffnen.ts";
 import { testDatenbank } from "../db/test-db.ts";
 import { schreiben } from "../modules/audit/index.ts";
@@ -19,7 +20,7 @@ const kontext = (betreiberId: string, jetzt: number) => ({
 export const ereignisEinfuegen = (
   schreibDb: SchreibDb,
   betreiberId: string,
-  teil: { zeitpunkt: number; schwere?: string; art?: string; ziel?: string; text?: string },
+  teil: { zeitpunkt: number; schwere?: Schwere; art?: string; ziel?: string; text?: string },
 ) =>
   schreiben(schreibDb, kontext(betreiberId, teil.zeitpunkt), "test.ereignis", (w) =>
     w.einfuegen("ereignisse", {

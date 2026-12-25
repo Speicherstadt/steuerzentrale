@@ -1,4 +1,6 @@
 import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { ROLLEN } from "../auth/rollen.ts";
+import { SCHWEREN } from "./schema-benachrichtigungen.ts";
 
 /*
  * The tables of the Zentrale. Every table with data of an operator carries `betreiber_id`
@@ -39,7 +41,7 @@ export const ereignisse = sqliteTable(
     ereignisId: text("ereignis_id").notNull(),
     zeitpunkt: integer("zeitpunkt").notNull(),
     art: text("art").notNull(),
-    schwere: text("schwere").notNull(),
+    schwere: text("schwere", { enum: SCHWEREN }).notNull(),
     ziel: text("ziel").notNull(),
     text: text("text").notNull(),
   },
@@ -92,7 +94,7 @@ export const mitglieder = sqliteTable(
   {
     betreiberId: text("betreiber_id").notNull(),
     nutzerId: text("nutzer_id").notNull(),
-    rolle: text("rolle").notNull(),
+    rolle: text("rolle", { enum: ROLLEN }).notNull(),
     angelegtAm: integer("angelegt_am").notNull(),
   },
   (t) => [
@@ -110,7 +112,7 @@ export const einladungen = sqliteTable(
   {
     betreiberId: text("betreiber_id").notNull(),
     einladungId: text("einladung_id").notNull(),
-    rolle: text("rolle").notNull(),
+    rolle: text("rolle", { enum: ROLLEN }).notNull(),
     gueltigBis: integer("gueltig_bis").notNull(),
     angelegtVon: text("angelegt_von").notNull(),
     angelegtAm: integer("angelegt_am").notNull(),

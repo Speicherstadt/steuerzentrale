@@ -10,7 +10,7 @@ import {
   zustellungenLesen,
 } from "../modules/benachrichtigung/index.ts";
 import { ntfyThema } from "../modules/benachrichtigung/ntfy.ts";
-import { eingabe, type RoutenDeps } from "./deps.ts";
+import { eingabe, ohneAngaben, type RoutenDeps } from "./deps.ts";
 import { grund } from "./grund.ts";
 import type { Registrar } from "./zugang.ts";
 
@@ -112,15 +112,24 @@ const empfaengerSchema = z.discriminatedUnion("art", [
 
 const grundSchema = z.object({ grund: GRUND }).strict();
 
+/** What the settings send, before the defaults of the schema */
+export type EinstellungenEingabe = z.input<typeof setzenSchema>;
+export type EmpfaengerEingabe = z.input<typeof empfaengerSchema>;
+export type EntfernenEingabe = z.input<typeof grundSchema>;
+
+const benachrichtigungenAntwort = (deps: RoutenDeps, betreiberId: string) => ({
+  ...einstellungenLesen(deps.db, betreiberId),
+  empfaenger: empfaengerLesen(deps.db, betreiberId),
+  zustellungen: zustellungenLesen(deps.db, betreiberId),
+});
+export type BenachrichtigungenAntwort = ReturnType<typeof benachrichtigungenAntwort>;
+export type TestAntwort = { ok: true };
+
 export const benachrichtigungRouten = (
   route: Registrar,
   deps: RoutenDeps & { versand?: Versand },
 ): void => {
-  const lesen = (betreiberId: string) => ({
-    ...einstellungenLesen(deps.db, betreiberId),
-    empfaenger: empfaengerLesen(deps.db, betreiberId),
-    zustellungen: zustellungenLesen(deps.db, betreiberId),
-  });
+  const lesen = (betreiberId: string) => benachrichtigungenAntwort(deps, betreiberId);
 
   const kontext = (c: Parameters<Parameters<Registrar>[1]>[0], grund: string) => ({
     betreiberId: c.get("betreiberId"),
@@ -159,6 +168,7 @@ export const benachrichtigungRouten = (
   });
 
   route("POST /api/v1/benachrichtigungen/empfaenger/:empfaengerId/test", async (c) => {
+    if (!(await eingabe(c, ohneAngaben))) return c.json({ fehler: "ungueltig" }, 400);
     if (!deps.versand) return c.json({ fehler: "kein_versand" }, 503);
     const gesendet = testSenden(
       { ...deps, versand: deps.versand },
@@ -169,7 +179,7 @@ export const benachrichtigungRouten = (
     if (!gesendet) return c.json({ fehler: "nicht_gefunden" }, 404);
     const g = await gesendet;
     return g.ok
-      ? c.json({ ok: true })
+      ? c.json({ ok: true } satisfies TestAntwort)
       : c.json({ fehler: "nicht_zugestellt", detail: g.fehler }, 502);
   });
 };

@@ -1,107 +1,52 @@
+import type { AuditZeile } from "../../../zentrale/src/modules/betrieb/audit.ts";
 import type {
-  AussenStand,
-  InstanzMeldung,
-  MonatsVerfuegbarkeit,
-  ServerPruefung,
-} from "@steuerzentrale/planung";
+  Ereignis,
+  EreignisFilter as FilterDerZentrale,
+} from "../../../zentrale/src/modules/betrieb/ereignisse.ts";
+import type { Seite } from "../../../zentrale/src/modules/betrieb/seite.ts";
+import type { OhneAngaben } from "../../../zentrale/src/routes/deps.ts";
+import type {
+  DienstAngaben,
+  DienstAntwort,
+  QuelleEingabe,
+  TokenAntwort,
+  UebersichtAntwort,
+  VerfuegbarkeitAntwort,
+} from "../../../zentrale/src/routes/dienste.ts";
+import type { IchAntwort } from "../../../zentrale/src/routes/konto.ts";
+import type { MitgliederAntwort } from "../../../zentrale/src/routes/mitglieder.ts";
 import { type Antwort, api } from "../anmeldung/api.ts";
 
 /*
- * Everything the pages read and write, as the Zentrale's API answers (apps/zentrale, src/routes).
- * The demo and the component tests put in another source with the same answers (src/demo).
+ * Everything the pages read and write, as the Zentrale's API answers (apps/zentrale, src/routes):
+ * its types come from there, so a change of an answer turns `tsc` red here. The demo and the
+ * component tests put in another source with the same answers (src/demo).
  */
 
-export type Rolle = "inhaber" | "mitglied";
-export type Schwere = "fehler" | "warn" | "info";
+export type { DienstAngaben, Ereignis, Seite };
 
-export type Ich = {
-  name: string;
-  email: string;
-  rolle: Rolle;
-  faktor: "passkey" | "totp";
-  betreiber: { betreiberId: string; name: string };
-};
+export type Ich = IchAntwort;
+export type Rolle = Ich["rolle"];
+export type Mitglied = MitgliederAntwort["mitglieder"][number];
 
-export type Mitglied = {
-  nutzerId: string;
-  name: string;
-  email: string;
-  rolle: Rolle;
-  angelegtAm: number;
-};
-
-/** An open finding: what needs someone; `ziel` is `dienst:<id>` or `quelle:<id>` */
-export type OffenerBefund = {
-  ziel: string;
-  art: string;
-  merkmal: string;
-  schwere: Schwere;
-  text: string;
-  seit: number;
-};
-
-export type Dienst = {
-  id: string;
-  name: string;
-  /** `https://<host>` */
-  adresse: string;
-  pfad: string;
-  angelegtAm: number;
-  /** The server that reports it, null for one entered by hand */
-  quelleId: string | null;
-  aussen: AussenStand | null;
-  zertifikatBis: number | null;
-  meldung: InstanzMeldung | null;
-  verfuegbarkeit: MonatsVerfuegbarkeit;
-};
-
+export type Uebersicht = UebersichtAntwort;
+export type OffenerBefund = Uebersicht["befunde"][number];
+export type Dienst = Uebersicht["dienste"][number];
 /** A server that reports */
-export type Quelle = {
-  id: string;
-  name: string;
-  angelegtAm: number;
-  gemeldetAm: number | null;
-  still: boolean;
-  pruefungen: ServerPruefung[];
-};
+export type Quelle = Uebersicht["quellen"][number];
+export type Verfuegbarkeit = VerfuegbarkeitAntwort["monate"];
 
-export type Uebersicht = { befunde: OffenerBefund[]; dienste: Dienst[]; quellen: Quelle[] };
+export type Schwere = Ereignis["schwere"];
+/** The filters the pages set; the Zentrale takes any text as a severity, the pages only a known one */
+export type EreignisFilter = Pick<FilterDerZentrale, "schwere" | "ziel"> & { schwere?: Schwere[] };
 
-export type DienstAngaben = { name: string; adresse: string; pfad: string };
-
-/** A list comes page by page: `weiter` is the cursor for the next, null on the last */
-export type Seite<T> = { eintraege: T[]; weiter: string | null };
-
-export type ZielVerweis = { art: "dienst" | "quelle"; id: string; name: string };
-
-export type Ereignis = {
-  ereignisId: string;
-  zeitpunkt: number;
-  art: string;
-  schwere: Schwere;
-  ziel: string;
-  verweis: ZielVerweis | null;
-  text: string;
-};
-
-export type Akteur =
-  | { art: "person" | "quelle"; id: string; name: string }
-  | { art: "zentrale"; id: string };
-
-export type AuditEintrag = {
-  nummer: number;
-  zeitpunkt: number;
-  akteur: Akteur;
-  aktion: string;
-  ziel: string;
-  verweis: ZielVerweis | null;
-  grund: string;
-};
-
-export type EreignisFilter = { schwere?: Schwere[]; ziel?: string[] };
+/** An entry without the content of the change, which no page shows */
+export type AuditEintrag = Omit<AuditZeile, "inhalt">;
+export type Akteur = AuditEintrag["akteur"];
+export type ZielVerweis = NonNullable<AuditEintrag["verweis"]>;
 
 /** A server's token, shown once */
-export type NeuesToken = { id: string; token: string };
+export type NeuesToken = TokenAntwort;
 
 export type Zentrale = {
   jetzt: () => number;
@@ -109,9 +54,9 @@ export type Zentrale = {
   mitglieder: () => Promise<Antwort<Mitglied[]>>;
   uebersicht: () => Promise<Antwort<Uebersicht>>;
   /** The last 13 months, newest first */
-  verfuegbarkeit: (dienstId: string) => Promise<Antwort<MonatsVerfuegbarkeit[]>>;
-  dienstAnlegen: (a: DienstAngaben) => Promise<Antwort<{ id: string }>>;
-  dienstAendern: (id: string, a: DienstAngaben) => Promise<Antwort<{ id: string }>>;
+  verfuegbarkeit: (dienstId: string) => Promise<Antwort<Verfuegbarkeit>>;
+  dienstAnlegen: (a: DienstAngaben) => Promise<Antwort<DienstAntwort>>;
+  dienstAendern: (id: string, a: DienstAngaben) => Promise<Antwort<DienstAntwort>>;
   dienstEntfernen: (id: string) => Promise<Antwort<unknown>>;
   quelleAnlegen: (name: string) => Promise<Antwort<NeuesToken>>;
   tokenErneuern: (id: string) => Promise<Antwort<NeuesToken>>;
@@ -138,19 +83,19 @@ export const apiZentrale: Zentrale = {
   jetzt: () => Date.now(),
   ich: () => api(`${V1}/ich`),
   mitglieder: async () => {
-    const a = await api<{ mitglieder: Mitglied[] }>(`${V1}/mitglieder`);
+    const a = await api<MitgliederAntwort>(`${V1}/mitglieder`);
     return a.ok ? { ...a, daten: a.daten.mitglieder } : a;
   },
   uebersicht: () => api(`${V1}/uebersicht`),
   verfuegbarkeit: async (id) => {
-    const a = await api<{ monate: MonatsVerfuegbarkeit[] }>(`${dienst(id)}/verfuegbarkeit`);
+    const a = await api<VerfuegbarkeitAntwort>(`${dienst(id)}/verfuegbarkeit`);
     return a.ok ? { ...a, daten: a.daten.monate } : a;
   },
   dienstAnlegen: (a) => api(`${V1}/dienste`, { body: a }),
   dienstAendern: (id, a) => api(dienst(id), { method: "PUT", body: a }),
   dienstEntfernen: (id) => api(dienst(id), { method: "DELETE" }),
-  quelleAnlegen: (name) => api(`${V1}/quellen`, { body: { name } }),
-  tokenErneuern: (id) => api(`${server(id)}/token`, { body: {} }),
+  quelleAnlegen: (name) => api(`${V1}/quellen`, { body: { name } satisfies QuelleEingabe }),
+  tokenErneuern: (id) => api(`${server(id)}/token`, { body: {} satisfies OhneAngaben }),
   quelleEntfernen: (id) => api(server(id), { method: "DELETE" }),
   ereignisse: (filter, weiter) => api(`${V1}/ereignisse${abfrage(filter, weiter)}`),
   audit: (weiter) => api(`${V1}/audit${abfrage({}, weiter)}`),

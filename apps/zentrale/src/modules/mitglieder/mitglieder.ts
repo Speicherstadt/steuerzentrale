@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { darf } from "../../auth/rollen.ts";
+import { darf, type Rolle } from "../../auth/rollen.ts";
 import { user } from "../../db/auth-schema.ts";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import { betreiber, mitglieder } from "../../db/schema.ts";
@@ -12,7 +12,7 @@ import { einladungenVonZurueckziehen } from "./einladungen.ts";
  * src/auth/auth.ts. The role of a request is read from here (src/routes/zugang.ts).
  */
 
-export type Mitglied = { betreiberId: string; nutzerId: string; rolle: string };
+export type Mitglied = { betreiberId: string; nutzerId: string; rolle: Rolle };
 
 export const betreiberLesen = (db: Db, betreiberId: string) =>
   db.select().from(betreiber).where(eq(betreiber.betreiberId, betreiberId)).get();
@@ -82,7 +82,7 @@ export const rolleAendern = (
   schreibDb: SchreibDb,
   kontext: Kontext,
   nutzerId: string,
-  rolle: string,
+  rolle: Rolle,
 ): Aenderung => {
   const geprueft = pruefen(db, kontext, nutzerId, rolle === "inhaber");
   if (!geprueft.ok) return geprueft;

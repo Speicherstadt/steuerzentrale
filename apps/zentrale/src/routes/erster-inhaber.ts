@@ -13,8 +13,12 @@ import type { Registrar } from "./zugang.ts";
 const ersterInhaberSchema = kontoSchema
   .extend({ code: z.string().min(1).max(256), betreiber: z.string().trim().min(1).max(100) })
   .strict();
+export type ErsterInhaberEingabe = z.input<typeof ersterInhaberSchema>;
 
 type Inhaber = { betreiber: string; name: string; email: string; passwort?: string | undefined };
+
+/** Whether the setup is open */
+export type ErsterInhaberAntwort = { offen: boolean };
 
 /** The Zentrale has exactly one operator; a second is never made */
 const betreiberVorhanden = (deps: RoutenDeps): boolean =>
@@ -53,7 +57,9 @@ export const betreiberEinrichten = async (
  * the operator and its owner are made at once. GET tells the interface whether the setup is open.
  */
 export const ersterInhaberRouten = (route: Registrar, deps: RoutenDeps): void => {
-  route("GET /api/v1/erster-inhaber", (c) => c.json({ offen: einrichtungOffen(deps.db) }));
+  route("GET /api/v1/erster-inhaber", (c) =>
+    c.json({ offen: einrichtungOffen(deps.db) } satisfies ErsterInhaberAntwort),
+  );
 
   route("POST /api/v1/erster-inhaber", async (c) => {
     const angaben = await eingabe(c, ersterInhaberSchema);

@@ -12,13 +12,15 @@ import {
   mitgliedEintragen,
   offeneEinladungen,
 } from "../modules/mitglieder/index.ts";
-import { eingabe, type RoutenDeps, sitzungUebernehmen } from "./deps.ts";
+import { eingabe, ohneAngaben, type RoutenDeps, sitzungUebernehmen } from "./deps.ts";
 import { kontoSchema } from "./konto-schema.ts";
 import type { Registrar } from "./zugang.ts";
 
 const einladenSchema = z.object({ rolle: z.enum(ROLLEN) }).strict();
 const tokenSchema = z.object({ token: z.string().min(1).max(256) }).strict();
 const annehmenSchema = kontoSchema.extend({ token: z.string().min(1).max(256) }).strict();
+export type AnsehenEingabe = z.input<typeof tokenSchema>;
+export type AnnehmenEingabe = z.input<typeof annehmenSchema>;
 
 const kontextVon = (c: { get: (k: "betreiberId" | "nutzerId") => string }, jetzt: number) => ({
   betreiberId: c.get("betreiberId"),
@@ -64,7 +66,8 @@ export const einladungRouten = (route: Registrar, deps: RoutenDeps): void => {
     );
   });
 
-  route("DELETE /api/v1/einladungen/:einladungId", (c) => {
+  route("DELETE /api/v1/einladungen/:einladungId", async (c) => {
+    if (!(await eingabe(c, ohneAngaben))) return c.json({ fehler: "ungueltig" }, 400);
     const id = c.req.param("einladungId") ?? "";
     if (!einladungZurueckziehen(deps.db, deps.schreibDb, kontextVon(c, deps.now()), id))
       return c.json({ fehler: "nicht_gefunden" }, 404);
@@ -74,17 +77,21 @@ export const einladungRouten = (route: Registrar, deps: RoutenDeps): void => {
   oeffentlicheEinladungRouten(route, deps);
 };
 
+/** What an invitation is for, shown before it is accepted */
+const einladungAnsicht = (deps: RoutenDeps, einladung: Einladung) => ({
+  betreiber: betreiberLesen(deps.db, einladung.betreiberId)?.name ?? "",
+  rolle: einladung.rolle,
+  gueltigBis: einladung.gueltigBis,
+});
+export type EinladungAnsicht = ReturnType<typeof einladungAnsicht>;
+
 /** The public side: what an invitation is for, and accepting it with a new account */
 const oeffentlicheEinladungRouten = (route: Registrar, deps: RoutenDeps): void => {
   route("POST /api/v1/einladung/ansehen", async (c) => {
     const angaben = await eingabe(c, tokenSchema);
     const einladung = angaben && einladungFinden(deps.db, angaben.token, deps.now());
     if (!einladung) return c.json({ fehler: "einladung_ungueltig" }, 404);
-    return c.json({
-      betreiber: betreiberLesen(deps.db, einladung.betreiberId)?.name ?? "",
-      rolle: einladung.rolle,
-      gueltigBis: einladung.gueltigBis,
-    });
+    return c.json(einladungAnsicht(deps, einladung));
   });
 
   route("POST /api/v1/einladung/annehmen", async (c) => {

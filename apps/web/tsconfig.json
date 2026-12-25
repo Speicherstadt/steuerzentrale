@@ -13,6 +13,9 @@
     },
     {
       "path": "../../packages/ui"
+    },
+    {
+      "path": "../zentrale"
     }
   ]
 }

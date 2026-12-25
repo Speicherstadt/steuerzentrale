@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { ROLLEN } from "../auth/rollen.ts";
 import { mitgliedEntfernen, mitgliederListe, rolleAendern } from "../modules/mitglieder/index.ts";
-import { eingabe, type RoutenDeps } from "./deps.ts";
+import { eingabe, ohneAngaben, type RoutenDeps } from "./deps.ts";
 import type { Registrar } from "./zugang.ts";
 
 const rolleSchema = z.object({ rolle: z.enum(ROLLEN) }).strict();
+
+export type MitgliederAntwort = { mitglieder: ReturnType<typeof mitgliederListe> };
 
 const STATUS = { kein_mitglied: 404, letzter_inhaber: 409 } as const;
 
@@ -18,7 +20,9 @@ export const mitgliederRouten = (route: Registrar, deps: RoutenDeps): void => {
   });
 
   route("GET /api/v1/mitglieder", (c) =>
-    c.json({ mitglieder: mitgliederListe(deps.db, c.get("betreiberId")) }),
+    c.json({
+      mitglieder: mitgliederListe(deps.db, c.get("betreiberId")),
+    } satisfies MitgliederAntwort),
   );
 
   route("PATCH /api/v1/mitglieder/:nutzerId", async (c) => {
@@ -33,6 +37,7 @@ export const mitgliederRouten = (route: Registrar, deps: RoutenDeps): void => {
   });
 
   route("DELETE /api/v1/mitglieder/:nutzerId", async (c) => {
+    if (!(await eingabe(c, ohneAngaben))) return c.json({ fehler: "ungueltig" }, 400);
     const nutzerId = c.req.param("nutzerId") ?? "";
     const k = kontext(c);
     const ergebnis = mitgliedEntfernen(deps.db, deps.schreibDb, k, nutzerId);

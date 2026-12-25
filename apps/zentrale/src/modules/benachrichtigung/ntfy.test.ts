@@ -1,3 +1,4 @@
+import type { Schwere } from "@steuerzentrale/planung";
 import { afterEach, describe, expect, it } from "vitest";
 import { ntfyServer } from "../../testhilfen/ntfy.ts";
 import { istOeffentlicheAdresse } from "../aussen/oeffentlich.ts";
@@ -31,7 +32,7 @@ const imTest: WebhookDeps = {
   zeitlimitMs: 5000,
 };
 
-const ereignis = (art: string, schwere: string, text = "Störung Wiki: seit 5 Min. außen rot") => ({
+const ereignis = (art: string, schwere: Schwere, text = "Störung Wiki: seit 5 Min. außen rot") => ({
   ereignisId: "e1",
   zeitpunkt: T,
   art,

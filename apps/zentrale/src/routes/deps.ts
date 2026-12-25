@@ -1,5 +1,5 @@
 import type { Context } from "hono";
-import type { z } from "zod";
+import { z } from "zod";
 import type { Auth } from "../auth/auth.ts";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
 import type { Schluesselbund } from "../db/schluessel.ts";
@@ -47,6 +47,10 @@ export const eingabe = async <S extends z.ZodType>(
   const geparst = schema.safeParse(koerper(await c.req.text()));
   return geparst.success ? geparst.data : undefined;
 };
+
+/** The body of a write that takes nothing: none or `{}` */
+export const ohneAngaben = z.object({}).strict();
+export type OhneAngaben = z.input<typeof ohneAngaben>;
 
 /** Hands the session cookie Better Auth set for a new account on to the response */
 export const sitzungUebernehmen = (c: Context, headers: Headers): void => {

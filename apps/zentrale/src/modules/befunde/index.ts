@@ -159,8 +159,14 @@ export const befundeSchleife = (deps: BefundDeps, planen: Planer): void =>
 
 const RANG = { fehler: 0, warn: 1, info: 2 } as const;
 
+/** An open finding as the API shows it; `ziel` is `dienst:<id>` or `quelle:<id>` */
+export type OffenerBefund = Pick<
+  BefundZeile,
+  "ziel" | "art" | "merkmal" | "schwere" | "text" | "seit"
+>;
+
 /** The operator's findings that count, the worst first, then the newest */
-export const befundeLesen = (db: Db, betreiberId: string) =>
+export const befundeLesen = (db: Db, betreiberId: string): OffenerBefund[] =>
   db
     .select({
       ziel: befunde.ziel,

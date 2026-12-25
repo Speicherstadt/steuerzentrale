@@ -1,7 +1,7 @@
 import { createOriginCheck } from "@speicherstadt/auth-security/origin";
 import type { Handler, Hono, MiddlewareHandler } from "hono";
 import type { Auth } from "../auth/auth.ts";
-import { darf, type Recht } from "../auth/rollen.ts";
+import { darf, type Recht, type Rolle } from "../auth/rollen.ts";
 import type { Db } from "../db/oeffnen.ts";
 import { faktorenVon, zweiterFaktorVorhanden } from "../modules/anmeldung/faktoren.ts";
 import { mitgliedschaftenVon, mitgliedVon } from "../modules/mitglieder/index.ts";
@@ -13,7 +13,7 @@ import type { QuelleZeile } from "../modules/quellen/lesen.ts";
  * a report the server it comes from
  */
 export type Anfrage = {
-  Variables: { nutzerId: string; betreiberId: string; rolle: string; quelle: QuelleZeile };
+  Variables: { nutzerId: string; betreiberId: string; rolle: Rolle; quelle: QuelleZeile };
 };
 
 /**

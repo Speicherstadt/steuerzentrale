@@ -18,7 +18,7 @@ const ereignis = (id: string, zeitpunkt = 1000, betreiberId = "b1") => ({
   ereignisId: id,
   zeitpunkt,
   art: "a",
-  schwere: "info",
+  schwere: "info" as const,
   ziel: "z",
   text: "Zeile",
 });

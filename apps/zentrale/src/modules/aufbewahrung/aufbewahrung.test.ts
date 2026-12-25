@@ -64,7 +64,7 @@ const befuellt = () => {
           ereignisId: id,
           zeitpunkt,
           art: "a",
-          schwere: "hinweis",
+          schwere: "info",
           ziel: "z",
           text: "t",
         });

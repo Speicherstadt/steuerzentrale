@@ -20,8 +20,8 @@ import { NurInhaber } from "./recht.tsx";
  * A ntfy topic takes its address and, for a protected one, an access token, and no reason.
  */
 
-const ARTEN = ["mail", "webhook", "ntfy"] as const;
-type Art = (typeof ARTEN)[number];
+type Art = Empfaenger["art"];
+const ARTEN: readonly Art[] = ["mail", "webhook", "ntfy"];
 
 const ART_TEXT: Record<Art, () => string> = {
   mail: m.melden_art_mail,

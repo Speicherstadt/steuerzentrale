@@ -121,13 +121,15 @@ describe("no operator reaches another's data", () => {
     const id = await dienstBei(teufel, "Eigen");
     const q = await quelleBei(teufel);
     const body = { name: "X", adresse: "https://x.example.org", pfad: "/" };
-    for (const [method, pfad] of [
-      ["PUT", `dienste/${id}`],
+    for (const [method, pfad, angaben] of [
+      ["PUT", `dienste/${id}`, { body }],
       ["DELETE", `dienste/${id}`],
       ["DELETE", `quellen/${q.id}`],
       ["POST", `quellen/${q.id}/token`],
     ] as const)
-      expect((await partner.json(`/api/v1/${pfad}`, { method, body })).status, pfad).toBe(404);
+      expect((await partner.json(`/api/v1/${pfad}`, { method, ...angaben })).status, pfad).toBe(
+        404,
+      );
     expect(server.db.select().from(dienste).all()).toMatchObject([
       { name: "Eigen", entferntAm: null },
     ]);
