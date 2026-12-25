@@ -47,6 +47,8 @@ export const Route = createRootRoute({
     const ziel = await zielVor(location.pathname);
     if (ziel) throw redirect({ to: ziel });
   },
+  // While the session is asked about there is no shell yet to show a loading state in
+  pendingMs: Number.POSITIVE_INFINITY,
   component: Wurzel,
   notFoundComponent: NichtGefunden,
 });

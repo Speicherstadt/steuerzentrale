@@ -22,6 +22,8 @@ Geist, wie Kennwort und Soll. Bei Widerspruch gilt diese Datei; eine neue Regel 
   Feldfehler unter dem Feld.
 - **Fehler bleiben stehen**, bis sie behoben sind; Eingaben gehen dabei nicht verloren.
 - **Bestätigungen** nennen, was passiert, womit, und ob es sich rückgängig machen lässt.
+- **Beim Seitenwechsel** ersetzt „Lädt …“ die alte Seite, wenn die neue nach 100 ms noch nicht da ist. Ausnahme: Fragt
+  die Oberfläche erst nach der Sitzung, bleibt die alte Seite bis zur Antwort stehen.
 - **Keine überraschende Bewegung:** Nichts blinkt, nichts spielt von selbst ab.
 
 ## Schrift

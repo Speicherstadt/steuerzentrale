@@ -5,9 +5,9 @@ import { zentrale } from "../daten/zentrale.ts";
 import { zeitpunkt } from "../format/zeit.ts";
 import { Karte, KartenInhalt, KartenKopf } from "../teile/karte.tsx";
 import { Reihe, Tabelle } from "../teile/tabelle.tsx";
-import { Fehler } from "./anmeldung-teile.tsx";
+import { Fehler, fehlerText } from "./anmeldung-teile.tsx";
 import { EmpfaengerListe, schwereText } from "./einstellungen-empfaenger.tsx";
-import { fehlerText, VersandFormular, VersandLesen } from "./einstellungen-versand.tsx";
+import { VersandFormular, VersandLesen } from "./einstellungen-versand.tsx";
 import { NurInhaber } from "./recht.tsx";
 
 /*
@@ -69,10 +69,14 @@ export const Benachrichtigungen = () => {
     const a = antwort();
     return a.ok ? a.daten : undefined;
   };
+  const fehler = () => {
+    const a = antwort();
+    return a.ok ? "" : fehlerText(a);
+  };
   return (
     <Loading fallback={<p class="text-muted-foreground">{m.liste_laedt()}</p>}>
       <div class="grid gap-4">
-        <Fehler text={fehlerText(antwort())} />
+        <Fehler text={fehler()} />
         <Show when={gelesen()}>
           {(b) => (
             <>

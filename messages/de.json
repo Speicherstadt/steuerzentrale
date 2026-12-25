@@ -84,6 +84,7 @@
   "fehler_falsch": "E-Mail-Adresse oder Passwort stimmt nicht.",
   "fehler_keine_berechtigung": "Dafür fehlt deiner Rolle das Recht.",
   "fehler_netz": "Die Zentrale antwortet nicht.",
+  "fehler_nicht_angemeldet": "Du bist nicht mehr angemeldet. Lade die Seite neu, um dich anzumelden.",
   "fehler_passkey_abgebrochen": "Der Passkey wurde nicht bestätigt.",
   "fehler_passkey_nicht_unterstuetzt": "Dieser Browser kann keine Passkeys.",
   "fehler_unbekannt": "Das hat nicht geklappt.",

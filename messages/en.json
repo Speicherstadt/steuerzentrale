@@ -84,6 +84,7 @@
   "fehler_falsch": "Email address or password is wrong.",
   "fehler_keine_berechtigung": "Your role lacks the right for this.",
   "fehler_netz": "The Zentrale does not answer.",
+  "fehler_nicht_angemeldet": "You are no longer signed in. Reload the page to sign in.",
   "fehler_passkey_abgebrochen": "The passkey was not confirmed.",
   "fehler_passkey_nicht_unterstuetzt": "This browser cannot use passkeys.",
   "fehler_unbekannt": "That did not work.",

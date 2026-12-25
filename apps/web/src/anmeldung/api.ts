@@ -1,3 +1,5 @@
+import { sitzungVerwerfen } from "./gemerkt.ts";
+
 /**
  * Calls of the Zentrale's API under the interface's own origin (Vite passes /api on). Errors come
  * back as values (docs/entwicklung.md): status 0 means no answer at all. After Speicherstadt/soll,
@@ -23,10 +25,10 @@ const fehlschlag = (status: number, inhalt: Fehlerkoerper): Fehlschlag => ({
   ...(typeof inhalt.detail === "string" ? { detail: inhalt.detail } : {}),
 });
 
-export const api = async <T>(
-  pfad: string,
-  init: { method?: string; body?: unknown } = {},
-): Promise<Antwort<T>> => {
+type Anfrage = { method?: string; body?: unknown };
+
+/** Without a look at the session; pages use `api` */
+export const anfragen = async <T>(pfad: string, init: Anfrage = {}): Promise<Antwort<T>> => {
   let antwort: Response;
   try {
     antwort = await fetch(pfad, {
@@ -47,4 +49,19 @@ export const api = async <T>(
   }
   if (antwort.ok) return { ok: true, status: antwort.status, daten: daten as T };
   return fehlschlag(antwort.status, (daten as Fehlerkoerper | null) ?? {});
+};
+
+/** Sign-in, second factor, sign-out, invitation, first owner: they start, change or end a session */
+const AENDERT_SITZUNG = /^\/api\/(auth|v1\/einladung|v1\/erster-inhaber)(\/|$)/;
+
+/**
+ * What was known about the session ends with every answer to such a request, also a failed one: the
+ * Zentrale may have acted on it all the same. It ends too when any request is refused for the session.
+ */
+export const api = async <T>(pfad: string, init?: Anfrage): Promise<Antwort<T>> => {
+  const antwort = await anfragen<T>(pfad, init);
+  const abgelehnt =
+    !antwort.ok && (antwort.status === 401 || antwort.fehler === "zweiter_faktor_fehlt");
+  if (abgelehnt || AENDERT_SITZUNG.test(pfad)) sitzungVerwerfen();
+  return antwort;
 };

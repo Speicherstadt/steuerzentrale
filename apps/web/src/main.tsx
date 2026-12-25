@@ -7,6 +7,7 @@ import { benachrichtigungsQuelleEinsetzen } from "./daten/benachrichtigungen.ts"
 import { zentraleEinsetzen } from "./daten/zentrale.ts";
 import { demoBenachrichtigungen } from "./demo/benachrichtigungen.ts";
 import { demoZentrale } from "./demo/zentrale.ts";
+import { LADEZUSTAND } from "./rahmen/seite-laedt.tsx";
 import { aktuellesThema, wendeThemaAn } from "./rahmen/theme.ts";
 import { routeTree } from "./routeTree.gen.ts";
 
@@ -23,6 +24,7 @@ if (import.meta.env.VITE_OHNE_ANMELDUNG === "1") {
 const router = createRouter({
   routeTree,
   scrollRestoration: true,
+  ...LADEZUSTAND,
   ...(import.meta.env.VITE_DEMO_SEITE === "1" ? { history: createHashHistory() } : {}),
 });
 

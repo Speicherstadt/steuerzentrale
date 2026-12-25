@@ -64,6 +64,9 @@ map/filter/reduce oder Array.from. Mutation über Umwege, etwa ein leeres `{} as
   Messwerte (Meldungen, Prüfungen, offene Befunde) gehen daneben über `messwerte.ts`. Alle anderen Module lesen über eine
   Verbindung, die nicht schreiben kann; ein Test sucht nach Umwegen.
 - **Betreiber:** Es gibt genau einen. Trotzdem trägt jede Tabelle `betreiber_id`, und jede Abfrage filtert danach.
+- **Sitzung in der Oberfläche:** Vor einer Seite im Rahmen fragt sie, ob das Konto hinein darf
+  (`apps/web/src/anmeldung/sitzung.ts`). Nur „bereit“ merkt sie sich, fünf Minuten lang. Vergessen wird es nach
+  jeder Anfrage, die eine Sitzung beginnt, ändert oder beendet, und wenn die Zentrale die Sitzung ablehnt.
 - **Geheimnisse** liegen in verschlüsselten Spalten (AES-256-GCM, Schlüssel-ID an jedem Wert), Tokens nur als SHA-256.
 - **Adressen von Menschen** (Dienste, Webhooks, ntfy) führen nur zu öffentlichen Adressen
   (`modules/aussen/oeffentlich.ts`).
