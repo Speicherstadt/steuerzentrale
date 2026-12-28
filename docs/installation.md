@@ -66,7 +66,7 @@ for f in DIGEST SHA256SUMS SHA256SUMS.minisig; do
   curl -fsSLO https://github.com/Speicherstadt/steuerzentrale/releases/download/vX.Y.Z/$f
 done
 apt-get install -y minisign
-minisign -Vm SHA256SUMS -P '<Schlüssel>' && sha256sum -c SHA256SUMS
+minisign -Vm SHA256SUMS -P '<Schlüssel>' && sha256sum --ignore-missing -c SHA256SUMS
 ```
 
 Schlägt die Prüfung fehl, starte nicht. Sonst die Unit ablegen und die Zentrale starten:
