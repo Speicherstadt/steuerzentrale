@@ -35,6 +35,12 @@ Prüfung von außen ab.
 | `packages/planung` | was gerechnet wird, ohne I/O: Befunde, Prüfung bewerten, Verfügbarkeit, Ruhezeit, Format der Meldung |
 | `packages/ui` | Bausteine der Oberfläche, Texte auf Deutsch und Englisch |
 
+### Die Website der Doku { #website }
+
+`website/` baut `docs/` mit Astro Starlight und dem gemeinsamen Paket
+[`@speicherstadt/docs`](https://github.com/Speicherstadt/bausteine) zur Website; Vorschau: `cd website && bun install
+&& bun run dev`. Jede Seite braucht eine `description:`, eine neue Seite kommt ins Menü in `website/src/nav.ts`.
+
 ## Konventionen { #konventionen }
 
 ### Technik { #technik }

@@ -84,7 +84,7 @@ Projekt: Neben den Regeln am Pull Request laufen diese Prüfungen:
 | Unit | Typen, Biome, erlaubte Abhängigkeiten, keine Muster aus Solid 1.x (`scripts/solid-muster.ts`), Dateigröße, Funktionslänge, Zyklen, kein neues `let`, Texte und Seiten (`checks.json`: jede Route steht in `e2e/accessibility.spec.ts`), Vitest, Build, `bun audit` | `ci.yml` |
 | E2E | Playwright, Desktop und Handy; jede Seite hell und dunkel ohne Befund von axe und ohne seitliches Scrollen; jede Route im Demo-Build ohne Fehlerseite | `ci.yml` |
 | Image | Image für amd64 und arm64, unter systemd gestartet wie in der [Installation](installation.md), gesichert und wiederhergestellt (`scripts/image-pruefen.sh`) | `ci.yml` |
-| Doku | `zensical build --strict`, jede Seite mit `description`, Demo unter `/demo/` | `docs.yml` |
+| Doku | Website aus `docs/` bauen (jede Seite mit `description`), Typen, Links, Anker und Suchdaten prüfen, Demo unter `/demo/` | `docs.yml` |
 
 E2E und Image laufen nur, wenn ein Pull Request (oder ein Push auf `main`) ihre Dateien ändert; das entscheidet der Job `changes` in `ci.yml`.
 

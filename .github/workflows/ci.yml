@@ -1,13 +1,14 @@
 name: CI
 
-# Text only (Markdown, docs/, the license) changes no code: on main paths-ignore filters it, docs.yml checks docs/.
+# Text only (Markdown, docs/ and its website/, the license) changes no code: on main paths-ignore filters it, docs.yml
+# builds and checks both.
 # A pull request always runs, so a required check never stays "Pending". On a pull request and on main the job
 # changes decides which parts run: e2e and image only when their files changed (see its patterns).
 # The layout follows Speicherstadt/kennwort (.github/workflows/ci.yml): a changes job, parts side by side, one result.
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "docs/**", "LICENSE"]
+    paths-ignore: ["**.md", "docs/**", "website/**", "LICENSE"]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_call: # release.yml runs the same checks before publishing
@@ -59,7 +60,7 @@ jobs:
           touches() { if grep -qE "$1" <<< "$changed"; then echo true; else echo false; fi; }
           # what every part depends on: the lockfile, the root package.json, this workflow
           common='^(package\.json|bun\.lock|tsconfig[^/]*\.json|\.github/workflows/ci\.yml)$'
-          other="$(grep -Ev '\.md$|^docs/|^LICENSE$' <<< "$changed" || true)"
+          other="$(grep -Ev '\.md$|^docs/|^website/|^LICENSE$' <<< "$changed" || true)"
           if [ -n "$changed" ] && [ -z "$other" ]; then code=false; else code=true; fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
           if [ "$code" = false ]; then

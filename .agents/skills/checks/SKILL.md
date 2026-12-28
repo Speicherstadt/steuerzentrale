@@ -13,7 +13,7 @@ Vor jedem Push grün, danach die CI prüfen. Voraussetzung: Bun in der Version a
 bun install --frozen-lockfile   # übersetzt auch die Texte aus messages/ (Paraglide)
 bun run check             # typecheck, lint (Biome, allowed-dependencies.json, Muster aus Solid 1.x), test, build
 bun run e2e               # Playwright gegen die Zentrale und den Demo-Build, Desktop und @phone
-zensical build --strict   # wenn docs/ oder mkdocs.yml geändert sind (pip install -r requirements-docs.txt)
+(cd website && bun install --frozen-lockfile && bun run build && bun run typecheck && bun run check:dist)   # wenn docs/ oder website/ geändert sind
 ```
 
 Die geteilten Prüfungen aus firsttris/workflows (`checks.json`: Dateien über 400 Zeilen, Funktionen über 80,

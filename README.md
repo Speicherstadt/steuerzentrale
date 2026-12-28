@@ -15,7 +15,7 @@ Prüfung von außen jede Minute, dazu Version, Backup und Speicher aus den Meldu
 [![CI](https://github.com/Speicherstadt/steuerzentrale/actions/workflows/ci.yml/badge.svg)](https://github.com/Speicherstadt/steuerzentrale/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Speicherstadt/steuerzentrale?logo=github&label=release&include_prereleases)](https://github.com/Speicherstadt/steuerzentrale/releases)
 [![Lizenz: AGPL-3.0](https://img.shields.io/badge/Lizenz-AGPL--3.0-blue)](LICENSE)
-[![Doku](https://img.shields.io/badge/Doku-online-4f46e5?logo=zensical&logoColor=white)](https://speicherstadt.org/steuerzentrale/)
+[![Doku](https://img.shields.io/badge/Doku-online-4f46e5?logo=astro&logoColor=white)](https://speicherstadt.org/steuerzentrale/)
 [![Docker Pulls](https://img.shields.io/docker/pulls/tristanteu/steuerzentrale?logo=docker&logoColor=white)](https://hub.docker.com/r/tristanteu/steuerzentrale)
 
 [Warum?](#warum-die-steuerzentrale) •
