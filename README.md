@@ -56,7 +56,7 @@ Was fehlt, ist der Blick von außen und eine Stelle, die sich meldet. Mehr macht
 | 🧭 [Übersicht](https://speicherstadt.org/steuerzentrale/uebersicht.html) | Was dich braucht, das Dringendste zuerst; alle Dienste mit Zustand, Version, letztem Backup, Speicher und Verfügbarkeit |
 | 🌐 [Prüfung von außen](https://speicherstadt.org/steuerzentrale/aussen.html) | DNS, Zertifikat und Antwort jedes Dienstes, Verfügbarkeit je Monat |
 | 📨 [Meldung der Server](https://speicherstadt.org/steuerzentrale/meldung.html) | ein `POST` mit JSON und Token, alle fünf Minuten, aus jedem Skript |
-| 🔔 [Benachrichtigungen](https://speicherstadt.org/steuerzentrale/benachrichtigungen.html) | Mail über dein SMTP, signierte Webhooks, ntfy aufs Handy, Ruhezeit |
+| 🔔 [Benachrichtigungen](https://speicherstadt.org/steuerzentrale/benachrichtigungen.html) | Mail über dein SMTP, [signierte Webhooks](https://speicherstadt.org/steuerzentrale/webhooks.html), ntfy aufs Handy, Ruhezeit |
 | 🔐 [Anmeldung und Rollen](https://speicherstadt.org/steuerzentrale/anmeldung.html) · [Sicherheit](https://speicherstadt.org/steuerzentrale/sicherheit.html) | Passkey oder Passwort mit TOTP, Inhaber und Mitglied, Audit-Log |
 
 ## Screenshots

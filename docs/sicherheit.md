@@ -1,7 +1,7 @@
 ---
-title: Sicherheit
+title: Sicherheit und Bedrohungen
 description: >-
-  Was die Steuerzentrale schützt, wer sie angreifen könnte und welche Maßnahme mit welchem Test dagegen steht.
+  Was die Steuerzentrale schützt, welche Maßnahme mit welchem Test gegen welche Bedrohung steht und welche Adressen sie nie aufruft.
 ---
 
 # Sicherheit
@@ -31,6 +31,19 @@ Server ──HTTPS──▶ Reverse Proxy ──▶ /api/v1/meldung             
 Zentrale ──HTTPS──▶ Dienste, Webhooks, ntfy                      nur öffentliche Adressen
 Zentrale ──SMTP──▶ Mailserver des Betreibers                     TLS, wenn nicht auf demselben Rechner
 ```
+
+## Nur öffentliche Adressen { #nur-offentliche-adressen }
+
+Die Adresse eines [Webhooks](webhooks.md) oder [ntfy-Themas](benachrichtigungen.md#ntfy-aufs-handy) gibt der Betreiber
+ein; die Zentrale soll damit nicht ihr eigenes Netz erreichen.
+
+- **Adresse:** nur `https`, ohne Zugangsdaten darin.
+- **DNS:** Die Zentrale löst den Host einmal auf, und jede Adresse muss öffentlich sein.
+- **Abgelehnt:** Loopback, privates Netz, CGNAT, Link-Local (auch `169.254.169.254`), `0.0.0.0/8` und Multicast.
+- **IPv6:** nur `2000::/3`.
+- **Verbindung:** Die Anfrage geht an die geprüfte Adresse, mit dem Host als `Host`-Header und TLS-Name. So kann eine
+  zweite Antwort des DNS nicht woanders hinzeigen.
+- **Antwort:** Weiterleitungen folgt sie nicht; nur `2xx` gilt als zugestellt.
 
 ## Bedrohungen und Maßnahmen
 

@@ -5,7 +5,7 @@ import type { Gesendet } from "./smtp.ts";
 export type { Aufloesen, WebhookDeps } from "./oeffentlich.ts";
 
 /*
- * Sending a webhook (docs/benachrichtigungen.md): a POST of JSON, signed with
+ * Sending a webhook (docs/webhooks.md): a POST of JSON, signed with
  * the recipient's key, with the delivery's id as idempotency key, to a public address only
  * (oeffentlich.ts).
  */

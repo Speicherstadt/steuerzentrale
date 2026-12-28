@@ -15,7 +15,7 @@ import { grund } from "./grund.ts";
 import type { Registrar } from "./zugang.ts";
 
 /*
- * The operator's notifications (docs/benachrichtigungen.md): every role
+ * The operator's notifications (docs/benachrichtigungen.md, API in docs/webhooks.md): every role
  * reads mail server, quiet hours, recipients and the newest deliveries; the owner changes
  * them and sends a test message. The SMTP password, a webhook's URL and key and a ntfy
  * topic's address and token go in and never come back: the password shows as
