@@ -1,7 +1,7 @@
 ---
 title: Sicherheit und Bedrohungen
 description: >-
-  Was die Steuerzentrale schützt, welche Maßnahme mit welchem Test gegen welche Bedrohung steht und welche Adressen sie nie aufruft.
+  Was die Steuerzentrale schützt, welche Maßnahme mit Test wogegen steht und dass Dienste, Webhooks und ntfy öffentlich erreichbar sein müssen.
 ---
 
 # Sicherheit

@@ -5,7 +5,7 @@ import type { Mail } from "./smtp.ts";
 import { behobeneArt } from "./zuordnen.ts";
 
 /*
- * What a delivery says (docs/benachrichtigungen.md): a mail in German with the
+ * What a delivery says (docs/benachrichtigungen.md, webhook body: docs/webhooks.md): a mail in German with the
  * event's text in the subject and the details below, a link to the events of the interface; a
  * webhook's body as JSON with the event and a top-level `text`, which chat tools (Slack, Mattermost,
  * Rocket.Chat) show as the message. The texts of the events are German already (docs/entwicklung.md).

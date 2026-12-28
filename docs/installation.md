@@ -51,18 +51,27 @@ chown sz-zentrale: /home/sz-zentrale/steuerzentrale.env
 
 ## 3. Zentrale starten { #starten }
 
-Aus dem [Release](https://github.com/Speicherstadt/steuerzentrale/releases) die Unit `steuerzentrale.container` nehmen;
-sie nennt das Image mit seinem Digest. Ersetze im Befehl `vX.Y.Z` durch den Tag dieses Release.
-
-**Vor dem Start prüfen (freiwillig):** Lade neben der Unit auch `DIGEST`, `SHA256SUMS` und `SHA256SUMS.minisig` aus dem
-Release. Führe nach dem `curl` unten diesen Befehl aus; den öffentlichen `<Schlüssel>` nennt die Release-Notiz:
-
-```sh
-minisign -Vm SHA256SUMS -P '<Schlüssel>' && sha256sum -c SHA256SUMS
-```
+Lade aus dem [Release](https://github.com/Speicherstadt/steuerzentrale/releases) die Unit `steuerzentrale.container`; sie
+nennt das Image mit seinem Digest. Ersetze in den Befehlen `vX.Y.Z` durch den Tag dieses Release.
 
 ```sh
 curl -fsSLO https://github.com/Speicherstadt/steuerzentrale/releases/download/vX.Y.Z/steuerzentrale.container
+```
+
+**Prüfen (freiwillig), vor dem Start:** Lade aus demselben Release drei Dateien in denselben Ordner und installiere
+`minisign` mit `apt`. Den öffentlichen `<Schlüssel>` nennt die Release-Notiz.
+
+```sh
+for f in DIGEST SHA256SUMS SHA256SUMS.minisig; do
+  curl -fsSLO https://github.com/Speicherstadt/steuerzentrale/releases/download/vX.Y.Z/$f
+done
+apt-get install -y minisign
+minisign -Vm SHA256SUMS -P '<Schlüssel>' && sha256sum -c SHA256SUMS
+```
+
+Schlägt die Prüfung fehl, starte nicht. Sonst die Unit ablegen und die Zentrale starten:
+
+```sh
 install -d -o sz-zentrale -g sz-zentrale /home/sz-zentrale/.config{,/containers{,/systemd}}
 install -o sz-zentrale -g sz-zentrale -m 644 steuerzentrale.container /home/sz-zentrale/.config/containers/systemd/
 z systemctl --user daemon-reload
@@ -114,6 +123,7 @@ Damit unter `https://zentrale.example.org/erster-inhaber` das erste Konto anlege
 Erst [sichern](zentrale-sichern.md), dann die Unit durch die des neuen Release ersetzen (Schritt 3) und
 `z systemctl --user restart steuerzentrale` ausführen. Migrationen laufen beim Start. Ein Zurück gibt es nur über die
 Sicherung. Von selbst aktualisiert sich die Zentrale nie.
+
 ## Umgebungsvariablen { #umgebungsvariablen }
 
 | Variable | Bedeutung |

@@ -5,7 +5,7 @@ description: >-
   setzen, Zustellung prüfen.
 ---
 
-# Benachrichtigungen
+# Benach&shy;richtigungen
 
 Die Zentrale meldet, was passiert ist, per Mail, als Webhook oder per ntfy aufs Handy. Gemeldet werden die Ereignisse aus
 dem Protokoll unter „Ereignisse“: eine Störung und ihre Behebung, ein ablaufendes Zertifikat, ein altes Backup, ein Server, der schweigt.
@@ -24,8 +24,11 @@ zwei Nachrichten: eine zum Beginn und eine, wenn sie behoben ist.
 Empfänger legt nur der Inhaber an; ein Mitglied sieht sie nur.
 
 1. Öffne **Einstellungen → Benachrichtigungen**. Für Mail braucht die Zentrale einen [SMTP-Server](#mail).
-2. Lege über **Empfänger hinzufügen** einen Empfänger an und wähle **Ab Schwere**.
-3. Klicke **Test senden**. Die Testnachricht geht sofort raus, auch in der Ruhezeit, und die Zentrale zeigt, ob sie ankam.
+2. Klicke **Empfänger hinzufügen** und wähle die **Art**: Mail, Webhook oder ntfy (Handy).
+3. Trage die Adresse ein, wähle **Ab Schwere** und klicke im Dialog **Empfänger hinzufügen**. Für einen Webhook gilt
+   [diese Anleitung](webhooks.md#webhook-anlegen).
+4. Klicke in der Zeile des Empfängers **Test senden**. Die Testnachricht geht sofort raus, auch in der Ruhezeit, und die
+   Zentrale zeigt, ob sie ankam.
 
 | Ab Schwere | bekommt |
 | --- | --- |
@@ -39,8 +42,8 @@ Empfänger legt nur der Inhaber an; ein Mitglied sieht sie nur.
 
 ## Mail
 
-Mails gehen über deinen SMTP-Server. Du trägst Host, Port, Verschlüsselung und Absender ein, dazu Benutzer und Passwort,
-wenn der Server eine Anmeldung will.
+Mails gehen über deinen SMTP-Server. Trage **SMTP-Server**, **Port**, **Verschlüsselung** und **Absender** ein, dazu
+**Benutzer** und **Passwort**, wenn der Server eine Anmeldung will. Dann klicke **Speichern**.
 
 | Verschlüsselung | heißt |
 | --- | --- |
@@ -62,7 +65,7 @@ wenn der Server eine Anmeldung will.
 
 ## ntfy aufs Handy
 
-[ntfy](https://ntfy.sh) schickt Nachrichten an die App auf dem Handy. Als Empfänger trägst du ein:
+[ntfy](https://ntfy.sh) schickt Nachrichten an die App auf dem Handy. Wähle beim Hinzufügen die Art **ntfy (Handy)** und trage ein:
 
 - **Adresse des Themas:** `https://ntfy.sh/<thema>`, auf einem eigenen ntfy-Server
   `https://push.example.de/<pfad>/<thema>`.
@@ -95,7 +98,8 @@ Anlegen, Format und Signatur stehen unter [Webhooks](webhooks.md).
 
 ## Ruhezeit
 
-Die Ruhezeit gilt täglich, in der Uhrzeit von Berlin, etwa 22:00 bis 07:00.
+Die Ruhezeit gilt täglich, in der Uhrzeit von Berlin, etwa 22:00 bis 07:00. Trage sie unter **Ruhezeit von** und
+**Ruhezeit bis** ein und klicke **Speichern**.
 
 - **Sofort** gehen in ihr nur Störungen raus (Schwere `fehler`, auch deren Behebung).
 - **Später** kommen Warnungen und Hinweise: Sie warten bis zum Ende der Ruhezeit und gehen dann gesammelt raus.
@@ -105,22 +109,18 @@ Die Ruhezeit gilt täglich, in der Uhrzeit von Berlin, etwa 22:00 bis 07:00.
 
 ## Zustellung und Wiederholung
 
-Unter **Einstellungen → Benachrichtigungen** stehen die 20 neuesten Zustellungen mit Zustand (wartet, zugestellt,
+Unter **Einstellungen → Benachrichtigungen → Letzte Zustellungen** stehen die 20 neuesten mit Zustand (wartet, zugestellt,
 aufgegeben), Versuchen und dem letzten Fehler.
 
 - **Takt:** Alle 15 Sekunden schreibt die Zentrale je neues Ereignis und passenden Empfänger eine Zustellung und
   schickt, was fällig ist.
 - **Einmal:** Die Zustellung hat die ID `<ereignis>.<empfänger>`. Ein Ereignis erreicht einen Empfänger einmal, auch nach
-  einem Neustart der Zentrale.
+  einem Neustart der Zentrale. Bricht sie genau zwischen Senden und Speichern ab, sendet sie noch einmal.
+- **Doppelte erkennen:** ein Webhook-Empfänger an `X-Steuerzentrale-Zustellung`, eine Mail an derselben `Message-ID`.
 - **Fehlschlag:** wenn der Empfänger nicht mit `2xx` antwortet, der SMTP-Server ablehnt oder die Verbindung bricht.
 - **Wiederholung:** nach 1, 2, 4, 8, 16, 32 Minuten und danach stündlich, insgesamt zehnmal; dann gibt die Zentrale auf.
 - **Reihenfolge:** War ein Empfänger nicht erreichbar, kann die Entwarnung vor der Störung ankommen. Es zählt der
   Zeitpunkt in der Nachricht.
-
-??? note "Dieselbe Nachricht zweimal bekommen?"
-
-    Bricht die Zentrale genau zwischen Senden und Speichern ab, sendet sie noch einmal. Ein Webhook-Empfänger erkennt die
-    Wiederholung an `X-Steuerzentrale-Zustellung`, eine Mail an derselben `Message-ID`.
 
 Jede Zustellung und jeder Versuch steht im Audit-Log, ohne Passwort, Adresse oder Schlüssel eines Webhooks. Zustellungen
 bleiben 30 Tage.

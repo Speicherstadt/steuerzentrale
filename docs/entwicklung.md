@@ -40,7 +40,8 @@ Prüfung von außen ab.
 [`@speicherstadt/docs`](https://github.com/Speicherstadt/bausteine) zur Website; Vorschau: `cd website && bun install
 && bun run dev`.
 
-- **Neue Seite:** mit `description:`, ins Menü in `website/src/nav.ts` und als Karte in `docs/ueberblick.md`.
+- **Jede Seite** braucht eine `description:`.
+- **Neue Seite:** ins Menü in `website/src/nav.ts` und als Karte in `docs/ueberblick.md`.
 - **Symbole der Karten:** in `website/src/symbols.ts`.
 - **`docs/internals/`:** Interna, die nicht auf die Website kommen.
 

@@ -15,9 +15,10 @@ Nachricht wirklich von deiner Zentrale kommt. Welche Ereignisse wann rausgehen, 
 
 Das darf nur der Inhaber.
 
-1. Öffne **Einstellungen → Benachrichtigungen → Empfänger hinzufügen**, trage die Adresse ein und wähle **Ab Schwere**.
-2. **Hinterlege den Signierschlüssel beim Empfänger, bevor du speicherst.** Der Dialog zeigt ihn nur jetzt.
-3. Speichere und klicke **Test senden**.
+1. Öffne **Einstellungen → Benachrichtigungen** und klicke **Empfänger hinzufügen**.
+2. Wähle bei **Art** „Webhook“, trage die **URL des Webhooks** ein und wähle **Ab Schwere**.
+3. **Hinterlege den Signierschlüssel beim Empfänger, bevor du den Dialog abschickst.** Er ist nur jetzt sichtbar.
+4. Klicke im Dialog **Empfänger hinzufügen**, dann in der Zeile des Empfängers **Test senden**.
 
 Den Schlüssel (32 Zufallsbytes, 43 Zeichen) erzeugt die Oberfläche im Browser. Die Zentrale speichert Adresse und
 Schlüssel verschlüsselt und zeigt danach nur den Host: Der Pfad eines Chat-Webhooks ist selbst ein Schlüssel. Für einen
@@ -61,7 +62,8 @@ der Body genau so, wie er ankam. Ein Empfänger prüft:
 4. **Wiederholung erkennen:** Eine Zustellung, deren ID er schon verarbeitet hat, nur bestätigen, nicht noch einmal
    ausführen.
 
-In TypeScript:
+In TypeScript, gleichwertig zu `signaturPruefen` in
+`apps/zentrale/src/modules/benachrichtigung/signatur.ts`:
 
 ```ts
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -81,7 +83,7 @@ const pruefen = (schluessel: string, header: string | null, body: string, jetzt:
 - **Keine Weiterleitung:** Nur eine Antwort `2xx` gilt als zugestellt. Sonst
   [versucht die Zentrale es wieder](benachrichtigungen.md#zustellung-und-wiederholung).
 
-## API { #api }
+## API
 
 Über diese Routen richtest du alle Benachrichtigungen ein, auch Mail und ntfy.
 

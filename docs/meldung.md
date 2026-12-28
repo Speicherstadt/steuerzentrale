@@ -12,9 +12,11 @@ Server sendet, die Zentrale hört zu. Sie hat keinen Zugang zu ihm und kann dort
 
 ## Server hinzufügen
 
-Unter **Einstellungen → Server → Server hinzufügen** einen Namen eingeben. Die Zentrale zeigt danach einmal das Token und
-die Adresse für die Meldung; beides kommt auf den Server, das Token in eine Datei, die nur der sendende Dienst lesen
-darf. In der Datenbank steht nur sein Hash. „Neues Token“ macht das alte sofort ungültig.
+Unter **Einstellungen → Server → Server hinzufügen** einen Namen eingeben und **Hinzufügen** klicken. Die Zentrale zeigt
+danach einmal das Token und die Adresse für die Meldung; beides kommt auf den Server, das Token in eine Datei, die nur der sendende Dienst lesen
+darf.
+
+In der Datenbank steht nur sein Hash. „Neues Token“ macht das alte ungültig, sobald du es im Dialog bestätigst.
 
 Wer das Token hat, kann nur für diesen Server melden, sonst nichts.
 

@@ -20,7 +20,7 @@ Route prüft die Rolle: Die Zentrale kennt alle Dienste und wer benachrichtigt w
     ```
 
 2. **Betreiber und ersten Inhaber anlegen:** Öffne die Seite **Zentrale einrichten** (`/erster-inhaber`). Gib den Code,
-   den Namen des Betreibers, deinen Namen, deine E-Mail-Adresse und wahlweise ein Passwort ein.
+   den Namen des Betreibers, deinen Namen, deine E-Mail-Adresse und wahlweise ein Passwort ein. Klicke **Einrichten**.
 3. **[Zweiten Faktor](#zweiter-faktor) einrichten:** Dahin geht es direkt danach.
 
 Der Code gilt 24 Stunden und nur einmal. Er ist das einzige Geheimnis, das je im Log steht; in der Datenbank steht nur
@@ -39,14 +39,22 @@ sein SHA-256.
 | Passkey | genügt allein (Fingerabdruck, Gesicht, Sicherheitsschlüssel) |
 | Passwort | nur zusammen mit dem Code einer Authenticator-App (TOTP) |
 
-Die Authenticator-App verbindest du mit dem QR-Code oder dem angezeigten Schlüssel. Dabei erscheinen **einmal zehn
-Ersatzcodes** für den Fall, dass das Telefon fehlt.
+**Ohne Passwort** klickst du **Passkey anlegen**. **Mit Passwort** verbindest du zuerst die Authenticator-App:
+
+1. Gib dein Passwort zur Bestätigung ein und klicke **Authenticator-App verbinden**.
+2. Scanne den QR-Code oder tippe den angezeigten Schlüssel ein.
+3. **Bewahre die zehn Ersatzcodes sicher auf**, falls das Telefon fehlt. Sie werden nicht wieder gezeigt.
+4. Gib den Code der App ein und klicke **Code bestätigen**.
+
+Was sonst gilt:
 
 - **Ohne zweiten Faktor** erreicht ein Konto nur die Seite **Zweiter Faktor** (`/einrichtung`). In der API geht nur
   `GET /api/v1/einrichtung`; jede andere Route antwortet `403 zweiter_faktor_fehlt`.
 - **Konto mit Passwort:** Die Authenticator-App gehört dazu, und einen Passkey legst du erst danach an.
 - **Alte Sitzungen:** Wer sich nur mit dem Passwort angemeldet hatte, ist abgemeldet, sobald die App bestätigt ist.
 - **Kein „vertrauenswürdiges Gerät“:** Der Code lässt sich beim nächsten Mal nicht überspringen.
+- **Nicht abschaltbar:** TOTP lässt sich nicht ausschalten (`404`).
+- **Keine freie Registrierung** (`404`): Konten entstehen nur mit Einrichtungscode oder Einladung.
 
 ??? note "Warum erst die Authenticator-App, dann der Passkey?"
 
@@ -58,7 +66,6 @@ Ersatzcodes** für den Fall, dass das Telefon fehlt.
 - **Anmeldeversuche:** je Minute und Adresse fünf für das Passwort und für den Code, zehn für Passkeys.
 - **Adresse:** kommt vom Reverse Proxy (`X-Forwarded-For` nur von `127.0.0.1`), nie aus einem Header, den der Browser
   selbst schickt.
-- **Gesperrt:** Registrieren und das Abschalten von TOTP sind nicht erreichbar (`404`).
 
 ## Einladungen
 

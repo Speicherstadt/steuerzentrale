@@ -9,7 +9,8 @@ hide:
 
 # Dokumentation
 
-Was die Steuerzentrale kann, zeigt die [Startseite](index.md) in Bildern. Hier der Einstieg je Aufgabe.
+Die Steuerzentrale zeigt, ob deine selbst betriebenen Dienste laufen, und meldet sich, wenn nicht. Was sie kann, zeigt
+die [Startseite](index.md) in Bildern. Hier der Einstieg je Aufgabe.
 
 ## Einrichten und betreiben
 

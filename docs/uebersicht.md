@@ -34,8 +34,8 @@ geprüft und in Ordnung oder gesperrt. Die Zentrale rechnet die Befunde alle 30 
 
 - **Ohne neue Daten**, etwa weil ein Server schweigt, bleibt ein Befund stehen, wie er war.
 - **Ausnahme Störung:** Sie endet schon, wenn der Dienst von außen erreichbar ist.
-- **Nach einem Ausfall der Zentrale** wartet auch eine Störung auf die nächste Meldung, wenn der Server zuletzt meldete,
-  dass die App nicht läuft.
+- **Nach einem Ausfall der Zentrale:** Hieß es zuletzt, die App läuft nicht, wartet die Störung höchstens 15 Minuten
+  ab dem Start auf eine neue Meldung. Kommt keine, zählt nur noch die Prüfung von außen.
 
 Beginn und Ende eines Befunds sind je ein Ereignis; daraus entstehen die [Benachrichtigungen](benachrichtigungen.md).
 
