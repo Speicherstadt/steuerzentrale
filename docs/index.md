@@ -1,8 +1,7 @@
 ---
-title: Läuft alles? Eine Anzeige für deine selbst betriebenen Dienste
+title: Monitoring für selbst gehostete Dienste
 description: >-
-  Die Steuerzentrale prüft deine Dienste jede Minute von außen, zeigt Version, Backup und Speicher aus den Meldungen
-  deiner Server und meldet sich, wenn etwas dich braucht.
+  Die Steuerzentrale prüft deine Dienste jede Minute von außen, zeigt Version, Backup und Speicher und meldet sich, wenn etwas dich braucht.
 hide:
   - navigation
   - toc
@@ -20,7 +19,7 @@ hide:
 <p class="showcase-claim">Die Steuerzentrale prüft deine Dienste jede Minute von außen, zeigt Version, Backup und Speicher
 und meldet sich, wenn etwas dich braucht. Zugang zu deinen Servern hat sie nicht.</p>
 
-<a href="demo/index.html" class="md-button md-button--primary">Demo ausprobieren</a> [Installieren](installation.md){ .md-button }
+<a href="demo/index.html" class="md-button md-button--primary">Demo ausprobieren</a> [Installieren](installation.md){ .md-button } [Dokumentation](ueberblick.md){ .md-button }
 
 <p class="showcase-hinweis">In Entwicklung: Bisher gibt es nur Release-Kandidaten.</p>
 
@@ -89,6 +88,6 @@ Protokoll zeigt, was passiert ist und wer was geändert hat.
 <p class="showcase-claim">Ein Container, eine SQLite-Datei. Die Software ist kostenlos, Beiträge sind willkommen, siehe
 <a href="mitwirken.html">Mitwirken</a>.</p>
 
-[Installieren](installation.md){ .md-button .md-button--primary } [Quellcode auf GitHub](https://github.com/Speicherstadt/steuerzentrale){ .md-button }
+[Installieren](installation.md){ .md-button .md-button--primary } [Dokumentation](ueberblick.md){ .md-button } [Quellcode auf GitHub](https://github.com/Speicherstadt/steuerzentrale){ .md-button }
 
 </div>
