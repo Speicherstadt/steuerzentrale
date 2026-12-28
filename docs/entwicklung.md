@@ -1,8 +1,7 @@
 ---
-title: Entwicklung
+title: "Entwicklung: Befehle und Konventionen"
 description: >-
-  Wie die Steuerzentrale gebaut wird: Umgebung und Befehle, Workspaces, Konventionen für Code,
-  Technik und Besonderheiten, Abhängigkeiten und die Quellen, auf die sich Details stützen.
+  Wie die Steuerzentrale gebaut wird: Umgebung, Befehle, Workspaces, Konventionen für Code, Abhängigkeiten und die Quellen für Details.
 ---
 
 # Entwicklung
@@ -39,7 +38,11 @@ Prüfung von außen ab.
 
 `website/` baut `docs/` mit Astro Starlight und dem gemeinsamen Paket
 [`@speicherstadt/docs`](https://github.com/Speicherstadt/bausteine) zur Website; Vorschau: `cd website && bun install
-&& bun run dev`. Jede Seite braucht eine `description:`, eine neue Seite kommt ins Menü in `website/src/nav.ts`.
+&& bun run dev`.
+
+- **Neue Seite:** mit `description:`, ins Menü in `website/src/nav.ts` und als Karte in `docs/ueberblick.md`.
+- **Symbole der Karten:** in `website/src/symbols.ts`.
+- **`docs/internals/`:** Interna, die nicht auf die Website kommen.
 
 ## Konventionen { #konventionen }
 
@@ -49,21 +52,27 @@ Die Technik folgt `tech-stack.md` in [firsttris/workflows](https://github.com/fi
 **Solid 2 statt React** und **ein Hono-Server mit statischer SPA statt TanStack Start**. Die Versionen für Solid 2 nennt
 der Skill `solid-2`.
 
-Die Oberfläche schreibt keine Typen von `/api/v1` ab: Die Zentrale exportiert den Typ jeder erfolgreichen Antwort, die
-die Oberfläche liest, und jeder Eingabe, die sie schickt; `apps/web/src` holt ihn mit `import type` aus
-`apps/zentrale/src`. Ändert sich so ein Typ an einer Stelle, die die Oberfläche benutzt, wird `bun run typecheck` rot.
-Nur Fehler (`fehler`, `detail`) liest `anmeldung/api.ts` mit einem eigenen Typ. Zur Laufzeit importiert sie nichts aus der
-Zentrale.
+Die Oberfläche schreibt keine Typen von `/api/v1` ab:
+
+- **Export:** Die Zentrale exportiert den Typ jeder erfolgreichen Antwort, die die Oberfläche liest, und jeder Eingabe,
+  die sie schickt.
+- **Import:** `apps/web/src` holt ihn mit `import type` aus `apps/zentrale/src`. Zur Laufzeit importiert die Oberfläche
+  nichts aus der Zentrale.
+- **Prüfung:** Ändert sich so ein Typ an einer Stelle, die die Oberfläche benutzt, wird `bun run typecheck` rot.
+- **Ausnahme Fehler:** `fehler` und `detail` liest `anmeldung/api.ts` mit einem eigenen Typ.
 
 ### Code { #code }
 
-Clean Code, funktional geschrieben: klare Namen, kleine Funktionen, die eine Sache tun, Abhängigkeiten werden
-übergeben, keine Doppelungen und kein toter Code, Kommentare sagen warum; keine Klassen. Reine Funktionen, die Daten
-nehmen und Daten zurückgeben, Seiteneffekte am Rand; Fehler als Werte. Eine Datei tut eine Sache: über ~400 Zeilen wird
-sie geteilt, eine Funktion über ~80. Ein Refactor ändert kein Verhalten. Kein `let` im Produktionscode (Tests und
-Testhilfen ausgenommen): zuerst eine Funktion extrahieren, die den Wert zurückgibt, sonst `const` mit Ausdrücken,
-map/filter/reduce oder Array.from. Mutation über Umwege, etwa ein leeres `{} as …`, das später gefüllt wird, ersetzt
-`const` nicht.
+Clean Code, funktional geschrieben, keine Klassen:
+
+- **Lesbar:** klare Namen, kleine Funktionen, die eine Sache tun, Abhängigkeiten werden übergeben, keine Doppelungen und
+  kein toter Code, Kommentare sagen warum.
+- **Funktional:** reine Funktionen, die Daten nehmen und Daten zurückgeben, Seiteneffekte am Rand; Fehler als Werte.
+- **Größe:** Eine Datei tut eine Sache: Über ~400 Zeilen wird sie geteilt, eine Funktion über ~80.
+- **Refactor:** ändert kein Verhalten.
+- **Kein `let`** im Produktionscode (Tests und Testhilfen ausgenommen): zuerst eine Funktion extrahieren, die den Wert
+  zurückgibt, sonst `const` mit Ausdrücken, map/filter/reduce oder Array.from.
+- **Keine Mutation über Umwege:** Ein leeres `{} as …`, das später gefüllt wird, ersetzt `const` nicht.
 
 ### Besonderheiten der Steuerzentrale { #besonderheiten }
 
@@ -94,11 +103,13 @@ map/filter/reduce oder Array.from. Mutation über Umwege, etwa ein leeres `{} as
 
 ### Tests { #tests }
 
-Vitest liegt neben dem Code; Datenbank-Tests laufen gegen SQLite in einer temporären Datei. Die Tests der API melden sich
-über `apps/zentrale/src/testhilfen/` an, mit Software-Passkey und TOTP. Die E2E-Tests richten zuerst den ersten Inhaber
-mit dem Code aus dem Log ein (`e2e/einrichtung.setup.ts`) und melden Instanzen wie ein Server (`e2e/hilfen/melden.ts`).
-Kein Test spricht mit einem echten Server, Nameserver oder Empfänger. Das Image mit seiner Unit prüft nur die CI
-(`scripts/image-pruefen.sh`).
+Kein Test spricht mit einem echten Server, Nameserver oder Empfänger.
+
+- **Vitest** liegt neben dem Code; Datenbank-Tests laufen gegen SQLite in einer temporären Datei.
+- **Tests der API** melden sich über `apps/zentrale/src/testhilfen/` an, mit Software-Passkey und TOTP.
+- **E2E-Tests** richten zuerst den ersten Inhaber mit dem Code aus dem Log ein (`e2e/einrichtung.setup.ts`) und melden
+  Instanzen wie ein Server (`e2e/hilfen/melden.ts`).
+- **Image und Unit** prüft nur die CI (`scripts/image-pruefen.sh`).
 
 ### Abhängigkeiten { #abhaengigkeiten }
 

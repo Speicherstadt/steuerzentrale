@@ -1,8 +1,7 @@
 ---
-title: Installation
+title: Installation mit Podman und Quadlet
 description: >-
-  Die Steuerzentrale einrichten: ein Container rootless unter Podman und systemd, ein Reverse Proxy davor, der erste
-  Inhaber und der erste Server.
+  Die Steuerzentrale einrichten: ein Container rootless unter Podman und systemd, ein Reverse Proxy davor, der erste Inhaber und der erste Server.
 ---
 
 # Installation
@@ -39,6 +38,9 @@ z() (
 Der Schlüssel verschlüsselt die Geheimnisse in der Datenbank. **Bewahre ihn zusätzlich an einem anderen Ort auf**, getrennt
 von der Sicherung der Datenbank; ohne ihn lässt sie sich nicht wiederherstellen.
 
+`STEUERZENTRALE_URL` ist die Adresse im Browser, ohne Pfad; ersetze `zentrale.example.org` durch deinen Namen. Passkeys
+sind an diesen Namen gebunden: Ändert er sich, gelten sie nicht mehr.
+
 ```sh
 openssl rand -base64 32 > /root/steuerzentrale-schluessel
 chmod 600 /root/steuerzentrale-schluessel
@@ -47,13 +49,17 @@ echo 'STEUERZENTRALE_URL=https://zentrale.example.org' > /home/sz-zentrale/steue
 chown sz-zentrale: /home/sz-zentrale/steuerzentrale.env
 ```
 
-`STEUERZENTRALE_URL` ist die Adresse im Browser, ohne Pfad. Passkeys sind an ihren Namen gebunden: Ändert er sich, gelten
-sie nicht mehr.
-
 ## 3. Zentrale starten { #starten }
 
 Aus dem [Release](https://github.com/Speicherstadt/steuerzentrale/releases) die Unit `steuerzentrale.container` nehmen;
-sie nennt das Image mit seinem Digest.
+sie nennt das Image mit seinem Digest. Ersetze im Befehl `vX.Y.Z` durch den Tag dieses Release.
+
+**Vor dem Start prüfen (freiwillig):** Lade neben der Unit auch `DIGEST`, `SHA256SUMS` und `SHA256SUMS.minisig` aus dem
+Release. Führe nach dem `curl` unten diesen Befehl aus; den öffentlichen `<Schlüssel>` nennt die Release-Notiz:
+
+```sh
+minisign -Vm SHA256SUMS -P '<Schlüssel>' && sha256sum -c SHA256SUMS
+```
 
 ```sh
 curl -fsSLO https://github.com/Speicherstadt/steuerzentrale/releases/download/vX.Y.Z/steuerzentrale.container
@@ -64,14 +70,14 @@ z systemctl --user start steuerzentrale
 curl -fsS --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8300/health
 ```
 
-Wer die Unit vorher prüfen will, lädt aus dem Release auch `DIGEST`, `SHA256SUMS` und `SHA256SUMS.minisig`; der
-öffentliche Schlüssel steht in der Release-Notiz: `minisign -Vm SHA256SUMS -P '<Schlüssel>' && sha256sum -c SHA256SUMS`.
-
 ## 4. Reverse Proxy { #reverse-proxy }
 
-Jeder Reverse Proxy auf demselben Server geht, der TLS macht und die Adresse des Clients als letzten Eintrag in
-`X-Forwarded-For` anhängt; die Zentrale glaubt ihn nur von `127.0.0.1` und begrenzt danach die Anmeldeversuche. Mit Caddy
-genügt:
+Jeder Reverse Proxy auf demselben Server geht, wenn er zwei Dinge tut:
+
+- **TLS** übernehmen;
+- **die Adresse des Clients** als letzten Eintrag in `X-Forwarded-For` anhängen.
+
+Die Zentrale glaubt diesen Eintrag nur von `127.0.0.1` und begrenzt danach die Anmeldeversuche. Mit Caddy genügt:
 
 ```caddyfile
 zentrale.example.org {
@@ -79,8 +85,8 @@ zentrale.example.org {
 }
 ```
 
-Wer die Oberfläche nur im VPN oder hinter einem Zugangsdienst haben will, kann sie dort absichern. Offen bleiben muss für
-die Server dann nur `/api/v1/meldung`; diesen Pfad schützt das Token jedes Servers.
+Du kannst die Oberfläche zusätzlich absichern, etwa nur im VPN oder hinter einem Zugangsdienst. Für die Server muss dann
+nur `/api/v1/meldung` offen bleiben; diesen Pfad schützt das Token jedes Servers.
 
 ## 5. Erster Inhaber { #erster-inhaber }
 
@@ -101,14 +107,13 @@ Damit unter `https://zentrale.example.org/erster-inhaber` das erste Konto anlege
 
 ## Update { #update }
 
-Erst [sichern](zentrale-sichern.md), dann die Unit durch die des neuen Release ersetzen (Schritt 3) und
-`z systemctl --user restart steuerzentrale` ausführen. Migrationen laufen beim Start. Ein Zurück gibt es nur über die
-Sicherung. Von selbst aktualisiert sich die Zentrale nie.
-
 !!! warning "Versionen bis 0.1.0-rc.6"
     Diese Vorabversionen verwalteten Server mit einem Agenten. Ihre Datenbank übernimmt die heutige Zentrale nicht: Lege
     sie neu an, mit einem leeren Volume.
 
+Erst [sichern](zentrale-sichern.md), dann die Unit durch die des neuen Release ersetzen (Schritt 3) und
+`z systemctl --user restart steuerzentrale` ausführen. Migrationen laufen beim Start. Ein Zurück gibt es nur über die
+Sicherung. Von selbst aktualisiert sich die Zentrale nie.
 ## Umgebungsvariablen { #umgebungsvariablen }
 
 | Variable | Bedeutung |

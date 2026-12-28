@@ -1,8 +1,7 @@
 ---
-title: Zentrale sichern
+title: Zentrale sichern und wiederherstellen
 description: >-
-  Die Datenbank der Steuerzentrale im Betrieb sichern, auf einem neuen Server wiederherstellen und den Schlüssel der
-  Geheimnisse rotieren.
+  Die Datenbank der Steuerzentrale im Betrieb sichern, auf einem neuen Server wiederherstellen und den Schlüssel der Geheimnisse rotieren.
 ---
 
 # Zentrale sichern

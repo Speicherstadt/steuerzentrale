@@ -1,8 +1,7 @@
 ---
-title: "Mitwirken an der Steuerzentrale: Branches, Prüfungen, Review"
+title: "Mitwirken: Branches, Prüfungen, Review"
 description: >-
-  Wie ein Beitrag zur Steuerzentrale entsteht: Aufgabe übernehmen, Branches, Titel, Commits mit DCO, Arbeit
-  mit KI-Agenten, automatische Prüfungen, Issues, Beiträge annehmen und Review.
+  Ein Beitrag zur Steuerzentrale: Aufgabe übernehmen, Branches, Titel, Commits mit DCO, KI-Agenten, automatische Prüfungen, Issues und Review.
 ---
 
 <!--

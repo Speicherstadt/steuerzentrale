@@ -1,8 +1,7 @@
 ---
 title: Prüfung von außen und Verfügbarkeit
 description: >-
-  Wie die Steuerzentrale jeden Dienst jede Minute über seinen öffentlichen Namen prüft (DNS, Zertifikat, Verbindung,
-  Antwort) und daraus die Verfügbarkeit je Monat zählt.
+  So prüft die Steuerzentrale jeden Dienst jede Minute über DNS, Zertifikat und Antwort und zählt daraus die Verfügbarkeit je Monat.
 ---
 
 # Prüfung von außen und Verfügbarkeit

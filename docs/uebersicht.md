@@ -1,8 +1,7 @@
 ---
 title: Übersicht und Betrieb
 description: >-
-  Was die Steuerzentrale zeigt: Befunde, die einen Menschen brauchen, alle Dienste mit Zustand, Version, Backup und
-  Speicher, das Protokoll und die Einstellungen.
+  Was die Steuerzentrale zeigt: Befunde, die dich brauchen, alle Dienste mit Zustand, Version, Backup und Speicher, dazu Protokoll und Einstellungen.
 ---
 
 # Übersicht und Betrieb
@@ -33,10 +32,12 @@ geprüft und in Ordnung oder gesperrt. Die Zentrale rechnet die Befunde alle 30 
 | Backup | Warnung | das letzte ist älter als 36 Stunden, oder 36 Stunden nach dem Anlegen gibt es noch keins |
 | Prüfung des Servers | Warnung | eine eigene Prüfung des Servers meldet ein Problem, seit 6 Minuten |
 
-Fehlt die Grundlage, etwa weil ein Server schweigt, bleibt ein Befund stehen, wie er war; nur eine
-Störung endet schon, wenn der Dienst von außen erreichbar ist. War die Zentrale selbst weg, wartet auch sie auf die
-nächste Meldung. Beginn und Ende sind je ein
-Ereignis; daraus entstehen die [Benachrichtigungen](benachrichtigungen.md).
+- **Ohne neue Daten**, etwa weil ein Server schweigt, bleibt ein Befund stehen, wie er war.
+- **Ausnahme Störung:** Sie endet schon, wenn der Dienst von außen erreichbar ist.
+- **Nach einem Ausfall der Zentrale** wartet auch eine Störung auf die nächste Meldung, wenn der Server zuletzt meldete,
+  dass die App nicht läuft.
+
+Beginn und Ende eines Befunds sind je ein Ereignis; daraus entstehen die [Benachrichtigungen](benachrichtigungen.md).
 
 ## Protokoll
 
