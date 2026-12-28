@@ -3,6 +3,8 @@ title: "Dokumentation: alle Themen im Überblick"
 description: >-
   Der Einstieg in die Doku der Steuerzentrale: installieren, sichern, Dienste beobachten, benachrichtigen lassen, Server
   anbinden und mitentwickeln.
+hide:
+  - toc
 ---
 
 # Dokumentation

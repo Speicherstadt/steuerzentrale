@@ -15,7 +15,7 @@ Nachricht wirklich von deiner Zentrale kommt. Welche Ereignisse wann rausgehen, 
 
 Das darf nur der Inhaber.
 
-1. Öffne **Einstellungen → Benachrichtigungen → Empfänger hinzufügen** und trage die Adresse ein.
+1. Öffne **Einstellungen → Benachrichtigungen → Empfänger hinzufügen**, trage die Adresse ein und wähle **Ab Schwere**.
 2. **Hinterlege den Signierschlüssel beim Empfänger, bevor du speicherst.** Der Dialog zeigt ihn nur jetzt.
 3. Speichere und klicke **Test senden**.
 
