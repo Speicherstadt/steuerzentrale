@@ -134,7 +134,7 @@ Umgebung, Befehle und Konventionen stehen unter [Entwicklung](https://speicherst
 
 Fehler und Ideen gern als Issue. Was vor einem Pull Request laufen muss und was er enthält, steht unter
 [Mitwirken](https://speicherstadt.org/steuerzentrale/mitwirken.html); Beiträge mit Developer Certificate of Origin (`git commit -s`), kein CLA.
-Sicherheitslücken bitte vertraulich melden, wie in [SECURITY.md](SECURITY.md) beschrieben.
+Sicherheitslücken bitte nie als Issue, der Weg steht in [SECURITY.md](SECURITY.md).
 
 ---
 

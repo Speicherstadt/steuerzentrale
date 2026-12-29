@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Sicherheitslücke melden
-    url: https://github.com/Speicherstadt/steuerzentrale/security/advisories/new
-    about: Bitte privat melden, nicht als Issue (SECURITY.md).
+    url: https://github.com/Speicherstadt/steuerzentrale/security/policy
+    about: Bitte nie als Issue. SECURITY.md sagt, wann privat und wann gleich als Fix.
