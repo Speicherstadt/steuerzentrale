@@ -83,8 +83,9 @@ export default defineConfig({
       env: { STEUERZENTRALE_API_PORT: String(zentralePort) },
     },
     {
-      // the demo as `build:demo` makes it (apps/web/package.json), in a folder of its own
-      command: `cd apps/web && bunx vite build --mode demo --outDir dist-demo-e2e && bunx vite preview --outDir dist-demo-e2e --port ${demoPort} --strictPort`,
+      // the demo as `build:demo` makes it (apps/web/package.json), in a folder of its own. --bypass-lock:
+      // Vite refuses a second preview of one project (since 8.4), and the interface above runs in one
+      command: `cd apps/web && bunx vite build --mode demo --outDir dist-demo-e2e && bunx vite preview --outDir dist-demo-e2e --port ${demoPort} --strictPort --bypass-lock`,
       port: demoPort,
       reuseExistingServer: false,
       env: {

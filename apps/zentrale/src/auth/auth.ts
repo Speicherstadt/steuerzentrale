@@ -211,8 +211,7 @@ const betterAuthFuer = ({ schreibDb, url, geheimnis }: AuthDeps) =>
   });
 
 type Konto =
-  | { ok: true; nutzerId: string; headers: Headers }
-  | { ok: false; grund: "email_vergeben" };
+  { ok: true; nutzerId: string; headers: Headers } | { ok: false; grund: "email_vergeben" };
 
 /** What the Zentrale needs of Better Auth; the rest of the server sees only this */
 export type Auth = {
@@ -259,7 +258,7 @@ export const createAuth = (deps: AuthDeps): Auth => {
         throw fehler;
       }
     },
-    // deleteUser deletes sessions, sign-in data and the account (better-auth 1.7.26,
+    // deleteUser deletes sessions, sign-in data and the account (better-auth 1.7.32,
     // dist/db/internal-adapter.mjs); the membership follows by its foreign key (onDelete: cascade
     // in src/db/auth-schema.ts)
     kontoZuruecknehmen: async (nutzerId) =>
