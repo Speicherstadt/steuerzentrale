@@ -9,12 +9,12 @@
 >
 > | Paket | Version | Solid 2 |
 > | --- | --- | --- |
-> | `solid-js`, `@solidjs/web` | 2.0.3 | ja |
+> | `solid-js`, `@solidjs/web` | 2.0.6 | ja |
 > | `@solidjs/vite-plugin` | 3.0.1 | ja (`solid-js ^2.0.0`) |
 > | `@tanstack/solid-query` | 6.0.0-rc.6 | ja (`solid-js ^2.0.0`), noch Release Candidate; 5.x verlangt Solid 1 |
-> | `@tanstack/solid-router` | 2.0.0-rc.11 | selbst ja (`solid-js >=2.0.1`), noch Release Candidate; 1.x verlangt Solid 1. Zieht `@solid-primitives/refs ^1.0.8` (Solid 1, für Solid 2 gibt es 3.0.0), `@solid-devtools/logger ^0.9.4` (Solid 1) und `@solidjs/meta 0.29.4` (`solid-js >=1.8.4`, für 1.x gebaut) mit |
-> | `@tanstack/router-plugin` | 1.169.0 | ja, Build-Werkzeug ohne Solid-Laufzeit (`vite-plugin-solid` nur optional) |
-> | `lucide` | 1.76.0 | ja, Icon-Daten ohne Solid; `lucide-solid` verlangt Solid 1 und ist nicht erlaubt |
+> | `@tanstack/solid-router` | 2.0.0-rc.12 | selbst ja (`solid-js >=2.0.1`), noch Release Candidate; 1.x verlangt Solid 1. Zieht `@solid-primitives/refs ^1.0.8` (Solid 1, für Solid 2 gibt es 3.0.0), `@solid-devtools/logger ^0.9.4` (Solid 1) und `@solidjs/meta 0.29.4` (`solid-js >=1.8.4`, für 1.x gebaut) mit |
+> | `@tanstack/router-plugin` | 1.170.3 | ja, Build-Werkzeug ohne Solid-Laufzeit (`vite-plugin-solid` nur optional) |
+> | `lucide` | 1.97.0 | ja, Icon-Daten ohne Solid; `lucide-solid` verlangt Solid 1 und ist nicht erlaubt |
 
 # Solid 2.0 RFCs
 
