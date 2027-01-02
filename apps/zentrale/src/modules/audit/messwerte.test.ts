@@ -1,134 +1,104 @@
 import { describe, expect, it } from "vitest";
 import {
   auditLog,
-  fakten,
-  heartbeats,
-  installationen,
-  installationVerlauf,
-  server,
+  befunde,
+  dienstPruefungen,
+  dienstVerfuegbarkeit,
+  quellen,
 } from "../../db/schema.ts";
-import { testDatenbank } from "../../db/test-db.ts";
-import { bewertungsUmgebung } from "../../testhilfen/bewertung.ts";
+import { dienstEinfuegen, quelleEinfuegen, zweiBetreiber } from "../../testhilfen/betrieb.ts";
 import {
-  type BewertungZeile,
-  bewertungSetzen,
-  faktenAnfuegen,
-  heartbeatAnfuegen,
+  type BefundZeile,
+  befundLoeschen,
+  befundSetzen,
+  meldungSetzen,
+  pruefungSetzen,
 } from "./messwerte.ts";
-import { schreiben } from "./schreiben.ts";
 
-describe("heartbeatAnfuegen", () => {
-  it("appends a heartbeat without an audit entry", () => {
-    const { db, schreibDb } = testDatenbank();
-    heartbeatAnfuegen(schreibDb, { betreiberId: "b1", serverId: "s1", zeitpunkt: 10, daten: "{}" });
-    expect(db.select().from(heartbeats).all()).toEqual([
-      { betreiberId: "b1", serverId: "s1", zeitpunkt: 10, daten: "{}" },
-    ]);
-    expect(db.select().from(auditLog).all()).toEqual([]);
-  });
-
-  it("drops a second heartbeat of the same server in the same millisecond", () => {
-    const { db, schreibDb } = testDatenbank();
-    const zeile = { betreiberId: "b1", serverId: "s1", zeitpunkt: 10, daten: "{}" };
-    heartbeatAnfuegen(schreibDb, zeile);
-    heartbeatAnfuegen(schreibDb, { ...zeile, daten: '{"zweiter":true}' });
-    expect(db.select().from(heartbeats).all()).toEqual([zeile]);
-  });
-});
-
-describe("faktenAnfuegen", () => {
-  const mitServer = () => {
-    const offen = testDatenbank();
-    for (const betreiberId of ["b1", "b2"])
-      schreiben(offen.schreibDb, { betreiberId, akteur: "k", jetzt: 1, grund: "Test" }, "a", (s) =>
-        s.einfuegen("server", {
-          betreiberId,
-          serverId: "s1",
-          name: "S",
-          wartungsfenster: "{}",
-          angelegtVon: "k",
-          angelegtAm: 1,
-        }),
-      );
-    return offen;
-  };
-
-  it("appends the history and sets the newest at the server, without an audit entry", () => {
-    const { db, schreibDb } = mitServer();
+describe("measurements", () => {
+  it("keep a server's newest report at its own row only, without an audit entry", () => {
+    const { db, schreibDb } = zweiBetreiber();
+    for (const b of ["b1", "b2"]) quelleEinfuegen(schreibDb, b, "q1");
     const vorher = db.select().from(auditLog).all().length;
-    faktenAnfuegen(schreibDb, {
-      betreiberId: "b1",
-      serverId: "s1",
-      zeitpunkt: 10,
-      daten: '{"a":1}',
-    });
-    faktenAnfuegen(schreibDb, {
-      betreiberId: "b1",
-      serverId: "s1",
-      zeitpunkt: 20,
-      daten: '{"a":2}',
-    });
+    meldungSetzen(schreibDb, { betreiberId: "b1", quelleId: "q1" }, "{}", 10);
+    meldungSetzen(schreibDb, { betreiberId: "b1", quelleId: "q1" }, '{"a":2}', 20);
     expect(
       db
         .select()
-        .from(fakten)
+        .from(quellen)
         .all()
-        .map((z) => z.zeitpunkt),
-    ).toEqual([10, 20]);
-    const zeilen = db.select().from(server).all();
-    expect(zeilen.map((z) => [z.betreiberId, z.fakten, z.faktenAm])).toEqual([
+        .map((q) => [q.betreiberId, q.meldung, q.gemeldetAm]),
+    ).toEqual([
       ["b1", '{"a":2}', 20],
       ["b2", null, null],
     ]);
     expect(db.select().from(auditLog).all()).toHaveLength(vorher);
   });
-});
 
-describe("bewertungSetzen", () => {
-  const zeile = (teil: Partial<BewertungZeile> = {}): BewertungZeile => ({
-    betreiberId: "b1",
-    installationId: "i1",
-    bewertung: "rot",
-    grund: '{"code":"health","werte":{"text":"503"}}',
-    seit: 10,
-    gemeldetAm: 10,
-    meldung: '{"units":[]}',
-    wechsel: true,
-    ...teil,
-  });
-  const lesen = (db: ReturnType<typeof bewertungsUmgebung>["db"]) =>
-    db
-      .select()
-      .from(installationen)
-      .all()
-      .map((i) => [i.betreiberId, i.installationId, i.bewertung, i.bewertungSeit, i.gemeldetAm]);
-
-  it("sets the rating at the installation and a change in the history, without an audit entry", () => {
-    const { db, schreibDb } = bewertungsUmgebung();
-    const vorher = db.select().from(auditLog).all().length;
-    bewertungSetzen(schreibDb, zeile());
-    bewertungSetzen(schreibDb, zeile({ gemeldetAm: 40, wechsel: false }));
-    expect(lesen(db)).toEqual([
-      ["b1", "i1", "rot", 10, 40],
-      ["b1", "i2", null, null, null],
-      ["b2", "i1", null, null, null],
+  it("keep the newest check of a service and count each into its hour", () => {
+    const { db, schreibDb } = zweiBetreiber();
+    for (const b of ["b1", "b2"]) dienstEinfuegen(schreibDb, b, "d1");
+    const zeile = {
+      betreiberId: "b1",
+      dienstId: "d1",
+      zustand: "rot" as const,
+      grund: "{}",
+      seit: 1,
+      geprueftAm: 1,
+      zertifikatBis: null,
+    };
+    pruefungSetzen(schreibDb, zeile, 0);
+    pruefungSetzen(schreibDb, { ...zeile, zustand: "gruen", geprueftAm: 2 }, 0);
+    pruefungSetzen(schreibDb, { ...zeile, betreiberId: "b2" }, 0);
+    expect(
+      db
+        .select()
+        .from(dienstPruefungen)
+        .all()
+        .map((z) => [z.betreiberId, z.zustand, z.geprueftAm]),
+    ).toEqual([
+      ["b1", "gruen", 2],
+      ["b2", "rot", 1],
     ]);
-    expect(db.select().from(installationVerlauf).all()).toEqual([
-      {
-        betreiberId: "b1",
-        installationId: "i1",
-        zeitpunkt: 10,
-        bewertung: "rot",
-        grund: '{"code":"health","werte":{"text":"503"}}',
-      },
+    expect(
+      db
+        .select()
+        .from(dienstVerfuegbarkeit)
+        .all()
+        .map((z) => [z.betreiberId, z.gemessen, z.rot]),
+    ).toEqual([
+      ["b1", 2, 1],
+      ["b2", 1, 1],
     ]);
-    expect(db.select().from(auditLog).all()).toHaveLength(vorher);
   });
 
-  it("writes only the installation of its operator", () => {
-    const { db, schreibDb } = bewertungsUmgebung();
-    bewertungSetzen(schreibDb, zeile({ betreiberId: "b2" }));
-    expect(lesen(db)[0]).toEqual(["b1", "i1", null, null, null]);
-    expect(lesen(db)[2]).toEqual(["b2", "i1", "rot", 10, 10]);
+  it("keep and forget one finding, never another operator's", () => {
+    const { db, schreibDb } = zweiBetreiber();
+    const zeile: BefundZeile = {
+      betreiberId: "b1",
+      ziel: "dienst:d1",
+      art: "stoerung",
+      merkmal: "",
+      schwere: "fehler",
+      text: "alt",
+      seit: 1,
+      gemeldetAm: null,
+    };
+    befundSetzen(schreibDb, zeile);
+    befundSetzen(schreibDb, { ...zeile, betreiberId: "b2" });
+    befundSetzen(schreibDb, { ...zeile, text: "neu", gemeldetAm: 5, seit: 9 });
+    expect(db.select().from(befunde).all()).toContainEqual({
+      ...zeile,
+      text: "neu",
+      gemeldetAm: 5,
+    });
+    befundLoeschen(schreibDb, zeile);
+    expect(
+      db
+        .select()
+        .from(befunde)
+        .all()
+        .map((z) => z.betreiberId),
+    ).toEqual(["b2"]);
   });
 });

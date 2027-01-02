@@ -32,6 +32,11 @@ const Anmelden = () => {
     await weiter();
   };
 
+  const zurueck = () => {
+    setFehler("");
+    setCodeFehlt(false);
+  };
+
   const mitCode = async (event: SubmitEvent) => {
     const { code = "" } = felder(event);
     const antwort = await api("/api/auth/two-factor/verify-totp", { body: { code } });
@@ -52,11 +57,13 @@ const Anmelden = () => {
               autocomplete="one-time-code"
               pattern="[0-9]{6}"
               required
+              ref={(el: HTMLInputElement) => queueMicrotask(() => el.focus())}
             />
             <Fehler text={fehler()} />
             <Button type="submit" variant="primary">
               {m.anm_code_knopf()}
             </Button>
+            <Button onClick={zurueck}>{m.anm_zurueck()}</Button>
           </form>
         }
       >

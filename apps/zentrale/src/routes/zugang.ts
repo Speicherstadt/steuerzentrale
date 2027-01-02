@@ -1,35 +1,30 @@
+import { createOriginCheck } from "@speicherstadt/auth-security/origin";
 import type { Handler, Hono, MiddlewareHandler } from "hono";
 import type { Auth } from "../auth/auth.ts";
-import { darf, type Recht } from "../auth/rollen.ts";
+import { darf, type Recht, type Rolle } from "../auth/rollen.ts";
 import type { Db } from "../db/oeffnen.ts";
 import { faktorenVon, zweiterFaktorVorhanden } from "../modules/anmeldung/faktoren.ts";
 import { mitgliedschaftenVon, mitgliedVon } from "../modules/mitglieder/index.ts";
-import { serverZumFingerabdruck } from "../modules/server/index.ts";
-import {
-  agentFingerabdruck,
-  durchCloudflare,
-  FINGERABDRUCK_HEADER,
-} from "../modules/verbindung/herkunft.ts";
+import { quelleZumToken } from "../modules/quellen/index.ts";
+import type { QuelleZeile } from "../modules/quellen/lesen.ts";
 
 /**
  * Who calls, for which operator, in which role: set by the guard for every route with a right; for
- * an agent the server (`nutzerId` is `server:<id>`) and the fingerprint of its certificate
+ * a report the server it comes from
  */
 export type Anfrage = {
-  Variables: { nutzerId: string; betreiberId: string; rolle: string; fingerabdruck: string };
+  Variables: { nutzerId: string; betreiberId: string; rolle: Rolle; quelle: QuelleZeile };
 };
 
 /**
- * Who may reach a route: everyone (the setup code, an invitation's token and a server's join token
- * are the key there),
- * any signed-in account, also one without its second factor (only the setup of that factor),
- * Better Auth itself (its own checks, AUTH_PFADE), a member whose role has the right, or an agent
- * with the client certificate of a server that is not revoked (the fingerprint from the Pforte).
- * No access stands in for a right the role lacks (support accesses are gone since Z-1203).
+ * Who may reach a route: everyone (the setup code and an invitation's token are the key there), any
+ * signed-in account, also one without its second factor (only the setup of that factor), Better
+ * Auth itself (its own checks, AUTH_PFADE), a member whose role has the right, or a reporting server
+ * with its token, which opens that one route and nothing else.
  */
 export type Zugang =
   | { art: "oeffentlich" }
-  | { art: "agent" }
+  | { art: "quelle" }
   | { art: "einrichtung" }
   | { art: "better-auth" }
   | { art: "recht"; recht: Recht };
@@ -37,11 +32,11 @@ export type Zugang =
 const oeffentlich = { art: "oeffentlich" } as const;
 const einrichtung = { art: "einrichtung" } as const;
 const betterAuth = { art: "better-auth" } as const;
-const agent = { art: "agent" } as const;
+const quelle = { art: "quelle" } as const;
 const recht = (name: Recht) => ({ art: "recht", recht: name }) as const;
 
 /**
- * Every route of the Zentrale with who may reach it (BAULISTE.md Z-104). A route is registered only
+ * Every route of the Zentrale with who may reach it. A route is registered only
  * through this list (`routenRegistrar`), and a test requests every route in every role
  * (zugang.test.ts), so a route without an entry cannot exist.
  */
@@ -61,86 +56,17 @@ export const ROUTEN = {
   "GET /api/v1/einladungen": recht("mitglieder:einladen"),
   "POST /api/v1/einladungen": recht("mitglieder:einladen"),
   "DELETE /api/v1/einladungen/:einladungId": recht("mitglieder:einladen"),
-  "GET /api/v1/kunden": recht("kunden:lesen"),
-  "GET /api/v1/kunden/:kundeId": recht("kunden:lesen"),
-  "POST /api/v1/kunden": recht("kunden:schreiben"),
-  "PUT /api/v1/kunden/:kundeId": recht("kunden:schreiben"),
-  "PUT /api/v1/kunden/:kundeId/kuendigung": recht("kunden:schreiben"),
-  "DELETE /api/v1/kunden/:kundeId/kuendigung": recht("kunden:schreiben"),
-  // Z-501: our own customers, offered pre-releases; only the owner marks one
-  "PUT /api/v1/kunden/:kundeId/intern": recht("kunden:intern"),
-  "GET /api/v1/server": recht("server:lesen"),
-  "GET /api/v1/server/:serverId": recht("server:lesen"),
-  // how full its disks were, from the history of its facts: read like the server
-  "GET /api/v1/server/:serverId/platten": recht("server:lesen"),
-  // CPU, load and memory from the same history (Z-1106): read like the server
-  "GET /api/v1/server/:serverId/last": recht("server:lesen"),
-  "POST /api/v1/server": recht("server:anlegen"),
-  "POST /api/v1/server/:serverId/sperren": recht("server:sperren"),
-  "POST /api/v1/server/:serverId/neustart": recht("server:neustart"),
-  "GET /api/v1/installationen": recht("installationen:lesen"),
-  "GET /api/v1/installationen/:installationId": recht("installationen:lesen"),
-  // the dialog's preview: reads only, so it takes no reason
-  "POST /api/v1/installationen/platzierung": recht("installationen:lesen"),
-  "POST /api/v1/installationen": recht("installationen:schreiben"),
-  "DELETE /api/v1/installationen/:installationId": recht("installationen:schreiben"),
-  "PUT /api/v1/installationen/:installationId/einstellungen": recht("installationen:schreiben"),
-  // the actions of an installation (Z-405): restart and log excerpt for both roles (Z-1204), "nur
-  // lesen" only for the owner
-  "POST /api/v1/installationen/:installationId/neustart": recht("installationen:neustart"),
-  "POST /api/v1/installationen/:installationId/nur-lesen": recht("installationen:schreiben"),
-  "POST /api/v1/installationen/:installationId/log-auszug": recht("installationen:log_auszug"),
-  // after the contract's end (Z-604): every role sees where it stands; the link to the archive
-  // for the customer only the owner, with a reason
-  "GET /api/v1/installationen/:installationId/abwicklung": recht("installationen:lesen"),
-  "POST /api/v1/installationen/:installationId/archiv-link": recht("installationen:schreiben"),
-  "GET /api/v1/installationen/:installationId/log-auszuege/:auftragId": recht(
-    "installationen:log_auszug",
-  ),
-  // the check from outside and the availability (Z-704): read like the installation
-  "GET /api/v1/installationen/:installationId/aussen": recht("installationen:lesen"),
-  "GET /api/v1/installationen/:installationId/verfuegbarkeit": recht("installationen:lesen"),
-  // CPU and memory of its Linux user (Z-1106), read like the installation
-  "GET /api/v1/installationen/:installationId/last": recht("installationen:lesen"),
-  // Z-1101: observed services; every role reads, only the owner writes
-  "GET /api/v1/dienste": recht("dienste:lesen"),
+  // services, reporting servers and findings: every role reads, the owner writes
+  "GET /api/v1/uebersicht": recht("dienste:lesen"),
+  "GET /api/v1/dienste/:dienstId/verfuegbarkeit": recht("dienste:lesen"),
   "POST /api/v1/dienste": recht("dienste:schreiben"),
   "PUT /api/v1/dienste/:dienstId": recht("dienste:schreiben"),
   "DELETE /api/v1/dienste/:dienstId": recht("dienste:schreiben"),
-  // the operator's values of an app (Z-404): rights as for installations, which they serve
-  "GET /api/v1/apps/:app/einstellungen": recht("installationen:lesen"),
-  "PUT /api/v1/apps/:app/einstellungen": recht("installationen:schreiben"),
-  // reading the operations (Z-406): every role sees overview, jobs, events and the audit log
-  // (Z-1204)
-  "GET /api/v1/uebersicht": recht("betreiber:lesen"),
-  "GET /api/v1/auftraege": recht("betreiber:lesen"),
+  "POST /api/v1/quellen": recht("dienste:schreiben"),
+  "POST /api/v1/quellen/:quelleId/token": recht("dienste:schreiben"),
+  "DELETE /api/v1/quellen/:quelleId": recht("dienste:schreiben"),
   "GET /api/v1/ereignisse": recht("betreiber:lesen"),
   "GET /api/v1/audit": recht("audit:lesen"),
-  // the operator's DNS (Z-407): every role sees domain and zone and whether a token is set
-  "GET /api/v1/dns": recht("dns:lesen"),
-  "PUT /api/v1/dns": recht("dns:schreiben"),
-  // backups (Z-601): every role sees the runs and the S3 target without its admin access; owner
-  // sets the target and starts "Backup jetzt"
-  "GET /api/v1/backups": recht("backups:lesen"),
-  "GET /api/v1/backup-ziel": recht("backups:lesen"),
-  "PUT /api/v1/backup-ziel": recht("backups:schreiben"),
-  "GET /api/v1/installationen/:installationId/backups": recht("backups:lesen"),
-  "POST /api/v1/installationen/:installationId/backup": recht("backups:schreiben"),
-  // "Prüf-Restore jetzt" (Z-602), like "Backup jetzt"
-  "POST /api/v1/installationen/:installationId/pruef-restore": recht("backups:schreiben"),
-  // Z-603: restoring a run, with the backup of the current state before it
-  "POST /api/v1/installationen/:installationId/wiederherstellen": recht("backups:schreiben"),
-  // manifests and versions (Z-501): every role reads them and what each installation is offered;
-  // the owner imports a signed manifest and asks the registries now
-  "GET /api/v1/apps": recht("manifeste:lesen"),
-  "GET /api/v1/manifeste/:app/:version": recht("manifeste:lesen"),
-  "POST /api/v1/manifeste": recht("manifeste:importieren"),
-  "POST /api/v1/versionen/abfragen": recht("manifeste:abfragen"),
-  // Z-503: every role sees offers, plan and the last update of each installation; the owner
-  // updates by hand with a reason, also in a freeze window
-  "GET /api/v1/updates": recht("installationen:lesen"),
-  "POST /api/v1/installationen/:installationId/update": recht("installationen:schreiben"),
-  // notifications (Z-703): every role sees them; the owner changes them and send a test
   "GET /api/v1/benachrichtigungen": recht("benachrichtigungen:lesen"),
   "PUT /api/v1/benachrichtigungen": recht("benachrichtigungen:schreiben"),
   "POST /api/v1/benachrichtigungen/empfaenger": recht("benachrichtigungen:schreiben"),
@@ -150,12 +76,8 @@ export const ROUTEN = {
   "POST /api/v1/benachrichtigungen/empfaenger/:empfaengerId/test": recht(
     "benachrichtigungen:schreiben",
   ),
-  // agent.<domain>: the install script, the binaries and the token's exchange; the token is the key
-  "GET /install.sh": oeffentlich,
-  "GET /agent/:datei": oeffentlich,
-  "POST /api/v1/agent/beitreten": oeffentlich,
-  // the agent's connection (WebSocket), with its client certificate (Z-303)
-  "GET /api/v1/agent/verbindung": agent,
+  // a server's report, with its own token
+  "POST /api/v1/meldung": quelle,
 } as const satisfies Record<string, Zugang>;
 
 export type RoutenName = keyof typeof ROUTEN;
@@ -182,7 +104,7 @@ export const AUTH_PFADE: Readonly<Record<string, "oeffentlich" | "sitzung">> = {
 
 /**
  * The operator of a request: the one active in the session, else the only one the account is a
- * member of; with several and none active there is none (a later item adds switching)
+ * member of; with several and none active there is none
  */
 const betreiberDerSitzung = (
   db: Db,
@@ -196,65 +118,49 @@ const betreiberDerSitzung = (
 /** The socket's address of a request (Bun's requestIP; a fixed one in tests) */
 export type SocketAdresse = (request: Request, env: unknown) => string | undefined;
 
-/**
- * An agent's request: the certificate's fingerprint from the Pforte names a server that is not
- * revoked; a revoked one is refused at once, however valid its certificate still is
- */
-const agentWache =
-  (db: Db, socketAdresse: SocketAdresse): MiddlewareHandler<Anfrage> =>
+const BEARER = /^Bearer ([A-Za-z0-9_-]{20,200})$/;
+
+/** A server's report: the token names the server; one renewed or removed is refused at once */
+const quelleWache =
+  (db: Db, jetzt: () => number): MiddlewareHandler<Anfrage> =>
   async (c, next) => {
-    const fingerabdruck = agentFingerabdruck(
-      socketAdresse(c.req.raw, c.env),
-      c.req.header(FINGERABDRUCK_HEADER),
-      durchCloudflare(c.req.raw.headers),
-    );
-    const gefunden = fingerabdruck ? serverZumFingerabdruck(db, fingerabdruck) : undefined;
-    if (!fingerabdruck || !gefunden) return c.json({ fehler: "kein_zertifikat" }, 401);
-    c.set("nutzerId", `server:${gefunden.server.serverId}`);
-    c.set("betreiberId", gefunden.server.betreiberId);
-    c.set("fingerabdruck", fingerabdruck);
+    const token = BEARER.exec(c.req.header("authorization") ?? "")?.[1];
+    const gefunden = token ? quelleZumToken(db, token, jetzt()) : undefined;
+    if (!gefunden) return c.json({ fehler: "kein_token" }, 401);
+    c.set("quelle", gefunden);
     return next();
   };
-
-/**
- * Whether a write with the session cookie comes from a page of another origin (docs/sicherheit.md
- * B-39): a browser sends Origin with every cross-origin write ("null" for an opaque one), so a
- * foreign value is refused; without Origin (a client that is no browser) Sec-Fetch-Site decides,
- * if the client sends it. SameSite=Lax alone lets an app under the same domain through.
- */
-const fremderUrsprung = (request: Request, ursprung: string): boolean => {
-  if (request.method === "GET" || request.method === "HEAD") return false;
-  const origin = request.headers.get("origin");
-  if (origin !== null) return origin !== ursprung;
-  const seite = request.headers.get("sec-fetch-site");
-  return seite !== null && seite !== "same-origin" && seite !== "none";
-};
 
 /**
  * The guard of one route; the role comes from `mitglieder`, so a removed member loses access at
- * once. `ursprung` is the interface's origin (STEUERZENTRALE_URL), the only one a write may come from.
+ * once. `ursprung` is the interface's origin (STEUERZENTRALE_URL), the only one a write may come
+ * from (docs/sicherheit.md; checked via @speicherstadt/auth-security/origin).
  */
-export const wache =
-  (auth: Auth, db: Db, socketAdresse: SocketAdresse, ursprung: string) =>
-  (zugang: Zugang): MiddlewareHandler<Anfrage> =>
-  async (c, next) => {
-    if (zugang.art === "oeffentlich" || zugang.art === "better-auth") return next();
-    if (zugang.art === "agent") return agentWache(db, socketAdresse)(c, next);
-    if (fremderUrsprung(c.req.raw, ursprung)) return c.json({ fehler: "fremder_ursprung" }, 403);
-    const sitzung = await auth.sitzung(c.req.raw.headers);
-    if (!sitzung) return c.json({ fehler: "nicht_angemeldet" }, 401);
-    c.set("nutzerId", sitzung.nutzerId);
-    if (zugang.art === "einrichtung") return next();
-    if (!zweiterFaktorVorhanden(faktorenVon(db, sitzung.nutzerId)))
-      return c.json({ fehler: "zweiter_faktor_fehlt" }, 403);
-    const betreiberId = betreiberDerSitzung(db, sitzung);
-    const mitglied = betreiberId ? mitgliedVon(db, betreiberId, sitzung.nutzerId) : undefined;
-    if (!mitglied) return c.json({ fehler: "kein_betreiber" }, 403);
-    if (!darf(mitglied.rolle, zugang.recht)) return c.json({ fehler: "keine_berechtigung" }, 403);
-    c.set("betreiberId", mitglied.betreiberId);
-    c.set("rolle", mitglied.rolle);
-    return next();
-  };
+export const wache = (auth: Auth, db: Db, jetzt: () => number, ursprung: string) => {
+  const ursprungPruefen = createOriginCheck({ allowed: [ursprung] });
+  return (zugang: Zugang): MiddlewareHandler<Anfrage> =>
+    async (c, next) => {
+      if (zugang.art === "oeffentlich" || zugang.art === "better-auth") return next();
+      if (zugang.art === "quelle") return quelleWache(db, jetzt)(c, next);
+      if (!ursprungPruefen(c.req.raw).ok) return c.json({ fehler: "fremder_ursprung" }, 403);
+      // the body before the session and the role (Hono keeps it for the route): someone removed while
+      // it is on its way does not get through
+      await c.req.text();
+      const sitzung = await auth.sitzung(c.req.raw.headers);
+      if (!sitzung) return c.json({ fehler: "nicht_angemeldet" }, 401);
+      c.set("nutzerId", sitzung.nutzerId);
+      if (zugang.art === "einrichtung") return next();
+      if (!zweiterFaktorVorhanden(faktorenVon(db, sitzung.nutzerId)))
+        return c.json({ fehler: "zweiter_faktor_fehlt" }, 403);
+      const betreiberId = betreiberDerSitzung(db, sitzung);
+      const mitglied = betreiberId ? mitgliedVon(db, betreiberId, sitzung.nutzerId) : undefined;
+      if (!mitglied) return c.json({ fehler: "kein_betreiber" }, 403);
+      if (!darf(mitglied.rolle, zugang.recht)) return c.json({ fehler: "keine_berechtigung" }, 403);
+      c.set("betreiberId", mitglied.betreiberId);
+      c.set("rolle", mitglied.rolle);
+      return next();
+    };
+};
 
 export type Registrar = (name: RoutenName, handler: Handler<Anfrage>) => void;
 

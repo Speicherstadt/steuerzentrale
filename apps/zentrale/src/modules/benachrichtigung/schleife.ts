@@ -1,6 +1,6 @@
 import { lookup } from "node:dns/promises";
 import type { Planer } from "../aufbewahrung/index.ts";
-import { istOeffentlicheAdresse } from "../dns/plan.ts";
+import { istOeffentlicheAdresse } from "../aussen/oeffentlich.ts";
 import { ntfySenden } from "./ntfy.ts";
 import type { WebhookDeps } from "./oeffentlich.ts";
 import { mailSenden, type SmtpOptionen } from "./smtp.ts";
@@ -9,9 +9,9 @@ import { zustellungenAnlegen } from "./zuordnen.ts";
 import { type Versand, type ZustellDeps, zustellungenSenden } from "./zustellen.ts";
 
 /*
- * The notifications' loop (BAULISTE.md Z-703): every 15 seconds the new events become deliveries
+ * The notifications' loop: every 15 seconds the new events become deliveries
  * and the due ones are sent; a run that is still sending is not started twice. `anstossen` runs it
- * at once, as the DNS and backup loops do.
+ * at once.
  */
 export const BENACHRICHTIGUNG_MS = 15_000;
 const ZEITLIMIT_MS = 15_000;

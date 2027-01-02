@@ -21,23 +21,10 @@ const oeffnen = async (page: Page, route: string): Promise<void> => {
   await page.evaluate(() => document.fonts.ready);
 };
 
-/** The first entry of a list page, opened by its link: the detail pages need no fixed ID */
-const erstenOeffnen = async (page: Page, route: string, pfad: string): Promise<void> => {
-  await oeffnen(page, route);
-  await page.locator(`main a[href*="${pfad}/"]`).first().click();
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-};
-
-const SEITEN: { name: string; zeigen: (page: Page) => Promise<void> }[] = [
-  { name: "uebersicht", zeigen: (page) => oeffnen(page, "/") },
-  { name: "server", zeigen: (page) => oeffnen(page, "/server") },
-  { name: "server-detail", zeigen: (page) => erstenOeffnen(page, "/server", "/server") },
-  { name: "apps", zeigen: (page) => oeffnen(page, "/apps") },
-  { name: "app", zeigen: (page) => erstenOeffnen(page, "/apps", "/apps") },
-  { name: "updates", zeigen: (page) => oeffnen(page, "/updates") },
-  { name: "backups", zeigen: (page) => oeffnen(page, "/backups") },
-  { name: "kunden", zeigen: (page) => oeffnen(page, "/kunden") },
-  { name: "katalog", zeigen: (page) => oeffnen(page, "/katalog") },
+const SEITEN = [
+  { name: "uebersicht", route: "/" },
+  { name: "dienst", route: "/dienste/atelier-nord" },
+  { name: "protokoll", route: "/protokoll" },
 ];
 
 for (const thema of THEMEN) {
@@ -47,7 +34,7 @@ for (const thema of THEMEN) {
     for (const seite of SEITEN) {
       test(seite.name, async ({ page }, info) => {
         test.skip(info.project.name !== "desktop", "the phone takes the overview only");
-        await seite.zeigen(page);
+        await oeffnen(page, seite.route);
         await page.screenshot({ path: join(ziel, `${seite.name}-${thema.name}.png`) });
       });
     }

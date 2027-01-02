@@ -1,8 +1,8 @@
 import { berlin } from "../format/zeit.ts";
 
-/** The demo's "now": Friday, 20 November 2026, 10:42 in Berlin (as in design/mockup/) */
+/** The demo's "now": Friday, 20 November 2026, 10:42 in Berlin */
 
-/** The instant of a Berlin wall-clock time, so the fixtures read like the mockup */
+/** The instant of a Berlin wall-clock time */
 export { berlin };
 
 export const JETZT = berlin("2026-11-20", "10:42");

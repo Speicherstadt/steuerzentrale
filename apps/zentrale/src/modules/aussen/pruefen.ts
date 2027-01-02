@@ -5,24 +5,21 @@ import {
   stundeVon,
 } from "@steuerzentrale/planung";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
-import { aussenSetzen } from "../audit/index.ts";
+import { pruefungSetzen } from "../audit/index.ts";
 import type { Planer } from "../aufbewahrung/index.ts";
-import { standVon } from "../bewertung/lesen.ts";
-import { stoerungFortschreiben } from "../bewertung/stoerung.ts";
-import { type Aufgabe, dienstAufgaben } from "../dienste/pruefen.ts";
-import { aussenMelden } from "./ereignisse.ts";
-import { aussenStandLesen } from "./lesen.ts";
+import {
+  type DienstZeile,
+  diensteZuPruefen,
+  dienstZeileLesen,
+  pruefungLesen,
+} from "../dienste/lesen.ts";
 import type { Sonde } from "./sonde.ts";
-import { type Pruefziel, pruefziele } from "./ziele.ts";
 
 /*
- * The check from outside every minute (BAULISTE.md Z-704; docs/plan.md, "Prüfung von außen"):
- * every running installation with an HTTP service and every observed service (Z-1101,
- * modules/dienste), at most `PARALLEL` at a time; each result is
- * kept as a measurement with its hour's count for the availability, then a change is reported
- * (ereignisse.ts) and a fault begins or ends (modules/bewertung/stoerung.ts, inside and outside
- * together). A run that is still going when the next is due makes that one fall out: the minutes
- * it missed count as not measured.
+ * The check from outside every minute (docs/aussen.md): every service, at most `PARALLEL` at a
+ * time; each result is kept as a measurement with its hour's count for the availability. What
+ * follows from it is for modules/befunde. A run that is still going when the next is due makes that
+ * one fall out: the minutes it missed count as not measured.
  */
 
 export const AUSSEN_PRUEFUNG_MS = 60_000;
@@ -37,76 +34,62 @@ export type AussenDeps = {
   sonde: Sonde;
   now: () => number;
   log: (zeile: string) => void;
-  neueId?: () => string;
 };
 
-/** Keeps one check's result and writes what follows from it */
+/** Keeps one check's result */
 export const ergebnisAnnehmen = (
-  deps: AussenDeps,
-  ziel: Pruefziel,
+  deps: Pick<AussenDeps, "db" | "schreibDb">,
+  d: Pick<DienstZeile, "betreiberId" | "dienstId">,
   probe: Probe,
   jetzt: number,
 ): void => {
-  const i = ziel.installation;
-  const wer = { betreiberId: i.betreiberId, installationId: i.installationId };
-  const alt = aussenStandLesen(deps.db, wer.betreiberId, wer.installationId);
-  const { stand } = aussenFortschreiben(
-    alt,
-    aussenBewerten(probe, ziel.soll, ziel.erwartung),
-    jetzt,
-  );
-  aussenSetzen(
+  const { betreiberId, dienstId } = d;
+  const alt = pruefungLesen(deps.db, betreiberId, dienstId);
+  const stand = aussenFortschreiben(alt?.stand ?? null, aussenBewerten(probe), jetzt);
+  pruefungSetzen(
     deps.schreibDb,
     {
-      ...wer,
+      betreiberId,
+      dienstId,
       zustand: stand.zustand === "rot" ? "rot" : "gruen",
       grund: JSON.stringify(stand.grund),
       seit: stand.seit,
       geprueftAm: stand.geprueftAm,
-      ergebnis: JSON.stringify(probe),
+      // none seen: not the last one's end, which may be that of an address the service had before
+      zertifikatBis: probe.tls?.ok ? probe.tls.gueltigBis : null,
     },
     stundeVon(jetzt),
   );
-  const innen = standVon(i);
-  aussenMelden(deps, i, stand, innen, jetzt);
-  stoerungFortschreiben(deps.db, deps.schreibDb, wer, innen, jetzt, deps.neueId);
 };
 
-const installationsAufgabe = (deps: AussenDeps, ziel: Pruefziel): Aufgabe => ({
-  host: ziel.installation.host,
-  pfad: ziel.pfad,
-  wer: {
-    betreiberId: ziel.installation.betreiberId,
-    installationId: ziel.installation.installationId,
-  },
-  annehmen: (probe, jetzt) => ergebnisAnnehmen(deps, ziel, probe, jetzt),
-});
-
-const aufgabePruefen = async (deps: AussenDeps, a: Aufgabe): Promise<void> => {
-  const probe = await deps.sonde(a.host, a.pfad);
-  a.annehmen(probe, deps.now());
+const dienstPruefen = async (deps: AussenDeps, d: DienstZeile): Promise<void> => {
+  const probe = await deps.sonde(d.host, d.pfad);
+  // removed or changed while the check ran: its result says nothing any more
+  const jetzt = dienstZeileLesen(deps.db, d.betreiberId, d.dienstId);
+  if (jetzt?.host === d.host && jetzt.pfad === d.pfad) ergebnisAnnehmen(deps, d, probe, deps.now());
 };
 
-/** Checks every installation and observed service due, `PARALLEL` at a time; returns how many */
+/** Checks every service once, `PARALLEL` at a time; returns how many */
 export const aussenPruefen = async (deps: AussenDeps): Promise<number> => {
-  const aufgaben = [
-    ...pruefziele(deps.db).map((ziel) => installationsAufgabe(deps, ziel)),
-    ...dienstAufgaben(deps),
-  ];
-  const warteschlange = [...aufgaben];
+  const dienste = diensteZuPruefen(deps.db);
+  // one iterator for all workers: each takes the next service nobody has yet
+  const offen = dienste.values();
   const arbeiter = async () => {
-    for (let a = warteschlange.shift(); a; a = warteschlange.shift()) {
+    for (const d of offen)
       try {
-        await aufgabePruefen(deps, a);
+        await dienstPruefen(deps, d);
       } catch (fehler) {
         deps.log(
-          JSON.stringify({ msg: "check from outside failed", ...a.wer, fehler: String(fehler) }),
+          JSON.stringify({
+            msg: "check from outside failed",
+            dienstId: d.dienstId,
+            fehler: String(fehler),
+          }),
         );
       }
-    }
   };
-  await Promise.all(Array.from({ length: Math.min(PARALLEL, aufgaben.length) }, arbeiter));
-  return aufgaben.length;
+  await Promise.all(Array.from({ length: Math.min(PARALLEL, dienste.length) }, arbeiter));
+  return dienste.length;
 };
 
 /** Checks every minute from now on; a run still going makes the next fall out */

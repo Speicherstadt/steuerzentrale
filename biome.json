@@ -6,16 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": [
-      "**",
-      "!**/*.md",
-      "!**/*.gen.ts",
-      "!design/mockup",
-      "!packages/manifest/test",
-      "!test/schluessel",
-      "!manifeste/**/*.yml",
-      "!manifeste/**/*.minisig"
-    ]
+    "includes": ["**", "!**/*.md", "!**/*.gen.ts"]
   },
   "formatter": {
     "indentStyle": "space",

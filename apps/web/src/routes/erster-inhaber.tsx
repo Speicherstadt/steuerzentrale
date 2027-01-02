@@ -1,9 +1,13 @@
 import { Button, buttonClass, Input, m } from "@steuerzentrale/ui";
 import { createFileRoute, Link, useNavigate } from "@tanstack/solid-router";
 import { createSignal, onSettled, Show } from "solid-js";
+import type {
+  ErsterInhaberAntwort,
+  ErsterInhaberEingabe,
+} from "../../../zentrale/src/routes/erster-inhaber.ts";
 import { api } from "../anmeldung/api.ts";
 import { Fehler, fehlerText, felder, KartenSeite } from "../seiten/anmeldung-teile.tsx";
-import { KontoFelder } from "../seiten/konto-felder.tsx";
+import { KontoFelder, kontoEingabe } from "../seiten/konto-felder.tsx";
 
 /**
  * The first owner (docs/anmeldung.md): with the setup code from the Zentrale's log, operator and
@@ -14,12 +18,18 @@ const ErsterInhaber = () => {
   const [offen, setOffen] = createSignal<boolean>();
   const [fehler, setFehler] = createSignal("");
   onSettled(() => {
-    void api<{ offen: boolean }>("/api/v1/erster-inhaber").then((antwort) =>
+    void api<ErsterInhaberAntwort>("/api/v1/erster-inhaber").then((antwort) =>
       antwort.ok ? setOffen(antwort.daten.offen) : setFehler(fehlerText(antwort)),
     );
   });
   const einrichten = async (event: SubmitEvent) => {
-    const antwort = await api("/api/v1/erster-inhaber", { body: felder(event) });
+    const w = felder(event);
+    const eingabe: ErsterInhaberEingabe = {
+      ...kontoEingabe(w),
+      code: w.code ?? "",
+      betreiber: w.betreiber ?? "",
+    };
+    const antwort = await api("/api/v1/erster-inhaber", { body: eingabe });
     if (!antwort.ok) return setFehler(fehlerText(antwort));
     await navigate({ to: "/einrichtung" });
   };

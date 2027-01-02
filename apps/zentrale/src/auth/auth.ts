@@ -1,4 +1,5 @@
 import { passkey } from "@better-auth/passkey";
+import { withBaseline } from "@speicherstadt/auth-baseline";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import {
@@ -14,7 +15,7 @@ import * as authSchema from "../db/auth-schema.ts";
 import type { SchreibDb } from "../db/oeffnen.ts";
 import { ROLLEN, ROLLEN_ZUGRIFF, zugriff } from "./rollen.ts";
 
-/** Set by src/app.ts from the socket (or the Pforte's) address; Better Auth counts only this one */
+/** Set by src/app.ts from the socket (or the reverse proxy's) address; Better Auth counts only this one */
 export const CLIENT_HEADER = "x-steuerzentrale-client";
 
 export type AuthDeps = {
@@ -103,7 +104,7 @@ const kontoPlugin = () => ({
   },
 });
 
-/** A device trusted for 30 days would sign in with the password alone (docs/plan.md) */
+/** A device trusted for 30 days would sign in with the password alone (docs/anmeldung.md) */
 const keinVertrautesGeraet = async (ctx: { path: string; body?: unknown }) => {
   if (!ctx.path.startsWith("/two-factor/verify")) return;
   if ((ctx.body as { trustDevice?: unknown } | undefined)?.trustDevice)
@@ -149,46 +150,48 @@ const andereSitzungenBeenden = createAuthMiddleware(async (ctx) => {
 });
 
 /**
- * Better Auth with one organization per operator, passkeys and TOTP (docs/plan.md, "Anmeldung an
- * der Zentrale"). It owns its tables and writes them on the writable connection; the Zentrale's own
+ * Better Auth with one organization per operator, passkeys and TOTP (docs/anmeldung.md). It owns its tables and writes them on the writable connection; the Zentrale's own
  * rows (operator, membership) go through `schreiben`. Configured after Speicherstadt/soll,
- * apps/server/src/auth/auth.ts, and Speicherstadt/kennwort, apps/server/src/auth/better-auth.ts.
+ * apps/server/src/auth/auth.ts, and Speicherstadt/kennwort, apps/server/src/auth/better-auth.ts;
+ * security baseline from Speicherstadt/bausteine, packages/auth-baseline/src/baseline.ts.
  */
 const betterAuthFuer = ({ schreibDb, url, geheimnis }: AuthDeps) =>
   betterAuth({
-    appName: "Steuerzentrale",
-    baseURL: url,
-    basePath: "/api/auth",
-    secret: geheimnis,
-    trustedOrigins: [new URL(url).origin],
-    database: drizzleAdapter(schreibDb.verbindung, {
-      provider: "sqlite",
-      schema: authSchema,
-      transaction: false,
-    }),
-    emailAndPassword: {
-      enabled: true,
-      disableSignUp: true,
-      minPasswordLength: 12,
-      maxPasswordLength: 128,
-    },
-    // whoever holds the Zentrale holds every customer: a working day, renewed while in use
-    session: { expiresIn: 60 * 60 * 12, updateAge: 60 * 60 },
-    rateLimit: {
-      enabled: true,
-      storage: "memory",
-      window: 60,
-      max: 100,
-      customRules: {
-        "/sign-in/email": { window: 60, max: 5 },
-        "/two-factor/*": { window: 60, max: 5 },
-        "/passkey/verify-authentication": { window: 60, max: 10 },
-        "/passkey/generate-authenticate-options": { window: 60, max: 20 },
+    ...withBaseline(
+      {
+        appName: "Steuerzentrale",
+        baseURL: url,
+        basePath: "/api/auth",
+        secret: geheimnis,
+        trustedOrigins: [new URL(url).origin],
+        database: drizzleAdapter(schreibDb.verbindung, {
+          provider: "sqlite",
+          schema: authSchema,
+          transaction: false,
+        }),
+        emailAndPassword: {
+          enabled: true,
+          disableSignUp: true,
+        },
+        // a working day, renewed while in use
+        session: { expiresIn: 60 * 60 * 12, updateAge: 60 * 60 },
+        rateLimit: {
+          storage: "memory",
+          window: 60,
+          max: 100,
+          customRules: {
+            "/sign-in/email": { window: 60, max: 5 },
+            "/two-factor/*": { window: 60, max: 5 },
+            "/passkey/verify-authentication": { window: 60, max: 10 },
+            "/passkey/generate-authenticate-options": { window: 60, max: 20 },
+          },
+        },
+        telemetry: { enabled: false },
+        hooks: { before: passkeyErstNachTotp, after: andereSitzungenBeenden },
       },
-    },
-    advanced: { ipAddress: { ipAddressHeaders: [CLIENT_HEADER] } },
-    telemetry: { enabled: false },
-    hooks: { before: passkeyErstNachTotp, after: andereSitzungenBeenden },
+      { clientIpHeader: CLIENT_HEADER },
+    ),
+    // plugins stay inline on betterAuth(...) so Better Auth preserves plugin endpoint types (e.g. zentraleKontoAnlegen)
     plugins: [
       passkey({
         rpID: new URL(url).hostname,
@@ -219,6 +222,8 @@ export type Auth = {
   sitzung: (headers: Headers) => Promise<{ nutzerId: string; betreiberId: string | null } | null>;
   /** A new account with membership and session; `headers` carry the session cookie */
   kontoAnlegen: (angaben: KontoAngaben) => Promise<Konto>;
+  /** Takes back an account just made, with its sign-in data, memberships and sessions */
+  kontoZuruecknehmen: (nutzerId: string) => Promise<void>;
   emailVergeben: (email: string) => Promise<boolean>;
   /** Better Auth's member row follows the role in `mitglieder` */
   rolleSetzen: (betreiberId: string, nutzerId: string, rolle: string) => Promise<void>;
@@ -254,6 +259,11 @@ export const createAuth = (deps: AuthDeps): Auth => {
         throw fehler;
       }
     },
+    // deleteUser deletes sessions, sign-in data and the account (better-auth 1.7.26,
+    // dist/db/internal-adapter.mjs); the membership follows by its foreign key (onDelete: cascade
+    // in src/db/auth-schema.ts)
+    kontoZuruecknehmen: async (nutzerId) =>
+      (await auth.$context).internalAdapter.deleteUser(nutzerId),
     emailVergeben: async (email) =>
       (await (await auth.$context).internalAdapter.findUserByEmail(email)) !== null,
     rolleSetzen: async (betreiberId, nutzerId, rolle) => {

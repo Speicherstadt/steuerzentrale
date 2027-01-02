@@ -1,7 +1,7 @@
 import { instantVon, ortszeit } from "./zeit.ts";
 
 /*
- * The availability of an installation per month (BAULISTE.md Z-704; docs/plan.md, "Verfügbarkeit"):
+ * The availability of a service per month (docs/aussen.md, "Verfügbarkeit"):
  * the share of the checks from outside, one a minute, that were green. The checks are kept as
  * slices of one UTC hour each (how many, how many red); a month is a calendar month in
  * Europe/Berlin, and as Berlin is always a whole number of hours from UTC, every slice lies within
@@ -16,7 +16,7 @@ export const PRUEF_MINUTEN = 1;
 
 export type Pruefergebnis = { zeitpunkt: number; zustand: "gruen" | "rot" };
 
-/** The checks of one UTC hour of one installation */
+/** The checks of one UTC hour of one service */
 export type Zeitscheibe = { stunde: number; gemessen: number; rot: number };
 
 export type Monat = { jahr: number; monat: number };
@@ -98,55 +98,3 @@ export const verfuegbarkeitImMonat = (
     anteil: gemessen === 0 ? null : (gemessen - rot) / gemessen,
   };
 };
-
-/** A day in Berlin, its date as written in the calendar */
-export type Tag = { jahr: number; monat: number; tag: number };
-
-export type TagesVerfuegbarkeit = Tag & {
-  /** Local midnight that begins the day, an instant */
-  von: number;
-  /** Minutes with a check */
-  gemessen: number;
-  /** Minutes with a red check */
-  rot: number;
-  /** Green of measured, 0 to 1; null without any check */
-  anteil: number | null;
-};
-
-/** From local midnight to the next: 23 hours on the day the clocks spring forward, 25 in autumn */
-export const tagesGrenzen = (t: Tag): { von: number; bis: number } => ({
-  von: instantVon(t.jahr, t.monat, t.tag, 0, 0),
-  bis: instantVon(t.jahr, t.monat, t.tag + 1, 0, 0),
-});
-
-/** The day in Berlin `n` calendar days before the one `instant` falls in */
-const tagVor = (instant: number, n: number): Tag => {
-  const o = ortszeit(instant);
-  const d = new Date(Date.UTC(o.jahr, o.monat - 1, o.tag - n));
-  return { jahr: d.getUTCFullYear(), monat: d.getUTCMonth() + 1, tag: d.getUTCDate() };
-};
-
-/**
- * The availability per day of the `anzahl` days up to and including today in Berlin, oldest first,
- * for the bars of the page "Messwerte" (docs/plan.md, "Verfügbarkeit"): like a month, the share of
- * the minutes measured; as Berlin is a whole number of hours from UTC, every hourly slice lies
- * within one day
- */
-export const verfuegbarkeitProTag = (
-  scheiben: readonly Zeitscheibe[],
-  anzahl: number,
-  jetzt: number,
-): TagesVerfuegbarkeit[] =>
-  Array.from({ length: anzahl }, (_, n) => tagVor(jetzt, anzahl - 1 - n)).map((t) => {
-    const g = tagesGrenzen(t);
-    const drin = scheiben.filter((s) => imMonat(s.stunde, g));
-    const gemessen = drin.reduce((summe, s) => summe + s.gemessen, 0) * PRUEF_MINUTEN;
-    const rot = drin.reduce((summe, s) => summe + s.rot, 0) * PRUEF_MINUTEN;
-    return {
-      ...t,
-      von: g.von,
-      gemessen,
-      rot,
-      anteil: gemessen === 0 ? null : (gemessen - rot) / gemessen,
-    };
-  });

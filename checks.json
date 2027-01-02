@@ -21,6 +21,22 @@
       "apps/web/src/demo/**"
     ]
   },
+  "let": {
+    "exclude": [
+      "**/*.test.*",
+      "**/*.spec.*",
+      "**/e2e/**",
+      "**/tests/**",
+      "**/test/**",
+      "**/*.gen.ts",
+      "**/*.d.ts",
+      "**/paraglide/**",
+      "**/node_modules/**",
+      "**/testhilfen/**",
+      "**/test*.{ts,tsx}"
+    ],
+    "requireList": true
+  },
   "pages": {
     "routeTree": "apps/web/src/routeTree.gen.ts",
     "specs": ["e2e/accessibility.spec.ts"]

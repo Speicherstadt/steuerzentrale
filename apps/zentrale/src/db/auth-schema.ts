@@ -4,7 +4,7 @@ import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
  * The tables of Better Auth (accounts, sessions, organizations, members, passkeys, TOTP), as
  * better-auth 1.7.26 with the organization, twoFactor and passkey plugins expects them (its
  * getAuthTables). They belong to Better Auth, which writes them itself (src/auth/auth.ts): no
- * betreiber_id, the membership of an operator is the organization's (docs/plan.md, "Mandanten").
+ * betreiber_id, the membership of an operator is the organization's (docs/entwicklung.md).
  * Every membership and role is mirrored into `mitglieder` through `schreiben`, so the audit log has
  * them. Layout from Speicherstadt/soll, apps/server/src/db/auth-schema.ts.
  */

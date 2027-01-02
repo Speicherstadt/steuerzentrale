@@ -10,7 +10,7 @@ describe("zielFuer", () => {
     expect(zielFuer("/", "einrichtung")).toBe("/einrichtung");
   });
 
-  it("lets a ready account and an unknown state through, asking nothing after the first owner (Z-1206)", () => {
+  it("lets a ready account and an unknown state through, asking nothing after the first owner", () => {
     expect(zielFuer("/kunden", "bereit")).toBeUndefined();
     expect(zielFuer("/", "bereit")).toBeUndefined();
     expect(zielFuer("/kunden", "unbekannt")).toBeUndefined();

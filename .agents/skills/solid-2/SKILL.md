@@ -62,6 +62,5 @@ Kein Lint sieht das; im Review prüfen:
 
 ## Router und Daten
 
-`@tanstack/solid-router` 2.x und `@tanstack/solid-query` 6.x, die Versionen für Solid 2 (Stand in
-`docs/solid-2.0/README.md`); nie `lucide-solid` oder ein Paket für 1.x. Eine Version immer ausdrücklich nennen
+`@tanstack/solid-router` 2.x, die Version für Solid 2 (Stand in `docs/solid-2.0/README.md`); nie `lucide-solid` oder ein Paket für 1.x. Eine Version immer ausdrücklich nennen
 (`docs/entwicklung.md`, Abhängigkeiten).

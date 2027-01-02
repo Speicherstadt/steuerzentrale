@@ -134,12 +134,3 @@ export const Reihe = (props: { class?: string; children: JSX.Element }) => (
     {props.children}
   </tr>
 );
-
-/** A grey row between groups, such as the server above its installations */
-export const Zwischenzeile = (props: { spalten: number; children: JSX.Element }) => (
-  <tr class="border-b bg-muted">
-    <td colspan={props.spalten} class="p-2 pl-4">
-      {props.children}
-    </td>
-  </tr>
-);

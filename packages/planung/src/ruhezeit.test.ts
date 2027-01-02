@@ -3,7 +3,7 @@ import { meldeSchwere, ruhezeitEnde, schwereReicht, zustellbarAb } from "./ruhez
 import { instantVon } from "./zeit.ts";
 
 /*
- * BAULISTE.md Z-703: quiet hours of an operator in Europe/Berlin hold every message but a fault
+ * Quiet hours of an operator in Europe/Berlin hold every message but a fault
  * (`fehler`) until they end; over midnight and across the changes of daylight saving time.
  */
 const berlin = (j: number, m: number, t: number, h = 12, min = 0) => instantVon(j, m, t, h, min);

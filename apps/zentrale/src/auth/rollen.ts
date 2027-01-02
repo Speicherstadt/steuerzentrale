@@ -2,14 +2,13 @@ import { createAccessControl } from "better-auth/plugins/access";
 import { defaultStatements } from "better-auth/plugins/organization/access";
 
 /**
- * The roles of an operator (docs/plan.md, "Anmeldung an der Zentrale") and what each may do, as the
+ * The roles of an operator (docs/anmeldung.md) and what each may do, as the
  * access control of Better Auth's organization plugin (statements and roles, as in
  * Speicherstadt/soll, apps/server/src/auth/rollen.ts). Better Auth stores the role at the member;
  * every route of the Zentrale names the right it needs (src/routes/zugang.ts), checked here.
  * Better Auth's own statements stay empty for every role: its organization routes are closed
  * (src/auth/auth.ts), memberships change only through the Zentrale's routes and the audit log.
- * Two roles since Z-1204 (docs/plan.md, "Rollen (Z-1204)"): the owner may do everything; a member
- * sees everything and restarts an installation or takes its log excerpt, nothing else.
+ * Two roles: the owner may do everything, a member sees everything and changes nothing.
  */
 export const ROLLEN = ["inhaber", "mitglied"] as const;
 
@@ -19,28 +18,11 @@ const ANWEISUNGEN = {
   ...defaultStatements,
   betreiber: ["lesen"],
   mitglieder: ["lesen", "einladen", "rolle", "entfernen"],
-  // intern: marking a customer as our own (Z-501), which brings its installations pre-releases
-  kunden: ["lesen", "schreiben", "intern"],
-  // neustart: the reboot of a server by hand (Z-701)
-  server: ["anlegen", "lesen", "sperren", "neustart"],
-  // log_auszug: the lines of an installation's journal (Z-405), customer data; sperrzeit: an
-  // update by hand in a freeze window of the app (Z-503); neustart: the restart of an installation
-  // (Z-405), which a member may do since Z-1204
-  installationen: ["lesen", "schreiben", "neustart", "log_auszug", "sperrzeit"],
-  // the audit log (Z-406): who changed what, with the content of each change
+  // the audit log: who changed what, with the content of each change
   audit: ["lesen"],
-  // the operator's domain, zone and Cloudflare token (Z-407); the token itself is never read back
-  dns: ["lesen", "schreiben"],
-  // backups (Z-601): the runs of each installation and the S3 target, whose admin access is never
-  // read back; writing sets the target and starts "Backup jetzt"
-  backups: ["lesen", "schreiben"],
-  // the imported manifests and the registries' versions (Z-501): every role reads; importing a
-  // signed manifest and asking the registries now is for the owner
-  manifeste: ["lesen", "importieren", "abfragen"],
-  // notifications (Z-703): every role sees mail server, quiet hours, recipients and deliveries,
-  // never the SMTP password or a webhook's URL and key; the owner changes them and test
+  // mail server, quiet hours, recipients and deliveries; never the SMTP password or a webhook's key
   benachrichtigungen: ["lesen", "schreiben"],
-  // observed services (Z-1101): every role reads, only the owner makes, changes and removes them
+  // services and the servers that report them
   dienste: ["lesen", "schreiben"],
 } as const;
 
@@ -60,30 +42,15 @@ export const ROLLEN_ZUGRIFF = {
     ...KEINE_RECHTE_IN_BETTER_AUTH,
     betreiber: ["lesen"],
     mitglieder: ["lesen", "einladen", "rolle", "entfernen"],
-    kunden: ["lesen", "schreiben", "intern"],
-    server: ["anlegen", "lesen", "sperren", "neustart"],
-    installationen: ["lesen", "schreiben", "neustart", "log_auszug", "sperrzeit"],
     audit: ["lesen"],
-    dns: ["lesen", "schreiben"],
-    backups: ["lesen", "schreiben"],
-    manifeste: ["lesen", "importieren", "abfragen"],
     benachrichtigungen: ["lesen", "schreiben"],
     dienste: ["lesen", "schreiben"],
   }),
-  // a member (Z-1204): sees everything the owner sees, the audit log too, and restarts an
-  // installation or takes its log excerpt; installs, removes, gives notice and restores nothing,
-  // changes no setting and no secret (DNS, S3, notifications, the operator's values), invites no one
   mitglied: zugriff.newRole({
     ...KEINE_RECHTE_IN_BETTER_AUTH,
     betreiber: ["lesen"],
     mitglieder: ["lesen"],
-    kunden: ["lesen"],
-    server: ["lesen"],
-    installationen: ["lesen", "neustart", "log_auszug"],
     audit: ["lesen"],
-    dns: ["lesen"],
-    backups: ["lesen"],
-    manifeste: ["lesen"],
     benachrichtigungen: ["lesen"],
     dienste: ["lesen"],
   }),

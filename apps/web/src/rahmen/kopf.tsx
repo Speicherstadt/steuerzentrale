@@ -1,49 +1,39 @@
 import { Icon, IconButton, m } from "@steuerzentrale/ui";
-import { ChevronRight, LogOut, PanelLeft, ShieldCheck, SunMoon, X } from "@steuerzentrale/ui/icons";
+import { ChevronRight, LogOut, PanelLeft, SunMoon, X } from "@steuerzentrale/ui/icons";
 import { Link, useLocation, useNavigate } from "@tanstack/solid-router";
-import { createEffect, createSignal, For, Show } from "solid-js";
+import { createEffect, createSignal, Show } from "solid-js";
 import { abmelden } from "../anmeldung/sitzung.ts";
-import { bestand } from "../daten/quelle.ts";
-import { pfadStufen } from "./navigation.ts";
-import { PaletteKnopf } from "./palette-ausloeser.tsx";
+import { heimat } from "./navigation.ts";
 import { Seitenleiste } from "./seitenleiste.tsx";
 import { aktuellesThema, geraetIstDunkel, umgeschaltet, waehleThema } from "./theme.ts";
 
-/** The header: the drawer on a phone, the path, the VPN note and light or dark (design/mockup/) */
+/** The header: the drawer on a phone, the path, and light or dark */
 
 const Pfad = () => {
   const ort = useLocation();
-  const stufen = () => pfadStufen(bestand(), ort().pathname);
+  const bereich = () => heimat(ort().pathname);
+  const darunter = () => ort().pathname.startsWith("/dienste/");
+  const Hier = (props: { name: string }) => (
+    <span aria-current="page" class="truncate font-medium text-foreground">
+      {props.name}
+    </span>
+  );
   return (
     <nav aria-label={m.kopf_pfad()} class="min-w-0">
       <ol class="flex min-w-0 items-center gap-1.5 text-muted-foreground">
-        <For each={stufen()}>
-          {(stufe) => (
-            <li class="flex min-w-0 items-center gap-1.5">
-              <Show
-                when={stufe.pfad}
-                fallback={
-                  <span aria-current="page" class="truncate font-medium text-foreground">
-                    {stufe.name}
-                  </span>
-                }
-              >
-                {(pfad) => (
-                  <>
-                    <Link
-                      to={pfad()}
-                      activeOptions={{ exact: true }}
-                      class="whitespace-nowrap hover:text-foreground"
-                    >
-                      {stufe.name}
-                    </Link>
-                    <Icon icon={ChevronRight} size={14} />
-                  </>
-                )}
-              </Show>
-            </li>
-          )}
-        </For>
+        <li class="flex min-w-0 items-center gap-1.5">
+          <Show when={darunter()} fallback={<Hier name={bereich().name()} />}>
+            <Link to="/" class="whitespace-nowrap hover:text-foreground">
+              {bereich().name()}
+            </Link>
+            <Icon icon={ChevronRight} size={14} />
+          </Show>
+        </li>
+        <Show when={darunter()}>
+          <li class="min-w-0">
+            <Hier name={m.dienst()} />
+          </li>
+        </Show>
       </ol>
     </nav>
   );
@@ -123,11 +113,6 @@ export const Kopf = () => (
     <Schublade />
     <Pfad />
     <div class="ml-auto flex items-center gap-2">
-      <span class="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex">
-        <Icon icon={ShieldCheck} size={14} />
-        {m.kopf_vpn()}
-      </span>
-      <PaletteKnopf />
       <IconButton
         label={m.kopf_thema()}
         onClick={() => waehleThema(umgeschaltet(aktuellesThema(), geraetIstDunkel()))}

@@ -1,8 +1,8 @@
 # Steuerzentrale
 
-Die Zentrale der [Steuerzentrale](https://github.com/Speicherstadt/steuerzentrale): installiert,
-aktualisiert, sichert und überwacht die Apps der Speicherstadt auf eigenen Servern. Ein Agent auf
-jedem Server verbindet sich selbst und führt nur aus, was das signierte Manifest einer App beschreibt.
+Die [Steuerzentrale](https://github.com/Speicherstadt/steuerzentrale) zeigt, ob deine selbst betriebenen Dienste laufen,
+und meldet sich, wenn nicht: Prüfung von außen jede Minute, Zertifikate, Version, Backup und Speicher aus den Meldungen
+deiner Server, Nachrichten per Mail, Webhook und ntfy. Sie hat keinen Zugang zu deinen Servern.
 
 - **Image:** amd64 und arm64, distroless, läuft als Nutzer `nonroot` (65532); dasselbe Image wie
   `ghcr.io/speicherstadt/steuerzentrale`.

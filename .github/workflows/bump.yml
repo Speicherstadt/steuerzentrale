@@ -3,8 +3,8 @@ name: Bump version
 # Raises the version in the root package.json, tags vX.Y.Z and so starts release.yml, without a
 # checkout; the same scheme as Haben and Kennwort (firsttris/workflows, bump-version.yml).
 # Release candidates: preminor (or prepatch, premajor) tags vX.Y.Z-rc.1, prerelease the next one,
-# patch afterwards the version itself. Zentrale and agent read their version from the root
-# package.json (packages/protokoll, VERSION), so nothing else needs raising.
+# patch afterwards the version itself. The Zentrale reads its version from the root
+# package.json (packages/planung/src/version.ts), so nothing else needs raising.
 on:
   workflow_dispatch:
     inputs:

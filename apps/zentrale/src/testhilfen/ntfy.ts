@@ -1,5 +1,5 @@
 /*
- * A ntfy server for the tests (BAULISTE.md Z-1105): a Bun server on a free port of localhost that
+ * A ntfy server for the tests: a Bun server on a free port of localhost that
  * takes what the Zentrale publishes as JSON to its root (ntfy docs, "Publish as JSON") and keeps
  * each request with its Authorization header; `scheitern(n)` answers the next n requests with 503
  * as a server that is down, and `token` makes it answer 403 without that bearer token.

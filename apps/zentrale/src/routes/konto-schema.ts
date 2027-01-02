@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * A new account's details: the e-mail address names it at sign-in; a password is optional (a
- * passkey alone is enough) and then needs TOTP before the account reaches anything (docs/plan.md)
+ * passkey alone is enough) and then needs TOTP before the account reaches anything (docs/anmeldung.md)
  */
 export const kontoSchema = z
   .object({
@@ -11,3 +11,5 @@ export const kontoSchema = z
     passwort: z.string().min(12).max(128).optional(),
   })
   .strict();
+
+export type KontoEingabe = z.input<typeof kontoSchema>;

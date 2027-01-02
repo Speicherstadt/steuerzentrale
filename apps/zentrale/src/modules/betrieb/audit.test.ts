@@ -1,30 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { AUSGELASSEN_AB, inhaltZeigen } from "./audit.ts";
 
-/*
- * BAULISTE.md Z-406: the audit log shows a manifest's text and signature, an encrypted value and
- * other large or secret fields only as left out, whatever an entry holds (an older one too).
- */
+/* The audit log shows a secret or large field only as left out, whatever an entry holds */
 describe("inhaltZeigen", () => {
-  it("leaves out manifest, signature, a log excerpt's lines and a token's hash", () => {
+  it("leaves out an encrypted value and a token's hash", () => {
     const roh = (zeile: Record<string, unknown>) => JSON.stringify({ art: "einfuegen", zeile });
-    expect(
-      inhaltZeigen("auftraege:a1", roh({ manifest: "schema: 1", signatur: "RWQ", aktion: "x" })),
-    ).toEqual({
+    expect(inhaltZeigen("empfaenger:e1", roh({ geheim: "c1", name: "h" }))).toEqual({
       art: "einfuegen",
-      zeile: { manifest: "[ausgelassen]", signatur: "[ausgelassen]", aktion: "x" },
+      zeile: { geheim: "[verschlüsselt]", name: "h" },
     });
-    expect(
-      inhaltZeigen("installationen:i1", roh({ manifest: "m", geheim: "c1", host: "h" })),
-    ).toEqual({
-      art: "einfuegen",
-      zeile: { manifest: "[ausgelassen]", geheim: "[verschlüsselt]", host: "h" },
-    });
-    expect(inhaltZeigen("logAuszuege:a1", roh({ inhalt: '["zeile"]' }))).toMatchObject({
-      zeile: { inhalt: "[ausgelassen]" },
-    });
-    expect(inhaltZeigen("tokens:t1", roh({ hash: "ab12", zweck: "beitritt" }))).toMatchObject({
-      zeile: { hash: "[ausgelassen]", zweck: "beitritt" },
+    expect(inhaltZeigen("tokens:t1", roh({ hash: "ab12", zweck: "quelle" }))).toMatchObject({
+      zeile: { hash: "[ausgelassen]", zweck: "quelle" },
     });
   });
 
@@ -32,10 +18,10 @@ describe("inhaltZeigen", () => {
     const lang = "x".repeat(AUSGELASSEN_AB + 1);
     expect(
       inhaltZeigen(
-        "server:s1",
-        JSON.stringify({ art: "aendern", werte: { fakten: lang, name: "kurz" } }),
+        "dienste:d1",
+        JSON.stringify({ art: "aendern", werte: { pfad: lang, name: "kurz" } }),
       ),
-    ).toEqual({ art: "aendern", werte: { fakten: "[ausgelassen]", name: "kurz" } });
+    ).toEqual({ art: "aendern", werte: { pfad: "[ausgelassen]", name: "kurz" } });
     expect(inhaltZeigen("x", JSON.stringify({ art: "y", frei: lang }))).toEqual({
       art: "y",
       frei: "[ausgelassen]",

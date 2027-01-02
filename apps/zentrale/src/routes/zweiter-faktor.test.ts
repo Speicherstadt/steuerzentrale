@@ -13,7 +13,7 @@ const anfrageFuer = (name: RoutenName) => {
   return { methode, pfad: pfad.replace(/:\w+/g, "x") };
 };
 
-// BAULISTE.md Z-104: an account without its second factor reaches nothing but its setup
+// An account without its second factor reaches nothing but its setup
 describe("an account without a second factor", () => {
   it("reaches the setup and learns what is missing", async () => {
     const server = testServer();

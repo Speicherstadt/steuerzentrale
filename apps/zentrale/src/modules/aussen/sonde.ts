@@ -1,11 +1,10 @@
 import { isIPv6 } from "node:net";
 import { connect } from "node:tls";
 import type { DnsAntwort, HttpAntwort, Probe, TlsAntwort } from "@steuerzentrale/planung";
-import { istOeffentlicheAdresse } from "../dns/plan.ts";
+import { istOeffentlicheAdresse } from "./oeffentlich.ts";
 
 /*
- * The steps of a check from outside, on the network (BAULISTE.md Z-704; docs/plan.md, "Prüfung von
- * außen"): resolve A and AAAA with the resolver handed in (in the Zentrale node:dns's `Resolver`,
+ * The steps of a check from outside, on the network (docs/aussen.md): resolve A and AAAA with the resolver handed in (in the Zentrale node:dns's `Resolver`,
  * which asks the name servers itself, no local cache), connect with TLS to the first address with
  * the host as SNI and the system's trust (a CA only in tests), and GET the path for the host from
  * that same address without following redirects. Each step has its own time limit; the first that
@@ -32,8 +31,11 @@ export type SondenDeps = {
 
 export type Sonde = (host: string, pfad: string) => Promise<Probe>;
 
-/** A name without records of the type: no address of that kind, not an error */
-const OHNE_EINTRAG = "ENODATA";
+/**
+ * A name without records of the type: no address of that kind, not an error. Node and Bun 1.5 say
+ * ENODATA; Bun up to 1.4.5 says ENOTFOUND, the same as for a name that does not exist (#130)
+ */
+const OHNE_EINTRAG = ["ENODATA", "ENOTFOUND"];
 
 /**
  * The codes of node:tls (OpenSSL's verify errors and Node's own) that mean the certificate, not the
@@ -56,11 +58,21 @@ const mitZeitlimit = <T>(arbeit: Promise<T>, ms: number, sonst: T): Promise<T> =
   return Promise.race([arbeit, ablauf]).finally(() => clearTimeout(uhr));
 };
 
-const adressen = (frage: Promise<string[]>): Promise<string[]> =>
-  frage.catch((fehler: unknown) => {
-    if (codeVon(fehler) === OHNE_EINTRAG) return [];
-    throw fehler;
-  });
+type Eintraege = { ips: string[]; code?: string };
+
+const adressen = (frage: Promise<string[]>): Promise<Eintraege> =>
+  frage.then(
+    (ips) => ({ ips }),
+    (fehler: unknown) => {
+      const code = codeVon(fehler);
+      if (OHNE_EINTRAG.includes(code)) return { ips: [], code };
+      throw fehler;
+    },
+  );
+
+/** Why there is no address at all: the name does not exist, or it has neither record */
+const ohneAdresse = (a: Eintraege, aaaa: Eintraege): string =>
+  a.code === "ENOTFOUND" && aaaa.code === "ENOTFOUND" ? "ENOTFOUND" : "keine A- und AAAA-Einträge";
 
 export const dnsFragen = async (
   aufloeser: Aufloeser,
@@ -72,9 +84,9 @@ export const dnsFragen = async (
     adressen(aufloeser.resolve6(host)),
   ]).then(
     ([a, aaaa]): DnsAntwort =>
-      a.length + aaaa.length === 0
-        ? { ok: false, fehler: "keine A- und AAAA-Einträge" }
-        : { ok: true, a, aaaa },
+      a.ips.length + aaaa.ips.length === 0
+        ? { ok: false, fehler: ohneAdresse(a, aaaa) }
+        : { ok: true, a: a.ips, aaaa: aaaa.ips },
     (fehler: unknown): DnsAntwort => ({ ok: false, fehler: codeVon(fehler) }),
   );
   return mitZeitlimit(frage, ms, { ok: false, fehler: "Zeitlimit" });

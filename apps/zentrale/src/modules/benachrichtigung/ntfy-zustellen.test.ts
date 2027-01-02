@@ -4,8 +4,8 @@ import { benachrichtigungsUmgebung, ereignisSchreiben } from "../../testhilfen/b
 import { ntfyServer } from "../../testhilfen/ntfy.ts";
 
 /*
- * BAULISTE.md Z-1105: a fault and its fix reach the ntfy test server with title and priority, as
- * one message each; a failed delivery is tried again after the wait of Z-703, as for mail and
+ * A fault and its fix reach the ntfy test server with title and priority, as
+ * one message each; a failed delivery is tried again after the same wait as for mail and
  * webhooks.
  */
 const MIN = 60_000;
@@ -30,7 +30,7 @@ describe("ntfy as a recipient", () => {
       zeitpunkt: u.uhr.ms,
       art: "stoerung",
       schwere: "fehler",
-      ziel: "installation:i1",
+      ziel: "dienst:d1",
       text: "Störung i1: seit 5 Min. rot",
     });
     await u.lauf();
@@ -39,7 +39,7 @@ describe("ntfy as a recipient", () => {
       zeitpunkt: u.uhr.ms,
       art: "stoerung_behoben",
       schwere: "info",
-      ziel: "installation:i1",
+      ziel: "dienst:d1",
       text: "Störung i1 behoben: wieder grün",
     });
     await u.lauf();

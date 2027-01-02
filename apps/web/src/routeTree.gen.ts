@@ -11,26 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnmeldenRouteImport } from './routes/anmelden'
-import { Route as AuditRouteImport } from './routes/audit'
-import { Route as AuftraegeRouteImport } from './routes/auftraege'
-import { Route as BackupsRouteImport } from './routes/backups'
 import { Route as EinladungRouteImport } from './routes/einladung'
 import { Route as EinrichtungRouteImport } from './routes/einrichtung'
 import { Route as EinstellungenRouteImport } from './routes/einstellungen'
-import { Route as EreignisseRouteImport } from './routes/ereignisse'
 import { Route as ErsterInhaberRouteImport } from './routes/erster-inhaber'
 import { Route as ProtokollRouteImport } from './routes/protokoll'
-import { Route as UpdatesRouteImport } from './routes/updates'
-import { Route as AppsIndexRouteImport } from './routes/apps.index'
-import { Route as AppsIdRouteImport } from './routes/apps.$id'
-import { Route as InstallationenIndexRouteImport } from './routes/installationen.index'
-import { Route as InstallationenIdRouteImport } from './routes/installationen.$id'
-import { Route as KatalogIndexRouteImport } from './routes/katalog.index'
-import { Route as KatalogAppRouteImport } from './routes/katalog.$app'
-import { Route as KundenIndexRouteImport } from './routes/kunden.index'
-import { Route as KundenIdRouteImport } from './routes/kunden.$id'
-import { Route as ServerIndexRouteImport } from './routes/server.index'
-import { Route as ServerIdRouteImport } from './routes/server.$id'
+import { Route as DiensteIdRouteImport } from './routes/dienste.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,21 +26,6 @@ const IndexRoute = IndexRouteImport.update({
 const AnmeldenRoute = AnmeldenRouteImport.update({
   id: '/anmelden',
   path: '/anmelden',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuditRoute = AuditRouteImport.update({
-  id: '/audit',
-  path: '/audit',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuftraegeRoute = AuftraegeRouteImport.update({
-  id: '/auftraege',
-  path: '/auftraege',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BackupsRoute = BackupsRouteImport.update({
-  id: '/backups',
-  path: '/backups',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EinladungRoute = EinladungRouteImport.update({
@@ -72,11 +43,6 @@ const EinstellungenRoute = EinstellungenRouteImport.update({
   path: '/einstellungen',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EreignisseRoute = EreignisseRouteImport.update({
-  id: '/ereignisse',
-  path: '/ereignisse',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ErsterInhaberRoute = ErsterInhaberRouteImport.update({
   id: '/erster-inhaber',
   path: '/erster-inhaber',
@@ -87,233 +53,85 @@ const ProtokollRoute = ProtokollRouteImport.update({
   path: '/protokoll',
   getParentRoute: () => rootRouteImport,
 } as any)
-const UpdatesRoute = UpdatesRouteImport.update({
-  id: '/updates',
-  path: '/updates',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppsIndexRoute = AppsIndexRouteImport.update({
-  id: '/apps/',
-  path: '/apps/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppsIdRoute = AppsIdRouteImport.update({
-  id: '/apps/$id',
-  path: '/apps/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InstallationenIndexRoute = InstallationenIndexRouteImport.update({
-  id: '/installationen/',
-  path: '/installationen/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InstallationenIdRoute = InstallationenIdRouteImport.update({
-  id: '/installationen/$id',
-  path: '/installationen/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KatalogIndexRoute = KatalogIndexRouteImport.update({
-  id: '/katalog/',
-  path: '/katalog/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KatalogAppRoute = KatalogAppRouteImport.update({
-  id: '/katalog/$app',
-  path: '/katalog/$app',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KundenIndexRoute = KundenIndexRouteImport.update({
-  id: '/kunden/',
-  path: '/kunden/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KundenIdRoute = KundenIdRouteImport.update({
-  id: '/kunden/$id',
-  path: '/kunden/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServerIndexRoute = ServerIndexRouteImport.update({
-  id: '/server/',
-  path: '/server/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServerIdRoute = ServerIdRouteImport.update({
-  id: '/server/$id',
-  path: '/server/$id',
+const DiensteIdRoute = DiensteIdRouteImport.update({
+  id: '/dienste/$id',
+  path: '/dienste/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/anmelden': typeof AnmeldenRoute
-  '/audit': typeof AuditRoute
-  '/auftraege': typeof AuftraegeRoute
-  '/backups': typeof BackupsRoute
   '/einladung': typeof EinladungRoute
   '/einrichtung': typeof EinrichtungRoute
   '/einstellungen': typeof EinstellungenRoute
-  '/ereignisse': typeof EreignisseRoute
   '/erster-inhaber': typeof ErsterInhaberRoute
   '/protokoll': typeof ProtokollRoute
-  '/updates': typeof UpdatesRoute
-  '/apps/$id': typeof AppsIdRoute
-  '/installationen/$id': typeof InstallationenIdRoute
-  '/katalog/$app': typeof KatalogAppRoute
-  '/kunden/$id': typeof KundenIdRoute
-  '/server/$id': typeof ServerIdRoute
-  '/apps/': typeof AppsIndexRoute
-  '/installationen/': typeof InstallationenIndexRoute
-  '/katalog/': typeof KatalogIndexRoute
-  '/kunden/': typeof KundenIndexRoute
-  '/server/': typeof ServerIndexRoute
+  '/dienste/$id': typeof DiensteIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/anmelden': typeof AnmeldenRoute
-  '/audit': typeof AuditRoute
-  '/auftraege': typeof AuftraegeRoute
-  '/backups': typeof BackupsRoute
   '/einladung': typeof EinladungRoute
   '/einrichtung': typeof EinrichtungRoute
   '/einstellungen': typeof EinstellungenRoute
-  '/ereignisse': typeof EreignisseRoute
   '/erster-inhaber': typeof ErsterInhaberRoute
   '/protokoll': typeof ProtokollRoute
-  '/updates': typeof UpdatesRoute
-  '/apps/$id': typeof AppsIdRoute
-  '/installationen/$id': typeof InstallationenIdRoute
-  '/katalog/$app': typeof KatalogAppRoute
-  '/kunden/$id': typeof KundenIdRoute
-  '/server/$id': typeof ServerIdRoute
-  '/apps': typeof AppsIndexRoute
-  '/installationen': typeof InstallationenIndexRoute
-  '/katalog': typeof KatalogIndexRoute
-  '/kunden': typeof KundenIndexRoute
-  '/server': typeof ServerIndexRoute
+  '/dienste/$id': typeof DiensteIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/anmelden': typeof AnmeldenRoute
-  '/audit': typeof AuditRoute
-  '/auftraege': typeof AuftraegeRoute
-  '/backups': typeof BackupsRoute
   '/einladung': typeof EinladungRoute
   '/einrichtung': typeof EinrichtungRoute
   '/einstellungen': typeof EinstellungenRoute
-  '/ereignisse': typeof EreignisseRoute
   '/erster-inhaber': typeof ErsterInhaberRoute
   '/protokoll': typeof ProtokollRoute
-  '/updates': typeof UpdatesRoute
-  '/apps/$id': typeof AppsIdRoute
-  '/installationen/$id': typeof InstallationenIdRoute
-  '/katalog/$app': typeof KatalogAppRoute
-  '/kunden/$id': typeof KundenIdRoute
-  '/server/$id': typeof ServerIdRoute
-  '/apps/': typeof AppsIndexRoute
-  '/installationen/': typeof InstallationenIndexRoute
-  '/katalog/': typeof KatalogIndexRoute
-  '/kunden/': typeof KundenIndexRoute
-  '/server/': typeof ServerIndexRoute
+  '/dienste/$id': typeof DiensteIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/anmelden'
-    | '/audit'
-    | '/auftraege'
-    | '/backups'
     | '/einladung'
     | '/einrichtung'
     | '/einstellungen'
-    | '/ereignisse'
     | '/erster-inhaber'
     | '/protokoll'
-    | '/updates'
-    | '/apps/$id'
-    | '/installationen/$id'
-    | '/katalog/$app'
-    | '/kunden/$id'
-    | '/server/$id'
-    | '/apps/'
-    | '/installationen/'
-    | '/katalog/'
-    | '/kunden/'
-    | '/server/'
+    | '/dienste/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/anmelden'
-    | '/audit'
-    | '/auftraege'
-    | '/backups'
     | '/einladung'
     | '/einrichtung'
     | '/einstellungen'
-    | '/ereignisse'
     | '/erster-inhaber'
     | '/protokoll'
-    | '/updates'
-    | '/apps/$id'
-    | '/installationen/$id'
-    | '/katalog/$app'
-    | '/kunden/$id'
-    | '/server/$id'
-    | '/apps'
-    | '/installationen'
-    | '/katalog'
-    | '/kunden'
-    | '/server'
+    | '/dienste/$id'
   id:
     | '__root__'
     | '/'
     | '/anmelden'
-    | '/audit'
-    | '/auftraege'
-    | '/backups'
     | '/einladung'
     | '/einrichtung'
     | '/einstellungen'
-    | '/ereignisse'
     | '/erster-inhaber'
     | '/protokoll'
-    | '/updates'
-    | '/apps/$id'
-    | '/installationen/$id'
-    | '/katalog/$app'
-    | '/kunden/$id'
-    | '/server/$id'
-    | '/apps/'
-    | '/installationen/'
-    | '/katalog/'
-    | '/kunden/'
-    | '/server/'
+    | '/dienste/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnmeldenRoute: typeof AnmeldenRoute
-  AuditRoute: typeof AuditRoute
-  AuftraegeRoute: typeof AuftraegeRoute
-  BackupsRoute: typeof BackupsRoute
   EinladungRoute: typeof EinladungRoute
   EinrichtungRoute: typeof EinrichtungRoute
   EinstellungenRoute: typeof EinstellungenRoute
-  EreignisseRoute: typeof EreignisseRoute
   ErsterInhaberRoute: typeof ErsterInhaberRoute
   ProtokollRoute: typeof ProtokollRoute
-  UpdatesRoute: typeof UpdatesRoute
-  AppsIdRoute: typeof AppsIdRoute
-  InstallationenIdRoute: typeof InstallationenIdRoute
-  KatalogAppRoute: typeof KatalogAppRoute
-  KundenIdRoute: typeof KundenIdRoute
-  ServerIdRoute: typeof ServerIdRoute
-  AppsIndexRoute: typeof AppsIndexRoute
-  InstallationenIndexRoute: typeof InstallationenIndexRoute
-  KatalogIndexRoute: typeof KatalogIndexRoute
-  KundenIndexRoute: typeof KundenIndexRoute
-  ServerIndexRoute: typeof ServerIndexRoute
+  DiensteIdRoute: typeof DiensteIdRoute
 }
 
 declare module '@tanstack/solid-router' {
@@ -330,27 +148,6 @@ declare module '@tanstack/solid-router' {
       path: '/anmelden'
       fullPath: '/anmelden'
       preLoaderRoute: typeof AnmeldenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/audit': {
-      id: '/audit'
-      path: '/audit'
-      fullPath: '/audit'
-      preLoaderRoute: typeof AuditRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auftraege': {
-      id: '/auftraege'
-      path: '/auftraege'
-      fullPath: '/auftraege'
-      preLoaderRoute: typeof AuftraegeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/backups': {
-      id: '/backups'
-      path: '/backups'
-      fullPath: '/backups'
-      preLoaderRoute: typeof BackupsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/einladung': {
@@ -374,13 +171,6 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof EinstellungenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ereignisse': {
-      id: '/ereignisse'
-      path: '/ereignisse'
-      fullPath: '/ereignisse'
-      preLoaderRoute: typeof EreignisseRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/erster-inhaber': {
       id: '/erster-inhaber'
       path: '/erster-inhaber'
@@ -395,81 +185,11 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof ProtokollRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/updates': {
-      id: '/updates'
-      path: '/updates'
-      fullPath: '/updates'
-      preLoaderRoute: typeof UpdatesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/apps/': {
-      id: '/apps/'
-      path: '/apps'
-      fullPath: '/apps/'
-      preLoaderRoute: typeof AppsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/apps/$id': {
-      id: '/apps/$id'
-      path: '/apps/$id'
-      fullPath: '/apps/$id'
-      preLoaderRoute: typeof AppsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/installationen/': {
-      id: '/installationen/'
-      path: '/installationen'
-      fullPath: '/installationen/'
-      preLoaderRoute: typeof InstallationenIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/installationen/$id': {
-      id: '/installationen/$id'
-      path: '/installationen/$id'
-      fullPath: '/installationen/$id'
-      preLoaderRoute: typeof InstallationenIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/katalog/': {
-      id: '/katalog/'
-      path: '/katalog'
-      fullPath: '/katalog/'
-      preLoaderRoute: typeof KatalogIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/katalog/$app': {
-      id: '/katalog/$app'
-      path: '/katalog/$app'
-      fullPath: '/katalog/$app'
-      preLoaderRoute: typeof KatalogAppRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/kunden/': {
-      id: '/kunden/'
-      path: '/kunden'
-      fullPath: '/kunden/'
-      preLoaderRoute: typeof KundenIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/kunden/$id': {
-      id: '/kunden/$id'
-      path: '/kunden/$id'
-      fullPath: '/kunden/$id'
-      preLoaderRoute: typeof KundenIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/server/': {
-      id: '/server/'
-      path: '/server'
-      fullPath: '/server/'
-      preLoaderRoute: typeof ServerIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/server/$id': {
-      id: '/server/$id'
-      path: '/server/$id'
-      fullPath: '/server/$id'
-      preLoaderRoute: typeof ServerIdRouteImport
+    '/dienste/$id': {
+      id: '/dienste/$id'
+      path: '/dienste/$id'
+      fullPath: '/dienste/$id'
+      preLoaderRoute: typeof DiensteIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -478,26 +198,12 @@ declare module '@tanstack/solid-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnmeldenRoute: AnmeldenRoute,
-  AuditRoute: AuditRoute,
-  AuftraegeRoute: AuftraegeRoute,
-  BackupsRoute: BackupsRoute,
   EinladungRoute: EinladungRoute,
   EinrichtungRoute: EinrichtungRoute,
   EinstellungenRoute: EinstellungenRoute,
-  EreignisseRoute: EreignisseRoute,
   ErsterInhaberRoute: ErsterInhaberRoute,
   ProtokollRoute: ProtokollRoute,
-  UpdatesRoute: UpdatesRoute,
-  AppsIdRoute: AppsIdRoute,
-  InstallationenIdRoute: InstallationenIdRoute,
-  KatalogAppRoute: KatalogAppRoute,
-  KundenIdRoute: KundenIdRoute,
-  ServerIdRoute: ServerIdRoute,
-  AppsIndexRoute: AppsIndexRoute,
-  InstallationenIndexRoute: InstallationenIndexRoute,
-  KatalogIndexRoute: KatalogIndexRoute,
-  KundenIndexRoute: KundenIndexRoute,
-  ServerIndexRoute: ServerIndexRoute,
+  DiensteIdRoute: DiensteIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

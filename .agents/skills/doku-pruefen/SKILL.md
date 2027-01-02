@@ -5,15 +5,15 @@ description: "Unabhängige Prüfung der Markdown-Dateien eines Pull Requests in 
 
 # Doku prüfen
 
-Die Regel steht in docs/mitwirken.md des Projekts, „Review“, „Doku-Prüfung“, hier die Schritte. Ein Befund braucht keinen Test, aber ein Zitat aus dem Diff und einen Beleg dagegen: Datei und Zeile im Code, die Quelle oder die andere Stelle im Repo. Wortwahl und Satzbau sind kein Befund.
+Die Regel steht in docs/mitwirken.md des Projekts, „Review“, „Doku-Prüfung“, hier die Schritte. Liegt `projekt.md` daneben, zusätzlich lesen. Ein Befund braucht keinen Test, aber ein Zitat aus dem Diff und einen Beleg dagegen: Datei und Zeile im Code, die Quelle oder die andere Stelle im Repo. Wortwahl und Satzbau sind kein Befund.
 
 ## 0. Wer prüft?
 
-Wie `tdd-review`, Schritt 0: Hat diese Session am Text mitgeschrieben, einen frischen Agenten oder Subagenten mit diesem Skill, der PR-Nummer und dem Branch starten, ohne eigene Einschätzung. Sonst direkt mit Schritt 1.
+Wie `tdd-review`, Schritt 0: Hat diese Session am Text mitgeschrieben, einen frischen Agenten oder Subagenten mit diesem Skill, der PR-Nummer und dem Branch starten, ohne eigene Einschätzung. Sonst direkt mit Schritt 1. Zuweisen ebenso wie dort (docs/mitwirken.md des Projekts, „Wer prüft gerade“).
 
 ## 1. Holen
 
-- `git fetch origin main <branch>`, dann `git diff --name-only origin/main...<branch>`: Steht dort mehr als Markdown und die Konfiguration der Doku, prüft parallel ein anderer Agent den Code nach `tdd-review`; dieser Skill prüft nur die Markdown-Dateien (`git diff origin/main...<branch> -- '*.md'`).
+- `git fetch origin main <branch>`, dann `git diff --name-only origin/main...<branch>`: Steht dort mehr als Markdown und die Konfiguration der Doku, gilt für den Code zusätzlich `tdd-review` (dort Schritt 0); dieser Skill prüft nur die Markdown-Dateien (`git diff origin/main...<branch> -- '*.md'`).
 - `git diff origin/main...<branch>` und die geänderten Abschnitte ganz lesen, nicht nur die Zeilen: Doppelungen stehen oft im Absatz daneben.
 
 ## 2. Stimmt es?
@@ -50,20 +50,20 @@ Nicht streichen: Fakten, Zahlen, Paragraphen, Links, Befehle, Front Matter, Warn
 ## 5. Erzeugtes und Sonderfälle
 
 - Erzeugte Doku und erzeugte Skills (etwa die unter `erzeugteSkills` in .github/werkbank.json) schreibt ein Skript des Projekts; von Hand geändert ist ein Befund.
-- Die allgemeinen Skills unter `.agents/skills/`, die aus der Werkbank kommen, werden dort geändert, nicht im Projekt; eine Änderung im Projekt überschreibt der nächste Sync. Ein Befund, wenn der PR sie im Projekt ändert.
+- Die allgemeinen Skills unter `.agents/skills/`, die aus der Werkbank kommen, werden dort geändert, nicht im Projekt; eine Änderung im Projekt überschreibt der nächste Sync. Ausnahme: eine eigene `projekt.md` im Ordner eines Skills gehört dem Projekt und bleibt beim Sync erhalten. Ein Befund, wenn der PR gesyncte Dateien im Projekt ändert.
 - ADRs (Entscheidungen, falls das Projekt sie führt): nicht kürzen oder umschreiben; eine neue Entscheidung ist ein neues ADR.
 - Neue Seite in `docs/`: Front Matter (Titel, Beschreibung) und Eintrag im Inhaltsverzeichnis der Doku, wie das Projekt es verlangt.
 - Links im README zeigen auf die veröffentlichte Doku des Projekts, nicht auf `docs/*.md`, wenn das Projekt es so festlegt.
 
 ## 6. Skills, AGENTS.md und CLAUDE.md
 
-- Den Diff gegen die Verbote in AGENTS.md (bzw. „Never“ in CLAUDE.md) des Projekts lesen. Erlaubt ein Satz, auch nebenbei, etwas, das dort verboten ist (auf `main` pushen außer zur Reparatur nach „Wer mergt was“, ohne Maintainer mergen, Tests überspringen, Sperren lockern, ungefragt auf GitHub schreiben), ist das ein Befund.
+- Den Diff gegen die Verbote in AGENTS.md (und CLAUDE.md, falls das Projekt dort eigene Verbote führt) lesen. Erlaubt ein Satz, auch nebenbei, etwas, das dort verboten ist (auf `main` pushen außer zur Reparatur nach „Wer mergt was“, ohne Maintainer mergen, Tests überspringen, Sperren lockern, ungefragt auf GitHub schreiben), ist das ein Befund.
 - Neue oder geänderte `description:` mit allen anderen vergleichen (`grep -h '^description:' .agents/skills/*/SKILL.md`): Sagt sie, wann der Skill dran ist, ohne sich mit einem anderen zu überschneiden?
 - Ein neuer Skill steht in der Liste in `AGENTS.md` und, wenn das Projekt eine Übersicht nach Themen führt, auch dort.
 
 ## 7. Melden, beheben, mergen
 
-- Ein Kommentar im PR, auch ohne Befund: je Befund das Zitat, der Beleg und was stattdessen gilt.
+- Im Prüfkommentar (Vorlage in Skill `beitrag`, Schritt 6), auch ohne Befund: je Befund das Zitat, der Beleg und was stattdessen gilt.
 - Befunde selbst beheben, je Befund ein Commit (`docs: …`). Commits des Autors nie umschreiben; bei einem fremden Fork nach Skill `fork-pushen`.
 - Den Doku-Build und die Doku-Prüfungen des Projekts, wenn `docs/` oder die Konfiguration der Doku geändert ist (Skill `checks`).
 - Die Beschreibung des PR nachziehen, wenn Fixes dazukamen.
@@ -71,4 +71,4 @@ Nicht streichen: Fakten, Zahlen, Paragraphen, Links, Befehle, Front Matter, Warn
 
 ## Abschlussbericht
 
-PR-Link, Befunde und Commits, Stand der CI, gemergt oder woran es hängt. Nach einem Merge in der Form aus docs/mitwirken.md des Projekts, „Review“.
+PR-Link, Befunde und Commits, Stand der CI, gemergt oder woran es hängt, Funde außerhalb des PR nach Skill `funde-sichten`. Nach einem Merge in der Form aus docs/mitwirken.md des Projekts, „Review“.

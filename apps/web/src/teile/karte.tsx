@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 
-/** Cards, page heads and description lists (DESIGN.md, "Bausteine"; design/mockup/) */
+/** Cards, page heads and description lists (DESIGN.md, "Bausteine") */
 
 export const Karte = (props: { class?: string | undefined; children: JSX.Element }) => (
   <section class={["min-w-0 rounded-xl border bg-background", props.class]}>
@@ -54,27 +54,4 @@ export const Angaben = (props: { zeilen: Zeile[] }) => (
       )}
     </For>
   </dl>
-);
-
-/** A note in a box: an icon, a title and a sentence (the mockup's Alert) */
-export const Hinweisbox = (props: {
-  icon: JSX.Element;
-  titel: string;
-  children: JSX.Element;
-  ton?: "neutral" | "warn";
-}) => (
-  <div
-    class={[
-      "flex w-full items-start gap-3 rounded-lg border px-4 py-3",
-      props.ton === "warn" ? "border-warn/50" : "bg-background",
-    ]}
-  >
-    <span class={["mt-0.5", props.ton === "warn" ? "text-warn" : "text-muted-foreground"]}>
-      {props.icon}
-    </span>
-    <div class="min-w-0 flex-1">
-      <p class="mb-1 font-medium leading-none">{props.titel}</p>
-      <div class="text-muted-foreground">{props.children}</div>
-    </div>
-  </div>
 );

@@ -5,7 +5,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { webDatei } from "./index.ts";
 
 /*
- * BAULISTE.md Z-1004: the Zentrale's image serves the built interface (apps/web/dist) from
+ * The Zentrale's image serves the built interface (apps/web/dist) from
  * STEUERZENTRALE_WEB; a path of the SPA's router gets index.html, a missing asset 404, and nothing
  * outside the folder is ever read.
  */
@@ -36,7 +36,6 @@ describe("the interface's files", () => {
       "/assets/..%2f..%2fgeheim.txt",
       "/api/v1/unbekannt",
       "/api/auth/x",
-      "/agent/steuerzentrale-agent-linux-x64",
       "/%",
     ])
       expect(webDatei(ordner, pfad)).toBeUndefined();

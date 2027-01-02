@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, mkdtempSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
@@ -8,15 +8,6 @@ import { defineConfig, devices } from "@playwright/test";
 // (skill checks). Layout from Speicherstadt/kennwort, playwright.config.ts.
 const port = 5182;
 const zentralePort = 28300;
-// The stand-in for Cloudflare's API (Z-407, apps/zentrale/src/testhilfen/cloudflare.ts): no DNS
-// record of a test ever reaches Cloudflare
-const cloudflarePort = 28301;
-// The stand-in for MinIO's admin API (Z-601, apps/zentrale/src/testhilfen/minio.ts): the S3 target
-// the e2e tests set; no test makes an access at a real MinIO
-const minioPort = 28302;
-// The stand-in for a container registry (Z-501, apps/zentrale/src/testhilfen/registry.ts): every
-// registry a manifest names is asked here, with probe's tags 1.0.0 and 9.0.0
-const registryPort = 28303;
 // Where the pinned Playwright's own browser is missing (some sandboxes), CHROMIUM_PATH names another
 const executablePath = process.env.CHROMIUM_PATH;
 const launchOptions = executablePath ? { executablePath } : {};
@@ -29,14 +20,6 @@ const testSchluessel = Buffer.alloc(32, 7).toString("base64");
 const inhaberSitzung = join(daten, "inhaber.json");
 // The demo build with its fixtures and hash routes (e2e/demo.spec.ts), no Zentrale behind it
 const demoPort = 5184;
-// The public test key as the Zentrale's `minisign.pub` (beside install.sh): it checks an uploaded
-// manifest with it (Z-402), and e2e/hilfen/installationen.ts signs with the test key's secret half
-const agentDateien = join(daten, "agent-dateien");
-mkdirSync(agentDateien, { recursive: true });
-copyFileSync(
-  join(import.meta.dirname, "test/schluessel/test.pub"),
-  join(agentDateien, "minisign.pub"),
-);
 
 export default defineConfig({
   testDir: "e2e",
@@ -89,29 +72,9 @@ export default defineConfig({
         STEUERZENTRALE_SECRET_KEY: testSchluessel,
         // the origin people use: the interface on Vite's port, which passes /api on
         STEUERZENTRALE_URL: `http://localhost:${port}`,
-        // where agents reach it: the install command of the dialog "Server hinzufügen" names it
-        STEUERZENTRALE_AGENT_URL: `http://localhost:${zentralePort}`,
-        STEUERZENTRALE_AGENT_DATEIEN: agentDateien,
-        STEUERZENTRALE_CLOUDFLARE_API: `http://127.0.0.1:${cloudflarePort}/client/v4`,
-        STEUERZENTRALE_REGISTRY_HTTP: `http://127.0.0.1:${registryPort}`,
-        // the hosts of e2e installations are made up: no check from outside (Z-704) asks for them
+        // the hosts of the tests are made up: no check from outside asks for them
         STEUERZENTRALE_AUSSEN_PRUEFUNG: "aus",
       },
-    },
-    {
-      command: `bun apps/zentrale/src/testhilfen/cloudflare.ts ${cloudflarePort}`,
-      port: cloudflarePort,
-      reuseExistingServer: false,
-    },
-    {
-      command: `bun apps/zentrale/src/testhilfen/minio.ts ${minioPort}`,
-      port: minioPort,
-      reuseExistingServer: false,
-    },
-    {
-      command: `bun apps/zentrale/src/testhilfen/registry.ts ${registryPort} probe=1.0.0,9.0.0`,
-      port: registryPort,
-      reuseExistingServer: false,
     },
     {
       command: "bun run --cwd apps/web build --mode demo && bun run --cwd apps/web preview",

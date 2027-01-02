@@ -13,7 +13,7 @@ const angaben = (code: string, email = "ines@betreiber.test") => ({
   passwort: PASSWORT,
 });
 
-// BAULISTE.md Z-104: the first owner comes in with the setup code from the log
+// The first owner comes in with the setup code from the log
 describe("POST /api/v1/erster-inhaber", () => {
   it("makes the operator, its organization and the owner, all with the same id", async () => {
     const server = testServer();
@@ -86,7 +86,7 @@ describe("POST /api/v1/erster-inhaber", () => {
     expect(nochmal).toEqual({ status: 403, daten: { fehler: "code_ungueltig" } });
   });
 
-  // BAULISTE.md Z-1208: the Zentrale has exactly one operator
+  // The Zentrale has exactly one operator
   it("refuses a second operator, even when the setup is open again", async () => {
     const server = testServer();
     const erster = await server.ersterInhaber();

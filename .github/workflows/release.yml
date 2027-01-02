@@ -1,23 +1,17 @@
 name: Release
 
-# On a tag vX.Y.Z (Actions → Bump version): the full CI once more, then the Zentrale's image for amd64
-# and arm64 on ghcr.io/speicherstadt/steuerzentrale and a DRAFT GitHub release with the agent
-# binaries, install.sh, the Quadlet unit with the image's digest and SHA256SUMS. A pre-release
-# vX.Y.Z-rc.N tags the image x.y.z-rc.N and next, a release x.y.z, x.y and latest.
+# On a tag vX.Y.Z (Actions → Bump version): the full CI once more, then the image for amd64 and arm64
+# on ghcr.io/speicherstadt/steuerzentrale and a DRAFT GitHub release with the Quadlet unit, which names
+# the image by its digest; a person publishes it (docs/release.md). A pre-release vX.Y.Z-rc.N tags the
+# image x.y.z-rc.N and next, a release x.y.z, x.y and latest.
 # A finished version then closes the issues implemented since the previous one (job issues-schliessen,
 # from the Werkbank); a pre-release closes none.
 #
 # As in Haben and Kennwort the same image also goes to Docker Hub as tristanteu/steuerzentrale (secret
 # DOCKER_PAT), copied from ghcr.io by digest, with the description and DOCKERHUB.md as its page.
 #
-# The image is built as in ci.yml (job release-kandidat, scripts/release-kandidat.ts): only COPY on
+# The image is built as in ci.yml (job image, scripts/release-kandidat.ts): only COPY on
 # distroless, so `podman build --platform` needs no emulation.
-#
-# Not signed here: the real minisign key stays offline (AGENTS.md, "Nie"; docs/plan.md, "Release").
-# SHA256SUMS is published unsigned in a draft; a person downloads it, checks it, signs it
-# (`minisign -Sm SHA256SUMS`), uploads SHA256SUMS.minisig and minisign.pub and publishes the release
-# (docs/release.md). Agents and install.sh refuse files without a valid signature, so a draft
-# never reaches a server.
 on:
   push:
     tags: ["v*"]
@@ -106,18 +100,12 @@ jobs:
           username: ${{ env.DOCKERHUB_USER }}
           password: ${{ secrets.DOCKER_PAT }}
           repository: tristanteu/steuerzentrale
-          short-description: "Betreibt die Apps der Speicherstadt auf eigenen Servern: installieren, updaten, sichern"
+          short-description: "Zeigt, ob deine selbst betriebenen Dienste laufen, und meldet sich, wenn nicht"
           readme-filepath: ./DOCKERHUB.md
       - name: Release files
         run: |
           set -euo pipefail
-          a="$RUNNER_TEMP/agent"
-          bun scripts/agent-dateien.ts "$a"
-          test "$(cat "$a/VERSION")" = "$VERSION"
           r="$RUNNER_TEMP/release"
-          mkdir -p "$r"
-          # the agent files without the test key's signature: the person signs (docs/release.md)
-          cp "$a"/steuerzentrale-agent-linux-* "$a/install.sh" "$a/VERSION" "$r/"
           bun scripts/release-kandidat.ts unit "$IMAGE@$DIGEST" "$r"
           echo "$DIGEST" > "$r/DIGEST"
           (cd "$r" && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
@@ -135,8 +123,6 @@ jobs:
           cat > "$notes" <<NOTES
           Image: \`$IMAGE:$VERSION\` (amd64, arm64), Digest \`$DIGEST\`.
           Einrichten nach https://speicherstadt.org/steuerzentrale/installation.html mit der Unit \`steuerzentrale.container\` aus diesem Release.
-
-          **Entwurf:** \`SHA256SUMS\` ist noch nicht signiert. Vor dem Veröffentlichen signiert ein Mensch es mit dem Release-Schlüssel und lädt \`SHA256SUMS.minisig\` und \`minisign.pub\` hoch (https://speicherstadt.org/steuerzentrale/release.html).
           NOTES
           flags=(--draft --verify-tag --title "Steuerzentrale $VERSION" --notes-file "$notes" --generate-notes)
           if [[ "$PRERELEASE" == true ]]; then flags+=(--prerelease); fi

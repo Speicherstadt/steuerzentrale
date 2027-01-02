@@ -31,12 +31,12 @@ const mitAuthenticator = async (context: BrowserContext, page: Page) => {
   });
 };
 
-// BAULISTE.md Z-104: sign-in with a passkey and with password and TOTP
+// Sign-in with a passkey and with password and TOTP
 test.describe("signing in", { tag: "@phone" }, () => {
   test("with password and TOTP leads to the overview", async ({ browser }) => {
     const context = await browser.newContext(OHNE_SITZUNG);
     const page = await context.newPage();
-    await page.goto("/kunden");
+    await page.goto("/protokoll");
     await expect(page).toHaveURL("/anmelden");
     await page.getByLabel("E-Mail-Adresse").fill(INHABER_EMAIL);
     await page.getByLabel("Passwort").fill(PASSWORT);
@@ -87,7 +87,7 @@ test.describe("signing in", { tag: "@phone" }, () => {
   });
 });
 
-// BAULISTE.md Z-1204: an invitation offers exactly two roles, owner and member; there is no form to
+// An invitation offers exactly two roles, owner and member; there is no form to
 // invite in the interface, the owner's request names the role and the invitation's page shows it
 test.describe("an invitation", { tag: "@phone" }, () => {
   test("offers only the roles Inhaber and Mitglied", async ({ browser, page }) => {
@@ -120,7 +120,7 @@ test.describe("an account without a second factor", () => {
     await neu.getByLabel("Passwort").fill(PASSWORT);
     await neu.getByRole("button", { name: "Konto anlegen" }).click();
     await expect(neu).toHaveURL("/einrichtung");
-    for (const pfad of ["/", "/server", "/einstellungen"]) {
+    for (const pfad of ["/", "/protokoll", "/einstellungen"]) {
       await neu.goto(pfad);
       await expect(neu).toHaveURL("/einrichtung");
     }

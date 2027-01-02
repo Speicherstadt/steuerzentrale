@@ -1,18 +1,17 @@
 import { m } from "@steuerzentrale/ui";
-import { createMemo, createSignal, For, Loading, refresh, Show } from "solid-js";
+import { createMemo, For, Loading, refresh, Show } from "solid-js";
 import { benachrichtigungsQuelle, type Zustellung } from "../daten/benachrichtigungen.ts";
-import { bestand } from "../daten/quelle.ts";
+import { zentrale } from "../daten/zentrale.ts";
 import { zeitpunkt } from "../format/zeit.ts";
 import { Karte, KartenInhalt, KartenKopf } from "../teile/karte.tsx";
 import { Reihe, Tabelle } from "../teile/tabelle.tsx";
-import { Fehler } from "./anmeldung-teile.tsx";
+import { Fehler, fehlerText } from "./anmeldung-teile.tsx";
 import { EmpfaengerListe, schwereText } from "./einstellungen-empfaenger.tsx";
-import { fehlerText, VersandFormular, VersandLesen } from "./einstellungen-versand.tsx";
-import { MitInstallationsRecht } from "./recht.tsx";
+import { VersandFormular, VersandLesen } from "./einstellungen-versand.tsx";
+import { NurInhaber } from "./recht.tsx";
 
 /*
- * The settings' tab "Benachrichtigungen" (BAULISTE.md Z-703; mockup viewEinstellungen, "melden";
- * docs/benachrichtigungen.md): mail server and quiet hours, the recipients and the newest
+ * The settings' tab "Benachrichtigungen" (docs/benachrichtigungen.md): mail server and quiet hours, the recipients and the newest
  * deliveries, from GET /api/v1/benachrichtigungen. One message per fault, not per check.
  */
 
@@ -46,14 +45,14 @@ const Zustellungen = (props: { liste: Zustellung[] }) => (
       {(z) => (
         <Reihe>
           <td class="text-xs whitespace-nowrap text-muted-foreground">
-            {zeitpunkt(z.angelegtAm, bestand().jetzt)}
+            {zeitpunkt(z.angelegtAm, zentrale().jetzt())}
           </td>
           <td class="text-xs">
             <span class="font-medium">{schwereText(z.schwere)}</span> {z.ereignisText ?? "–"}
           </td>
           <td class="font-mono text-xs">{z.empfaenger ?? "–"}</td>
           <td class="text-xs">
-            {zustandText(z, bestand().jetzt)}
+            {zustandText(z, zentrale().jetzt())}
             <Show when={z.fehler}>
               <span class="block font-mono text-destructive">{z.fehler}</span>
             </Show>
@@ -66,40 +65,36 @@ const Zustellungen = (props: { liste: Zustellung[] }) => (
 
 export const Benachrichtigungen = () => {
   const antwort = createMemo(() => benachrichtigungsQuelle().lesen());
-  const [hinweis, setHinweis] = createSignal("");
   const gelesen = () => {
     const a = antwort();
     return a.ok ? a.daten : undefined;
   };
-  const geaendert = (text: string) => {
-    setHinweis(text);
-    refresh(antwort);
+  const fehler = () => {
+    const a = antwort();
+    return a.ok ? "" : fehlerText(a);
   };
   return (
-    <Loading fallback={<p class="text-muted-foreground">{m.inst_laden()}</p>}>
+    <Loading fallback={<p class="text-muted-foreground">{m.liste_laedt()}</p>}>
       <div class="grid gap-4">
-        <Fehler text={fehlerText(antwort())} />
-        <p role="status" class="text-xs text-muted-foreground">
-          {hinweis()}
-        </p>
+        <Fehler text={fehler()} />
         <Show when={gelesen()}>
           {(b) => (
             <>
               <Karte>
                 <KartenKopf titel={m.einst_melden()} text={m.einst_melden_text()} />
                 <KartenInhalt class="grid gap-4">
-                  <MitInstallationsRecht sonst={<VersandLesen b={b()} />}>
+                  <NurInhaber sonst={<VersandLesen b={b()} />}>
                     <VersandFormular
                       b={b()}
                       gespeichert={() => refresh(antwort).catch(() => undefined)}
                     />
-                  </MitInstallationsRecht>
+                  </NurInhaber>
                 </KartenInhalt>
               </Karte>
               <Karte>
                 <KartenKopf titel={m.melden_empfaenger()} text={m.melden_empfaenger_text()} />
                 <KartenInhalt>
-                  <EmpfaengerListe liste={b().empfaenger} geaendert={geaendert} />
+                  <EmpfaengerListe liste={b().empfaenger} geaendert={() => refresh(antwort)} />
                 </KartenInhalt>
               </Karte>
               <Karte class="overflow-hidden">

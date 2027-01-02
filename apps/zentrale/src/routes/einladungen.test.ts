@@ -20,7 +20,7 @@ const konto = (token: string, email = "tom@betreiber.test") => ({
   passwort: PASSWORT,
 });
 
-// BAULISTE.md Z-104: invitations by link, the token only as a hash, with an expiry
+// Invitations by link, the token only as a hash, with an expiry
 describe("an invitation", () => {
   it("is a link with the token after the #, valid for seven days, stored only as a hash", async () => {
     const server = testServer();

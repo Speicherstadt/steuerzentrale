@@ -6,7 +6,7 @@ import { schreiben } from "../audit/index.ts";
 import { tokenAnlegen, tokenFinden } from "../geheim/index.ts";
 
 /*
- * The setup code for the first owner (docs/plan.md, "Anmeldung an der Zentrale"): made at a start
+ * The setup code for the first owner (docs/anmeldung.md): made at a start
  * while no one is a member of any operator, written to the log once (the one exception to "no
  * secret in a log"), valid for 24 hours and once, stored only as its hash. Its row reserves the id
  * of the operator that the first owner creates with it, so the token and its audit entries carry a

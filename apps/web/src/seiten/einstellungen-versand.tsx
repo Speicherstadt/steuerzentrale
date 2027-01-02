@@ -4,6 +4,7 @@ import type { Antwort } from "../anmeldung/api.ts";
 import {
   type Benachrichtigungen,
   benachrichtigungsQuelle,
+  type EinstellungenEingabe,
   type Sicherheit,
 } from "../daten/benachrichtigungen.ts";
 import { Angaben } from "../teile/karte.tsx";
@@ -11,8 +12,7 @@ import { createSpeicher } from "../teile/speicher.ts";
 import { Speicherformular, VerwerfenDialog } from "../teile/speicherleiste.tsx";
 
 /*
- * The mail server and the quiet hours of the settings' tab "Benachrichtigungen" (BAULISTE.md
- * Z-703): the owner sets them with a reason, a member reads them. The password never comes
+ * The mail server and the quiet hours of the settings' tab "Benachrichtigungen": the owner sets them, a member reads them. The password never comes
  * back: it shows only as set, and an empty field keeps it. An empty server means webhooks only;
  * both times empty mean no quiet hours.
  */
@@ -84,7 +84,7 @@ const SicherheitWahl = (props: { wert: Sicherheit }) => {
 };
 
 /** What the form's fields say, as the Zentrale takes it */
-const aenderung = (w: Record<string, string>) => ({
+const aenderung = (w: Record<string, string>): EinstellungenEingabe => ({
   smtp: w.host
     ? {
         host: w.host.toLowerCase(),
@@ -92,11 +92,33 @@ const aenderung = (w: Record<string, string>) => ({
         sicherheit: (w.sicherheit ?? "starttls") as Sicherheit,
         benutzer: w.benutzer ?? null,
         absender: w.absender ?? "",
-        ...(w.passwort ? { passwort: w.passwort } : {}),
+        passwort: w.passwort || undefined,
       }
     : null,
   ruhezeit: w.von && w.bis ? { von: w.von, bis: w.bis } : null,
 });
+
+/** Exactly one of the two times is filled: the Zentrale would take that as no quiet hours at all */
+const ruhezeitUnvollstaendig = (w: Record<string, string>) => Boolean(w.von) !== Boolean(w.bis);
+
+const Ruhezeit = (props: { von: string | undefined; bis: string | undefined }) => (
+  <div class="grid gap-4 sm:grid-cols-2">
+    <Input
+      label={m.melden_ruhe_von()}
+      // i18n-ignore: the form field name aenderung() reads, no text
+      name="von"
+      type="time"
+      value={props.von ?? ""}
+    />
+    <Input
+      label={m.melden_ruhe_bis()}
+      name="bis"
+      type="time"
+      value={props.bis ?? ""}
+      hint={m.melden_ruhe_hinweis()}
+    />
+  </div>
+);
 
 export const VersandFormular = (props: {
   b: Benachrichtigungen;
@@ -109,6 +131,7 @@ export const VersandFormular = (props: {
   const smtp = createMemo(() => props.b.smtp, { equals: gleich });
   const ruhezeit = createMemo(() => props.b.ruhezeit, { equals: gleich });
   const senden = async (w: Record<string, string>, formular: HTMLFormElement) => {
+    if (ruhezeitUnvollstaendig(w)) return m.melden_ruhe_unvollstaendig();
     const antwort = await benachrichtigungsQuelle().setzen(aenderung(w));
     if (!antwort.ok) return fehlerText(antwort);
     // the password stays in the Zentrale; the field starts empty again, as after a reload
@@ -168,22 +191,7 @@ export const VersandFormular = (props: {
             hint={smtp()?.passwortGesetzt ? m.melden_passwort_gesetzt() : m.melden_passwort_neu()}
           />
         </div>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <Input
-            label={m.melden_ruhe_von()}
-            // i18n-ignore: the form field name aenderung() reads, no text
-            name="von"
-            type="time"
-            value={ruhezeit()?.von ?? ""}
-          />
-          <Input
-            label={m.melden_ruhe_bis()}
-            name="bis"
-            type="time"
-            value={ruhezeit()?.bis ?? ""}
-            hint={m.melden_ruhe_hinweis()}
-          />
-        </div>
+        <Ruhezeit von={ruhezeit()?.von} bis={ruhezeit()?.bis} />
       </Speicherformular>
       <VerwerfenDialog speicher={speicher} bereich={m.einst_melden()} />
     </>

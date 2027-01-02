@@ -53,6 +53,54 @@ describe("violations", () => {
     const dependencies = { "@steuerzentrale/manifest": "workspace:*" };
     expect(violations(allowlist, [{ dir: "apps/agent", dependencies }])).toEqual([]);
   });
+
+  it("lets a pinned Speicherstadt/bausteine release tarball through for @speicherstadt/*", () => {
+    const list: Allowlist = {
+      packages: {
+        "@speicherstadt/auth-security": {
+          reason: "shared auth primitives",
+          workspaces: ["apps/zentrale"],
+        },
+      },
+    };
+    const url =
+      "https://github.com/Speicherstadt/bausteine/releases/download/auth-security-v0.2.11/auth-security.tgz";
+    expect(
+      violations(list, [
+        { dir: "apps/zentrale", dependencies: { "@speicherstadt/auth-security": url } },
+      ]),
+    ).toEqual([]);
+  });
+
+  it("attack: rejects unpinned, foreign or mismatched tarball URLs even for @speicherstadt/*", () => {
+    const list: Allowlist = {
+      packages: {
+        "@speicherstadt/auth-security": {
+          reason: "shared auth primitives",
+          workspaces: ["apps/zentrale"],
+        },
+      },
+    };
+    const dependencies: [string, string][] = [
+      [
+        "@speicherstadt/auth-security",
+        "https://github.com/attacker/bausteine/releases/download/auth-security-v0.2.11/auth-security.tgz",
+      ],
+      [
+        "@speicherstadt/auth-security",
+        "https://github.com/Speicherstadt/bausteine/releases/download/mail-v0.2.13/mail.tgz",
+      ],
+      [
+        "@speicherstadt/auth-security",
+        "https://github.com/Speicherstadt/bausteine/releases/latest/download/auth-security.tgz",
+      ],
+      [
+        "@speicherstadt/auth-security",
+        "https://github.com/Speicherstadt/bausteine/releases/download/auth-security-v0.2.11/other.tgz",
+      ],
+    ];
+    expect(violations(list, [{ dir: "apps/zentrale", dependencies }])).toHaveLength(4);
+  });
 });
 
 describe("major versions", () => {
@@ -110,11 +158,10 @@ describe("allowed-dependencies.json", () => {
     },
   );
 
-  it("pins the major of Solid and of the TanStack packages built for Solid 2", () => {
+  it("pins the major of Solid and of the TanStack router built for Solid 2", () => {
     expect(list.packages["solid-js"]?.major).toBe(2);
     expect(list.packages["@solidjs/web"]?.major).toBe(2);
     expect(list.packages["@tanstack/solid-router"]?.major).toBe(2);
-    expect(list.packages["@tanstack/solid-query"]?.major).toBe(6);
   });
 
   it("forbids the Solid 1 packages with a reason", () => {

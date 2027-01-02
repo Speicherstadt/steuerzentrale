@@ -10,24 +10,23 @@ import {
   zustellungenLesen,
 } from "../modules/benachrichtigung/index.ts";
 import { ntfyThema } from "../modules/benachrichtigung/ntfy.ts";
-import { eingabe, type RoutenDeps } from "./deps.ts";
+import { eingabe, ohneAngaben, type RoutenDeps } from "./deps.ts";
 import { grund } from "./grund.ts";
 import type { Registrar } from "./zugang.ts";
 
 /*
- * The operator's notifications (BAULISTE.md Z-703; docs/plan.md, "Benachrichtigungen"): every role
+ * The operator's notifications (docs/benachrichtigungen.md, API in docs/webhooks.md): every role
  * reads mail server, quiet hours, recipients and the newest deliveries; the owner changes
- * them with a reason and sends a test message. The SMTP password, a webhook's URL and key and a ntfy
- * topic's address and token (Z-1105) go in and never come back: the password shows as
- * `passwortGesetzt`, a webhook and a topic as its origin. A ntfy recipient asks no reason
- * (BAULISTE.md, Stufe 2).
+ * them and sends a test message. The SMTP password, a webhook's URL and key and a ntfy
+ * topic's address and token go in and never come back: the password shows as
+ * `passwortGesetzt`, a webhook and a topic as its origin.
  */
 
 // RFC 5321 allows more, but a line break, a bracket or a space in an address would make a header
 const ADRESSE =
   /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?)+$/;
 const HOST = /^(?:[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
-const LOKAL = new Set(["localhost", "127.0.0.1", "::1"]);
+const LOKAL = new Set(["localhost", "127.0.0.1"]);
 const UHRZEIT = /^([01]\d|2[0-3]):[0-5]\d$/;
 // a key of the operator's own, 32 to 200 visible ASCII characters: the browser offers 43 of base64url
 const SCHLUESSEL = /^[\x21-\x7e]{32,200}$/;
@@ -113,15 +112,24 @@ const empfaengerSchema = z.discriminatedUnion("art", [
 
 const grundSchema = z.object({ grund: GRUND }).strict();
 
+/** What the settings send, before the defaults of the schema */
+export type EinstellungenEingabe = z.input<typeof setzenSchema>;
+export type EmpfaengerEingabe = z.input<typeof empfaengerSchema>;
+export type EntfernenEingabe = z.input<typeof grundSchema>;
+
+const benachrichtigungenAntwort = (deps: RoutenDeps, betreiberId: string) => ({
+  ...einstellungenLesen(deps.db, betreiberId),
+  empfaenger: empfaengerLesen(deps.db, betreiberId),
+  zustellungen: zustellungenLesen(deps.db, betreiberId),
+});
+export type BenachrichtigungenAntwort = ReturnType<typeof benachrichtigungenAntwort>;
+export type TestAntwort = { ok: true };
+
 export const benachrichtigungRouten = (
   route: Registrar,
   deps: RoutenDeps & { versand?: Versand },
 ): void => {
-  const lesen = (betreiberId: string) => ({
-    ...einstellungenLesen(deps.db, betreiberId),
-    empfaenger: empfaengerLesen(deps.db, betreiberId),
-    zustellungen: zustellungenLesen(deps.db, betreiberId),
-  });
+  const lesen = (betreiberId: string) => benachrichtigungenAntwort(deps, betreiberId);
 
   const kontext = (c: Parameters<Parameters<Registrar>[1]>[0], grund: string) => ({
     betreiberId: c.get("betreiberId"),
@@ -160,6 +168,7 @@ export const benachrichtigungRouten = (
   });
 
   route("POST /api/v1/benachrichtigungen/empfaenger/:empfaengerId/test", async (c) => {
+    if (!(await eingabe(c, ohneAngaben))) return c.json({ fehler: "ungueltig" }, 400);
     if (!deps.versand) return c.json({ fehler: "kein_versand" }, 503);
     const gesendet = testSenden(
       { ...deps, versand: deps.versand },
@@ -170,7 +179,7 @@ export const benachrichtigungRouten = (
     if (!gesendet) return c.json({ fehler: "nicht_gefunden" }, 404);
     const g = await gesendet;
     return g.ok
-      ? c.json({ ok: true })
+      ? c.json({ ok: true } satisfies TestAntwort)
       : c.json({ fehler: "nicht_zugestellt", detail: g.fehler }, 502);
   });
 };

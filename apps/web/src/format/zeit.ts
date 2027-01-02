@@ -69,9 +69,6 @@ export const tageSpaeter = (instant: number, tage: number) => {
   return berlin(tag.toISOString().slice(0, 10));
 };
 
-/** The day of the month in Berlin, for monthly freeze windows */
-export const berlinTag = (instant: number) => Number(berlinTeile(instant).tag);
-
 /** TT.MM.JJJJ */
 export const datum = (instant: number) => {
   const t = berlinTeile(instant);

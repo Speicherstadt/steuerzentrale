@@ -1,6 +1,6 @@
 ---
 name: tdd-review
-description: "Unabhängiges Review eines Pull Requests der Steuerzentrale: nur Fehler melden, die ein fehlschlagender Test belegt, Befunde im PR posten, nach Red-Green fixen, bis CI grün ist; dann mergt der Loop. Für jeden Pull Request vor dem Merge."
+description: "Unabhängiges Review eines Pull Requests der Steuerzentrale: nur Fehler melden, die ein fehlschlagender Test belegt, Befunde im PR posten, nach Red-Green fixen, bis CI grün ist. Für jeden Pull Request vor dem Merge."
 ---
 
 # TDD-Review
@@ -19,18 +19,16 @@ diese Schritte, keine eigene Einschätzung. Er arbeitet in einem eigenen Worktre
 - `git fetch origin main <branch>`, `git diff origin/main...<branch>`; vorher keine Suite.
 - `git merge-tree --write-tree origin/main <branch>`: passt der Branch noch auf `main`?
 - Gesucht: falsche Logik, Randfälle, Fehlerbehandlung, Wettläufe, Sicherheitslücken, Regressionen.
-  In der Steuerzentrale besonders: der Agent führt nur signierte Manifest-Aktionen aus; Daten eines
-  Betreibers oder Kunden erreichen keinen anderen; kein Geheimnis in Log, API oder Oberfläche;
-  Sperrzeiten, Wartungsfenster und Zeitumstellung; Idempotenz von Aufträgen; keine App fest
-  eingebaut.
-- Die „Fertig, wenn“-Zeile des Punkts in `BAULISTE.md`: ist jedes Kriterium durch einen Test belegt?
+  In der Steuerzentrale besonders: die Zentrale löst auf keinem Server etwas aus; die Meldung eines Servers ändert nur
+  seine Dienste; kein Geheimnis in Log, API oder Oberfläche; jede Route mit ihrem Recht; nur öffentliche Adressen;
+  Befunde weder doppelt noch verschluckt; Monatsgrenzen, Ruhezeit und Zeitumstellung.
+- Die Akzeptanzkriterien des Issues: ist jedes durch einen Test belegt?
 - Keine Anmerkungen zu Stil oder Namen.
 
 ## 2. Jeden Verdacht mit einem Test beweisen
 
 - Für jeden Verdacht einen Test, der das erwartete Verhalten beschreibt: Vitest neben dem Code,
-  Datenbank-Tests mit SQLite in einer temporären Datei, Agent-Tests gegen Podman (`bun run
-  test:agent`), Playwright nur für Abläufe in der Oberfläche.
+  Datenbank-Tests mit SQLite in einer temporären Datei, Playwright nur für Abläufe in der Oberfläche.
 - Nur ein Test, der auf dem Stand des PR rot ist, ist ein Befund. Bleibt er grün, wird der Verdacht
   verworfen (höchstens eine Zeile unter „Nicht belegt“).
 
@@ -47,5 +45,5 @@ geänderten Module; die volle Suite läuft in der CI. Im Abschluss nennen, was l
 
 ## 5. Grün und Merge
 
-CI abwarten; rote Checks beheben, nie überspringen. Hat das Review keine offenen Befunde und ist die
-CI grün, mergt der Loop selbst (Squash) und hakt den Punkt in `BAULISTE.md` ab.
+CI abwarten; rote Checks beheben, nie überspringen. Hat das Review keine offenen Befunde und ist die CI grün, wird
+gemergt, wie `docs/mitwirken.md` unter „Wer mergt was“ es sagt.

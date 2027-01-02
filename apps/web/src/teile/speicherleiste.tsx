@@ -5,7 +5,7 @@ import { createEffect, createMemo, onCleanup, Show } from "solid-js";
 import { type Speicher, type Speicherzustand, werteVon } from "./speicher.ts";
 
 /*
- * The save state and the save bar of a form (DESIGN.md, "Speicherstand" and "Speicherleiste"):
+ * The save state and the save bar of a form (DESIGN.md, "Speicherstand"):
  * the bar sticks to the foot of the window while the form is longer, with the state on the left
  * ("Alle Änderungen gespeichert" and so on) and "Verwerfen" and "Speichern" on the right. The
  * state itself is in speicher.ts.

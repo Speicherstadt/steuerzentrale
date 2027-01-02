@@ -5,20 +5,6 @@
     "rootDir": "..",
     "types": ["bun"]
   },
-  // the test of agent and Zentrale together (apps/agent/test/zentrale.test.ts) reads both apps
-  "references": [
-    { "path": "../packages/protokoll" },
-    { "path": "../packages/manifest" },
-    { "path": "../apps/zentrale" },
-    { "path": "../apps/agent" }
-  ],
-  "include": [
-    "*.ts",
-    "pr-regeln/*.ts",
-    "../vitest.config.ts",
-    "../vitest.agent.config.ts",
-    "../vitest.solid-diagnostics.ts",
-    "../apps/agent/test/*.ts",
-    "../manifeste/beispiel/app/*.ts"
-  ]
+  "references": [{ "path": "../packages/planung" }],
+  "include": ["*.ts", "../vitest.config.ts", "../vitest.solid-diagnostics.ts"]
 }

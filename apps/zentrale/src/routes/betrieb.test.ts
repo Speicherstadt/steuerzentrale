@@ -1,17 +1,8 @@
 import { describe, expect, it } from "vitest";
-import {
-  alleSeiten,
-  auftragEinfuegen,
-  ereignisEinfuegen,
-  serverEinfuegen,
-} from "../testhilfen/betrieb.ts";
+import { alleSeiten, ereignisEinfuegen } from "../testhilfen/betrieb.ts";
 import { testServer } from "../testhilfen/server.ts";
 
-/*
- * BAULISTE.md Z-406: jobs, events and the audit log page by page, every row exactly once, also when
- * new rows come between two pages; the audit log for both roles (Z-1204); a manifest's text and
- * signature stay "[ausgelassen]".
- */
+/* Events and the audit log page by page, every row exactly once, also when new rows come between two pages */
 
 const mitInhaber = async () => {
   const server = testServer();
@@ -46,9 +37,9 @@ describe("GET /api/v1/ereignisse", () => {
   it("narrows by severity, kind and target", async () => {
     const { server, inhaber } = await mitInhaber();
     const b = inhaber.betreiberId;
-    ereignisEinfuegen(server.schreibDb, b, { zeitpunkt: 1, schwere: "warn", ziel: "server:s1" });
+    ereignisEinfuegen(server.schreibDb, b, { zeitpunkt: 1, schwere: "warn", ziel: "dienst:d1" });
     ereignisEinfuegen(server.schreibDb, b, { zeitpunkt: 2, schwere: "fehler", art: "stoerung" });
-    ereignisEinfuegen(server.schreibDb, b, { zeitpunkt: 3, schwere: "info", ziel: "server:s2" });
+    ereignisEinfuegen(server.schreibDb, b, { zeitpunkt: 3, schwere: "info", ziel: "dienst:d2" });
     const lesen = async (q: string) =>
       (
         (await inhaber.json(`/api/v1/ereignisse?${q}`)).daten as {
@@ -57,56 +48,13 @@ describe("GET /api/v1/ereignisse", () => {
       ).eintraege.map((e) => e.zeitpunkt);
     expect(await lesen("schwere=warn&schwere=fehler")).toEqual([2, 1]);
     expect(await lesen("art=stoerung")).toEqual([2]);
-    expect(await lesen("ziel=server:s2")).toEqual([3]);
+    expect(await lesen("ziel=dienst:d2")).toEqual([3]);
   });
 
   it("refuses a cursor it did not hand out and a size out of range", async () => {
     const { inhaber } = await mitInhaber();
     for (const q of ["weiter=kaputt", "anzahl=0", "anzahl=201", "anzahl=zwei"])
       expect((await inhaber.json(`/api/v1/ereignisse?${q}`)).status, q).toBe(400);
-  });
-});
-
-describe("GET /api/v1/auftraege", () => {
-  it("gives every job exactly once while new ones arrive, without manifest or signature", async () => {
-    const { server, inhaber } = await mitInhaber();
-    const b = inhaber.betreiberId;
-    serverEinfuegen(server.schreibDb, b, "s1", { name: "Gemeinsamer Server 1" });
-    for (const angelegtAm of [10, 20, 20, 30, 40, 50, 60])
-      auftragEinfuegen(server.schreibDb, b, "s1", { angelegtAm });
-    const vorher = (
-      (await inhaber.json("/api/v1/auftraege?anzahl=200")).daten as {
-        eintraege: Record<string, unknown>[];
-      }
-    ).eintraege;
-    expect(vorher.map((a) => a.angelegtAm)).toEqual([60, 50, 40, 30, 20, 20, 10]);
-    expect(vorher[0]).toMatchObject({ server: { serverId: "s1", name: "Gemeinsamer Server 1" } });
-    expect(JSON.stringify(vorher)).not.toMatch(/schema: 1|untrusted comment|argumente/);
-
-    const gelesen = await alleSeiten(inhaber, "/api/v1/auftraege", 2, () => {
-      auftragEinfuegen(server.schreibDb, b, "s1", { angelegtAm: 100 });
-      auftragEinfuegen(server.schreibDb, b, "s1", { angelegtAm: 15 });
-    });
-    const gelesenIds = ids(gelesen, "auftragId");
-    expect(new Set(gelesenIds).size).toBe(gelesenIds.length);
-    for (const a of vorher) expect(gelesenIds).toContain(a.auftragId);
-  });
-
-  it("narrows by state and server, and names a failed job's reason", async () => {
-    const { server, inhaber } = await mitInhaber();
-    const b = inhaber.betreiberId;
-    serverEinfuegen(server.schreibDb, b, "s1");
-    serverEinfuegen(server.schreibDb, b, "s2");
-    auftragEinfuegen(server.schreibDb, b, "s1", { angelegtAm: 1, zustand: "gescheitert" });
-    auftragEinfuegen(server.schreibDb, b, "s2", { angelegtAm: 2 });
-    const { daten } = await inhaber.json("/api/v1/auftraege?zustand=gescheitert");
-    expect((daten as { eintraege: unknown[] }).eintraege).toEqual([
-      expect.objectContaining({ zustand: "gescheitert", fehler: "kaputt" }),
-    ]);
-    const s2 = await inhaber.json("/api/v1/auftraege?serverId=s2");
-    expect((s2.daten as { eintraege: unknown[] }).eintraege).toEqual([
-      expect.objectContaining({ server: { serverId: "s2", name: "s2" }, fehler: null }),
-    ]);
   });
 });
 
@@ -130,17 +78,31 @@ describe("GET /api/v1/audit", () => {
     for (const nummer of vorher) expect(gelesen).toContain(nummer);
   });
 
-  it("shows a job's manifest and signature only as left out, and names the person", async () => {
+  it("shows a token's hash only as left out, and names person and server", async () => {
     const { server, inhaber } = await mitInhaber();
-    serverEinfuegen(server.schreibDb, inhaber.betreiberId, "s1");
-    auftragEinfuegen(server.schreibDb, inhaber.betreiberId, "s1", { angelegtAm: 5 });
-    const { daten } = await inhaber.json("/api/v1/audit?aktion=test.auftrag");
-    const [eintrag] = (daten as { eintraege: { inhalt: { zeile: Record<string, unknown> } }[] })
-      .eintraege;
-    expect(eintrag?.inhalt.zeile).toMatchObject({
-      manifest: "[ausgelassen]",
-      signatur: "[ausgelassen]",
-      aktion: "migrieren",
+    const { daten } = await inhaber.json("/api/v1/quellen", { body: { name: "Server 1" } });
+    const { id, token } = daten as { id: string; token: string };
+    const lesen = async (q: string) =>
+      (
+        (await inhaber.json(`/api/v1/audit?${q}`)).daten as {
+          eintraege: { akteur: unknown; ziel: string; inhalt: { zeile: { hash?: string } } }[];
+        }
+      ).eintraege;
+    const eintraege = await lesen("aktion=quelle.anlegen");
+    expect(eintraege.find((e) => e.ziel === `tokens:${id}`)?.inhalt.zeile.hash).toBe(
+      "[ausgelassen]",
+    );
+    await server.browser().json("/api/v1/meldung", {
+      headers: { authorization: `Bearer ${token}` },
+      body: {
+        schema: 1,
+        instanzen: [{ name: "A", adresse: "https://a.example.org", zustand: "laeuft" }],
+      },
+    });
+    expect((await lesen("aktion=dienst.abgleich"))[0]?.akteur).toEqual({
+      art: "quelle",
+      id,
+      name: "Server 1",
     });
     const erster = await inhaber.json(`/api/v1/audit?akteur=${inhaber.nutzerId}`);
     expect((erster.daten as { eintraege: { akteur: unknown }[] }).eintraege[0]?.akteur).toEqual({
@@ -150,12 +112,12 @@ describe("GET /api/v1/audit", () => {
     });
   });
 
-  it("is read by both roles: a member sees everything (Z-1204)", async () => {
+  it("is read by both roles: a member sees everything", async () => {
     const { server, inhaber } = await mitInhaber();
     const mitglied = await server.eingeladen(inhaber, "mitglied");
     expect((await inhaber.json("/api/v1/audit")).status).toBe(200);
     expect((await mitglied.json("/api/v1/audit")).status).toBe(200);
-    for (const pfad of ["/api/v1/uebersicht", "/api/v1/auftraege", "/api/v1/ereignisse"])
+    for (const pfad of ["/api/v1/uebersicht", "/api/v1/ereignisse"])
       expect((await mitglied.json(pfad)).status, pfad).toBe(200);
   });
 });

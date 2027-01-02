@@ -3,7 +3,7 @@ import { setLocale } from "@steuerzentrale/ui";
 import { createSignal, For, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Antwort } from "../anmeldung/api.ts";
-import type { Seite } from "../daten/betrieb.ts";
+import type { Seite } from "../daten/zentrale.ts";
 import { Seitenweise } from "./seitenweise.tsx";
 
 let dispose = () => {};
@@ -37,7 +37,7 @@ const laden = vi.fn(async (weiter?: string): Promise<Antwort<Seite<string>>> => 
 const knopf = (root: HTMLElement) =>
   [...root.querySelectorAll("button")].find((b) => b.textContent === "Mehr laden");
 
-// BAULISTE.md Z-406: a list the Zentrale hands out page by page, read on with "Mehr laden"
+// A list the Zentrale hands out page by page, read on with "Mehr laden"
 describe("Seitenweise", () => {
   it("reads page after page with the cursor of the last, until there is none", async () => {
     const root = document.createElement("div");

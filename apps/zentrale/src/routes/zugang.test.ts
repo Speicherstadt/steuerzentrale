@@ -4,17 +4,17 @@ import { type TestServer, testServer } from "../testhilfen/server.ts";
 import { AUTH_PFADE, ROUTEN, type RoutenName } from "./zugang.ts";
 
 /*
- * BAULISTE.md Z-104: every route checks its roles. The cases come from ROUTEN, the one list of all
+ * Every route checks its roles. The cases come from ROUTEN, the one list of all
  * routes: a route registered without an entry fails the first test, an entry fails in every role
  * whose answer does not match the list. Path parameters are filled with ids that exist nowhere, so
  * no request changes anything that another one needs.
  */
 const NAMEN = Object.keys(ROUTEN) as RoutenName[];
 const MIT_RECHT = NAMEN.filter((name) => ROUTEN[name].art === "recht");
-/** The roles that reach a route; for a public one or the setup: every role; an agent's: none */
+/** The roles that reach a route; for a public one or the setup: every role; a server's report: none */
 const rollenFuer = (name: RoutenName): readonly Rolle[] => {
   const zugang = ROUTEN[name];
-  if (zugang.art === "agent") return [];
+  if (zugang.art === "quelle") return [];
   return zugang.art === "recht" ? ROLLEN.filter((rolle) => darf(rolle, zugang.recht)) : ROLLEN;
 };
 const ABGEWIESEN = [
@@ -79,32 +79,15 @@ describe.each(MIT_RECHT)("%s", (name) => {
   });
 });
 
-/*
- * BAULISTE.md Z-1204: a member changes nothing but restarts an installation and takes its log
- * excerpt. Every route that writes answers it 403, whatever rollen.ts says; the dialog's placement
- * preview is a POST that only reads.
- */
-const MITGLIED_DARF = [
-  "POST /api/v1/installationen/:installationId/neustart",
-  "POST /api/v1/installationen/:installationId/log-auszug",
-  "POST /api/v1/installationen/platzierung",
-];
-
 describe("a member", () => {
-  it.each(
-    NAMEN.filter(
-      (name) =>
-        ROUTEN[name].art === "recht" && !name.startsWith("GET ") && !MITGLIED_DARF.includes(name),
-    ),
-  )("is refused %s", async (name) => {
-    const { pfad, init } = anfrage(name);
-    const { status, daten } = await personen.mitglied.json(pfad, init);
-    expect({ status, daten }).toEqual({ status: 403, daten: { fehler: "keine_berechtigung" } });
-  });
-
-  it.each(MITGLIED_DARF)("reaches %s", (name) => {
-    expect(rollenFuer(name as RoutenName)).toContain("mitglied");
-  });
+  it.each(NAMEN.filter((name) => ROUTEN[name].art === "recht" && !name.startsWith("GET ")))(
+    "is refused %s",
+    async (name) => {
+      const { pfad, init } = anfrage(name);
+      const { status, daten } = await personen.mitglied.json(pfad, init);
+      expect({ status, daten }).toEqual({ status: 403, daten: { fehler: "keine_berechtigung" } });
+    },
+  );
 
   it("reads every GET route but the open invitations", () => {
     for (const name of NAMEN.filter((n) => ROUTEN[n].art === "recht" && n.startsWith("GET ")))
@@ -113,7 +96,7 @@ describe("a member", () => {
 });
 
 /*
- * docs/sicherheit.md B-28: a page of another origin in the member's browser, e.g. an app under the
+ * docs/sicherheit.md: a page of another origin in the member's browser, e.g. an app under the
  * same domain, sends the session cookie along (SameSite=Lax only stops other sites) and can POST
  * text/plain without a preflight; a write needs the interface's own Origin
  */
@@ -134,6 +117,70 @@ describe("a write from a page of another origin", () => {
       });
     }
   });
+
+  it("attack: refuses Sec-Fetch-Site same-site/cross-site and foreign Referer without Origin", async () => {
+    const { pfad, init } = anfrage("POST /api/v1/dienste");
+    for (const headers of [
+      { "sec-fetch-site": "same-site" },
+      { "sec-fetch-site": "cross-site" },
+      { origin: "", referer: "https://app.kunde.example/form" },
+    ]) {
+      const { status, daten } = await personen.inhaber.json(pfad, { ...init, headers });
+      expect({ headers, status, daten }).toEqual({
+        headers,
+        status: 403,
+        daten: { fehler: "fremder_ursprung" },
+      });
+    }
+  });
+});
+
+/** A valid body of each write that takes one; the others take none */
+const DIENST = { name: "Wiki", adresse: "https://wiki.example.org", pfad: "/" };
+const GUELTIG: Partial<Record<RoutenName, object>> = {
+  "PATCH /api/v1/mitglieder/:nutzerId": { rolle: "mitglied" },
+  "POST /api/v1/einladungen": { rolle: "mitglied" },
+  "POST /api/v1/dienste": DIENST,
+  "PUT /api/v1/dienste/:dienstId": DIENST,
+  "POST /api/v1/quellen": { name: "Server 1" },
+  "PUT /api/v1/benachrichtigungen": { smtp: null, ruhezeit: null },
+  "POST /api/v1/benachrichtigungen/empfaenger": {
+    art: "mail",
+    adresse: "a@example.org",
+    abSchwere: "warn",
+  },
+};
+
+describe("the input of a write", () => {
+  it.each(SCHREIBEND)("%s is refused for one field it does not know", async (name) => {
+    const { pfad, init } = anfrage(name);
+    const body = GUELTIG[name] ?? {};
+    const gueltig = await personen.inhaber.json(pfad, { ...init, body });
+    expect(gueltig.status).not.toBe(400);
+    const { status, daten } = await personen.inhaber.json(pfad, {
+      ...init,
+      body: { ...body, gibt_es_nicht: true },
+    });
+    expect({ status, daten }).toEqual({ status: 400, daten: { fehler: "ungueltig" } });
+  });
+
+  it("is checked without a session too: valid but for one field it does not know", async () => {
+    const einladung = await personen.inhaber.json("/api/v1/einladungen", {
+      body: { rolle: "mitglied" },
+    });
+    const token = (einladung.daten as { link: string }).link.split("#")[1];
+    const konto = { name: "Nora Neu", email: "nora@betreiber.test" };
+    const status = async (pfad: string, body: object) =>
+      (await server.browser().json(pfad, { body })).status;
+    const fremd = { gibt_es_nicht: true };
+    const ansehen = "/api/v1/einladung/ansehen";
+    expect(await status(ansehen, { token })).toBe(200);
+    expect(await status(ansehen, { token, ...fremd })).toBe(404);
+    expect(await status("/api/v1/einladung/annehmen", { ...konto, token, ...fremd })).toBe(400);
+    const inhaber = { ...konto, code: "falsch", betreiber: "Zweiter" };
+    expect(await status("/api/v1/erster-inhaber", inhaber)).toBe(409);
+    expect(await status("/api/v1/erster-inhaber", { ...inhaber, ...fremd })).toBe(400);
+  });
 });
 
 describe("the public routes", () => {
@@ -143,30 +190,31 @@ describe("the public routes", () => {
       const { pfad, init } = anfrage(name);
       const antwort = await server.browser().anfrage(pfad, init);
       expect(antwort.status).not.toBe(401);
-      // Hono's own 404 is plain text; a route answers JSON (an unknown token: 404 too) or, for
-      // install.sh and the agent's files, what it serves
-      expect(antwort.headers.get("content-type")).toMatch(
-        /^(application\/json|text\/x-shellscript|application\/octet-stream|text\/plain; charset=utf-8)/,
-      );
-      if (antwort.headers.get("content-type")?.startsWith("text/plain"))
-        expect(await antwort.text()).not.toBe("404 Not Found");
+      // Hono's own 404 is plain text; a route answers JSON (an unknown token: 404 too)
+      expect(antwort.headers.get("content-type")).toMatch(/^application\/json/);
     },
   );
 });
 
-describe("the agents' routes", () => {
-  it.each(NAMEN.filter((name) => ROUTEN[name].art === "agent"))(
-    "%s refuses a request without a certificate, also a signed-in person's",
-    async (name) => {
+describe("a server's report", () => {
+  it("is refused without a token, with a wrong one, and with a person's session", async () => {
+    const { pfad, init } = anfrage("POST /api/v1/meldung");
+    const abgelehnt = { status: 401, daten: { fehler: "kein_token" } };
+    expect(await server.browser().json(pfad, init)).toEqual(abgelehnt);
+    const falsch = { ...init, headers: { authorization: `Bearer ${"x".repeat(43)}` } };
+    expect(await server.browser().json(pfad, falsch)).toEqual(abgelehnt);
+    for (const rolle of ROLLEN)
+      expect(await personen[rolle].json(pfad, init), rolle).toEqual(abgelehnt);
+  });
+
+  it("is all its token opens", async () => {
+    const { daten } = await personen.inhaber.json("/api/v1/quellen", { body: { name: "S" } });
+    const headers = { authorization: `Bearer ${(daten as { token: string }).token}` };
+    for (const name of MIT_RECHT) {
       const { pfad, init } = anfrage(name);
-      expect(await server.browser().json(pfad, init)).toEqual({
-        status: 401,
-        daten: { fehler: "kein_zertifikat" },
-      });
-      for (const rolle of ROLLEN)
-        expect((await personen[rolle].json(pfad, init)).status, rolle).toBe(401);
-    },
-  );
+      expect((await server.browser().json(pfad, { ...init, headers })).status, name).toBe(401);
+    }
+  });
 });
 
 describe("Better Auth's paths", () => {
@@ -194,19 +242,30 @@ describe("Better Auth's paths", () => {
 });
 
 /*
- * BAULISTE.md stage 2, phase 9: what was removed stays removed. Each path answers 404 to a member
+ * What was removed stays removed. Each path answers 404 to a member
  * with a session, in every role, and is in no entry of ROUTEN.
  */
 const ENTFERNT: [string, string][] = [
-  // Z-1201: the services per customer and month (Z-804), also as CSV
+  // The services per customer and month, also as CSV
   ["GET", "/api/v1/leistungen"],
   ["GET", "/api/v1/leistungen?monat=2026-11&format=csv"],
-  // Z-1203: the support accesses (Z-802)
+  // The support accesses
   ["GET", "/api/v1/support-zugaenge"],
   ["POST", "/api/v1/support-zugaenge"],
   ["POST", "/api/v1/support-zugaenge/gibt-es-nicht/beenden"],
-  // Z-1206: the Betriebsart (Z-805)
+  // The Betriebsart
   ["PUT", "/api/v1/betriebsart"],
+  // the agents and everything the Zentrale did to servers
+  ["POST", "/api/v1/agent/beitreten"],
+  ["GET", "/api/v1/agent/verbindung"],
+  ["GET", "/install.sh"],
+  ["GET", "/api/v1/server"],
+  ["POST", "/api/v1/server"],
+  ["GET", "/api/v1/kunden"],
+  ["GET", "/api/v1/installationen"],
+  ["POST", "/api/v1/installationen"],
+  ["GET", "/api/v1/manifeste"],
+  ["GET", "/api/v1/auftraege"],
 ];
 
 describe("removed routes", () => {

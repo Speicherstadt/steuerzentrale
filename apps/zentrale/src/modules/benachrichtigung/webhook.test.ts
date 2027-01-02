@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { pforteTls } from "../../testhilfen/tls.ts";
+import { testTls } from "../../testhilfen/tls.ts";
 import { webhookEmpfaenger } from "../../testhilfen/webhook.ts";
-import { istOeffentlicheAdresse } from "../dns/plan.ts";
+import { istOeffentlicheAdresse } from "../aussen/oeffentlich.ts";
 import { type WebhookDeps, webhookSenden } from "./webhook.ts";
 
 /*
- * BAULISTE.md Z-703: a webhook goes out signed, the test receiver checks the signature and notices
+ * A webhook goes out signed, the test receiver checks the signature and notices
  * a forged one; only public addresses are reached in production, and the request goes to the
  * address that was checked, with the host as Host header and TLS name.
  */
@@ -66,7 +66,7 @@ describe("webhookSenden", () => {
 
   it("goes to the checked address with the host as Host header and TLS name", async () => {
     // the handshake checks the certificate against the real clock, not against T
-    const tls = await pforteTls();
+    const tls = await testTls();
     const e = empfaenger({ tls: { cert: tls.zertifikat, key: tls.schluessel } });
     const aufgeloest: string[] = [];
     const deps = {

@@ -1,127 +1,179 @@
-import { gesternAbend } from "@steuerzentrale/planung";
-import { Icon, m } from "@steuerzentrale/ui";
-import { CircleAlert, CircleCheck } from "@steuerzentrale/ui/icons";
+import { Button, Icon, m } from "@steuerzentrale/ui";
+import {
+  CircleAlert,
+  CircleCheck,
+  CircleHelp,
+  type IconNode,
+  Plus,
+  TriangleAlert,
+} from "@steuerzentrale/ui/icons";
 import { createFileRoute } from "@tanstack/solid-router";
-import { createMemo, Loading, refresh, Show } from "solid-js";
-import { alsNaechstes } from "../daten/als-naechstes.ts";
-import { appsQuelle } from "../daten/apps.ts";
-import { betriebQuelle } from "../daten/betrieb.ts";
-import { type AppsListe, appsListeLaden } from "../daten/installationen-laden.ts";
-import { bestand } from "../daten/quelle.ts";
-import { vonSelbst } from "../daten/von-selbst.ts";
-import { ohneManifest, type ZuTun, zuTun } from "../daten/zu-tun.ts";
-import { uhrzeit } from "../format/zeit.ts";
+import { createMemo, createSignal, For, Loading, onSettled, refresh, Show } from "solid-js";
+import { befundeGeordnet, type Lage, lage } from "../daten/dienste.ts";
+import { type OffenerBefund, type Uebersicht, zentrale } from "../daten/zentrale.ts";
+import { uhrzeit, zeitpunkt } from "../format/zeit.ts";
 import { Fehler, fehlerText } from "../seiten/anmeldung-teile.tsx";
-import { BackupZahl, InstallationenZahl, ServerZahl, UpdateZahl } from "../seiten/kennzahlen.tsx";
-import { AlsNaechstes, VonSelbst } from "../seiten/uebersicht-rechts.tsx";
-import { ZuTunKarte } from "../seiten/zu-tun.tsx";
+import { DienstDialog } from "../seiten/dienst-dialoge.tsx";
+import { DiensteTabelle } from "../seiten/dienste.tsx";
+import { inhaberRecht } from "../seiten/recht.tsx";
+import { ServerTabelle } from "../seiten/server.tsx";
+import { Karte } from "../teile/karte.tsx";
+import { SchwereSymbol } from "../teile/listen.tsx";
+import { ZuDienst, ZuServern } from "../teile/verweise.tsx";
 
 /**
- * The overview (docs/plan.md, "Übersicht (Oberfläche 2026-11)"): it answers one question, "Brauche
- * ich gerade etwas zu tun?". The verdict as its heading, four tiles, "Zu tun" from GET
- * /api/v1/uebersicht with each row's actions, and beside it "Als Nächstes" and "Von selbst
- * erledigt", computed from what the API returns for the apps, servers, backups and updates. Events
- * and jobs are in the Protokoll.
+ * The overview (docs/uebersicht.md) answers one question: does anything need me? What does, then
+ * every service and every server that reports. It reads itself anew every minute.
  */
 
-const LEER: AppsListe = { installationen: [], server: [], backups: [], angebote: [] };
+const AUFFRISCHEN_MS = 60_000;
 
-const Urteil = (props: { n: number; jetzt: number }) => (
-  <div class="flex items-start gap-4">
-    <Show
-      when={props.n > 0}
-      fallback={<Icon icon={CircleCheck} size={34} class="mt-0.5 shrink-0 text-ok" />}
-    >
-      <Icon icon={CircleAlert} size={34} class="mt-0.5 shrink-0 text-destructive" />
-    </Show>
-    <div class="grid gap-1">
-      <h2 class="text-2xl font-semibold tracking-tight lg:text-[1.75rem]">
-        {props.n === 0
-          ? m.uebersicht_urteil_nichts()
-          : props.n === 1
-            ? m.uebersicht_urteil_eins()
-            : m.uebersicht_urteil({ n: props.n })}
-      </h2>
-      <p class="text-muted-foreground">
-        {props.n === 0
-          ? m.uebersicht_stand({ zeit: uhrzeit(props.jetzt) })
-          : m.uebersicht_stand_rest({ zeit: uhrzeit(props.jetzt) })}
-      </p>
-    </div>
-  </div>
-);
+const URTEIL: Record<Lage["art"], { icon: IconNode; farbe: string }> = {
+  befunde: { icon: TriangleAlert, farbe: "text-warn" },
+  gestoert: { icon: CircleAlert, farbe: "text-destructive" },
+  ungeprueft: { icon: CircleHelp, farbe: "text-muted-foreground" },
+  leer: { icon: CircleHelp, farbe: "text-muted-foreground" },
+  gut: { icon: CircleCheck, farbe: "text-ok" },
+};
 
-const Inhalt = (props: {
-  daten: AppsListe;
-  zuTun: ZuTun;
-  neu: ReturnType<typeof ohneManifest>;
-  aktualisieren: () => void;
-}) => {
-  const jetzt = () => bestand().jetzt;
-  const seit = () => gesternAbend(jetzt());
+const urteilText = (l: Lage): string => {
+  if (l.art === "gut") return m.uebersicht_urteil_nichts();
+  if (l.art === "leer") return m.urteil_leer();
+  if (l.art === "gestoert")
+    return l.n === 1 ? m.urteil_gestoert_eins() : m.urteil_gestoert({ n: l.n });
+  if (l.art === "ungeprueft")
+    return l.n === 1 ? m.urteil_ungeprueft_eins() : m.urteil_ungeprueft({ n: l.n });
+  return l.n === 1 ? m.uebersicht_urteil_eins() : m.uebersicht_urteil({ n: l.n });
+};
+
+const Urteil = (props: { u: Uebersicht; gelesenAm: number }) => {
+  const l = () => lage(props.u);
+  const zeichen = () => {
+    const jetzt = l();
+    return URTEIL[jetzt.art === "befunde" && jetzt.fehler ? "gestoert" : jetzt.art];
+  };
   return (
-    <>
-      <Urteil n={props.zuTun.zeilen.length} jetzt={jetzt()} />
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <ServerZahl server={props.daten.server} />
-        <InstallationenZahl installationen={props.daten.installationen} />
-        <UpdateZahl angebote={props.daten.angebote} />
-        <BackupZahl backups={props.daten.backups} seit={seit()} />
+    <div class="flex items-start gap-4">
+      <Icon icon={zeichen().icon} size={34} class={`mt-0.5 shrink-0 ${zeichen().farbe}`} />
+      <div class="grid gap-1">
+        <h2 class="text-2xl font-semibold tracking-tight lg:text-[1.75rem]">{urteilText(l())}</h2>
+        <p class="text-muted-foreground">
+          {m.uebersicht_stand({ zeit: uhrzeit(props.gelesenAm) })}
+        </p>
       </div>
-      <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <ZuTunKarte
-          zuTun={props.zuTun}
-          neu={props.neu}
-          aktualisieren={() => props.aktualisieren()}
-        />
-        <div class="grid min-w-0 gap-4">
-          <AlsNaechstes
-            termine={alsNaechstes({ ...props.daten, apps: bestand().apps }, jetzt())}
-            jetzt={jetzt()}
-          />
-          <VonSelbst erledigt={vonSelbst(props.daten, seit())} />
-        </div>
-      </div>
-    </>
+    </div>
   );
 };
 
-const Uebersicht = () => {
-  const eintraege = createMemo(() => betriebQuelle().uebersicht());
-  const daten = createMemo(() => appsListeLaden());
-  const katalog = createMemo(() => appsQuelle().liste());
-  const fehler = () =>
-    [eintraege(), daten()].map((a) => (a.ok ? "" : fehlerText(a))).find(Boolean) ?? "";
-  const liste = () => {
-    const d = daten();
-    return d.ok ? d.daten : LEER;
+const Befund = (props: { b: OffenerBefund }) => {
+  const id = () => props.b.ziel.slice(props.b.ziel.indexOf(":") + 1);
+  return (
+    <li class="flex min-w-0 items-start gap-3 py-3">
+      <SchwereSymbol schwere={props.b.schwere} />
+      <p class="min-w-0 flex-1 pt-1 font-medium break-words">
+        <Show
+          when={props.b.ziel.startsWith("dienst:")}
+          fallback={<ZuServern>{props.b.text}</ZuServern>}
+        >
+          <ZuDienst id={id()}>{props.b.text}</ZuDienst>
+        </Show>
+      </p>
+      <span class="shrink-0 pt-1.5 text-xs tabular-nums text-muted-foreground">
+        {m.uebersicht_seit({ zeit: zeitpunkt(props.b.seit, zentrale().jetzt()) })}
+      </span>
+    </li>
+  );
+};
+
+const Befunde = (props: { befunde: OffenerBefund[] }) => (
+  <Show when={props.befunde.length > 0}>
+    <Karte>
+      <ul class="divide-y px-5 py-2">
+        <For each={befundeGeordnet(props.befunde)} keyed={(b) => `${b.ziel} ${b.art} ${b.merkmal}`}>
+          {(b) => <Befund b={b()} />}
+        </For>
+      </ul>
+    </Karte>
+  </Show>
+);
+
+/** The servers come with the data, after the router looked for the anchor of a link to them */
+const zumAnker = (el: HTMLElement) => {
+  if (location.hash.endsWith("#server")) queueMicrotask(() => el.scrollIntoView());
+};
+
+const Inhalt = (props: { u: Uebersicht; gelesenAm: number; darf: boolean; neu: () => void }) => (
+  <>
+    <Urteil u={props.u} gelesenAm={props.gelesenAm} />
+    <Befunde befunde={props.u.befunde} />
+    <section class="grid gap-3">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <h2 class="text-base font-semibold">{m.dienste_titel()}</h2>
+        <Show when={props.darf}>
+          <Button onClick={() => props.neu()}>
+            <Icon icon={Plus} size={14} />
+            {m.dienst_anlegen_titel()}
+          </Button>
+        </Show>
+      </div>
+      <DiensteTabelle u={props.u} />
+    </section>
+    <Show when={props.u.quellen.length > 0}>
+      <section id="server" class="grid scroll-mt-20 gap-3" ref={zumAnker}>
+        <h2 class="text-base font-semibold">{m.nav_server()}</h2>
+        <ServerTabelle quellen={props.u.quellen} />
+      </section>
+    </Show>
+  </>
+);
+
+const Seite = () => {
+  const antwort = createMemo(async () => {
+    const a = await zentrale().uebersicht();
+    return { ...a, gelesenAm: zentrale().jetzt() };
+  });
+  const darf = inhaberRecht();
+  const [neu, setNeu] = createSignal(false);
+  onSettled(() => {
+    const takt = setInterval(() => {
+      if (!document.hidden) refresh(antwort);
+    }, AUFFRISCHEN_MS);
+    return () => clearInterval(takt);
+  });
+  const daten = () => {
+    const a = antwort();
+    return a.ok ? a : undefined;
   };
-  const zeilen = () => {
-    const e = eintraege();
-    return zuTun(e.ok ? e.daten : []);
-  };
-  // a refused catalog only leaves out the line about new tags
-  const neu = () => {
-    const k = katalog();
-    return ohneManifest(k.ok ? k.daten : []);
+  const fehler = () => {
+    const a = antwort();
+    return a.ok ? "" : fehlerText(a);
   };
   return (
     <div class="grid gap-6">
       <h1 class="sr-only">{m.nav_uebersicht()}</h1>
       <Loading fallback={<p class="text-muted-foreground">{m.uebersicht_laden()}</p>}>
         <Fehler text={fehler()} />
-        <Inhalt
-          daten={liste()}
-          zuTun={zeilen()}
-          neu={neu()}
-          aktualisieren={() => {
-            refresh(eintraege);
-            refresh(daten);
-          }}
-        />
+        <Show when={daten()}>
+          {(a) => (
+            <Inhalt
+              u={a().daten}
+              gelesenAm={a().gelesenAm}
+              darf={darf()}
+              neu={() => setNeu(true)}
+            />
+          )}
+        </Show>
       </Loading>
+      <DienstDialog
+        open={neu()}
+        onClose={() => setNeu(false)}
+        gespeichert={() => {
+          setNeu(false);
+          refresh(antwort);
+        }}
+      />
     </div>
   );
 };
 
-export const Route = createFileRoute("/")({ component: Uebersicht });
+export const Route = createFileRoute("/")({ component: Seite });

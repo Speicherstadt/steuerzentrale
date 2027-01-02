@@ -1,30 +1,25 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { IMAGE, PODMAN_4_9_SCHLUESSEL, unitLesen } from "@steuerzentrale/manifest";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   ARCHITEKTUREN,
   BASIS_IMAGE,
+  IMAGE,
   kontextAnlegen,
   ZENTRALE_DATEN,
   zentraleUnit,
 } from "./release-kandidat.ts";
 
-/*
- * BAULISTE.md Z-1004: the release candidate's image context and the Quadlet unit of the Zentrale.
- * That the image builds for amd64 and arm64 and the unit runs under Podman 4.9 proves CI's job
- * `release-kandidat` in an Incus VM.
- */
+/* The image context and the Quadlet unit; that both run, CI's job `image` proves */
 
 const IMAGE_REF = `ghcr.io/speicherstadt/steuerzentrale@sha256:${"a".repeat(64)}`;
 
 describe("the Quadlet unit of the Zentrale", () => {
   const unit = zentraleUnit(IMAGE_REF);
-  const abschnitte = unitLesen(unit);
-  const container = abschnitte.find((a) => a.name === "Container")?.zeilen ?? [];
+  const zeilen = unit.split("\n").filter((z) => z.includes("=") && !z.startsWith("#"));
   const werte = (schluessel: string) =>
-    container.filter(([k]) => k === schluessel).map(([, w]) => w);
+    zeilen.filter((z) => z.startsWith(`${schluessel}=`)).map((z) => z.slice(schluessel.length + 1));
 
   it("names the image by digest only", () => {
     expect(werte("Image")).toEqual([IMAGE_REF]);
@@ -32,8 +27,7 @@ describe("the Quadlet unit of the Zentrale", () => {
     expect(IMAGE.test(BASIS_IMAGE)).toBe(true);
   });
 
-  it("uses only keys Podman 4.9 knows, and never AutoUpdate", () => {
-    for (const [k] of container) expect(PODMAN_4_9_SCHLUESSEL.Container).toContain(k);
+  it("is never updated by itself", () => {
     expect(werte("AutoUpdate")).toEqual([]);
   });
 
@@ -44,27 +38,20 @@ describe("the Quadlet unit of the Zentrale", () => {
     expect(unit).not.toMatch(/STEUERZENTRALE_SECRET_KEY=/);
   });
 
-  it("runs in the host's network, so the Pforte reaches it and it sees loopback as loopback", () => {
+  it("runs in the host's network, so the proxy reaches it and it sees loopback as loopback", () => {
     expect(werte("Network")).toEqual(["host"]);
     expect(werte("NoNewPrivileges")).toEqual(["true"]);
     expect(werte("PublishPort")).toEqual([]);
   });
 
-  it("keeps its data in a volume and reads the agent files read-only", () => {
-    expect(werte("Volume")).toEqual([
-      `steuerzentrale-daten:${ZENTRALE_DATEN}`,
-      "%h/agent-dateien:/agent-dateien:ro",
-    ]);
-    expect(werte("Environment")).toContain("STEUERZENTRALE_AGENT_DATEIEN=/agent-dateien");
+  it("keeps its data in a volume and its settings in a file", () => {
+    expect(werte("Volume")).toEqual([`steuerzentrale-daten:${ZENTRALE_DATEN}`]);
     expect(werte("EnvironmentFile")).toEqual(["%h/steuerzentrale.env"]);
   });
 
   it("starts at boot and again after a crash", () => {
-    const service = abschnitte.find((a) => a.name === "Service")?.zeilen ?? [];
-    expect(service).toContainEqual(["Restart", "always"]);
-    expect(abschnitte.find((a) => a.name === "Install")?.zeilen).toEqual([
-      ["WantedBy", "default.target"],
-    ]);
+    expect(werte("Restart")).toEqual(["always"]);
+    expect(werte("WantedBy")).toEqual(["default.target"]);
   });
 });
 

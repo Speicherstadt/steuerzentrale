@@ -3,7 +3,7 @@ import type { Db } from "../../db/oeffnen.ts";
 import { empfaenger, ereignisse, zustellungen } from "../../db/schema.ts";
 
 /*
- * The operator's newest deliveries for the settings' tab (BAULISTE.md Z-703): what was told to
+ * The operator's newest deliveries for the settings' tab: what was told to
  * whom, how often it was tried and why the last attempt failed; the recipient as the API shows it
  * (address or a webhook's origin), never its URL or key.
  */

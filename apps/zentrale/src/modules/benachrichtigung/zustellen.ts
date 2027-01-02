@@ -12,7 +12,7 @@ import type { Gesendet, Mail, SmtpZugang } from "./smtp.ts";
 import type { WebhookZiel } from "./webhook.ts";
 
 /*
- * The delivery of the outbox (BAULISTE.md Z-703; docs/plan.md, "Benachrichtigungen"): every due
+ * The delivery of the outbox (docs/benachrichtigungen.md): every due
  * delivery of every operator is sent, a fault at once, anything else after the operator's quiet
  * hours; a failure waits 1, 2, 4 … minutes, at most an hour, and after 10 attempts the delivery is
  * given up. Each result goes through `schreiben`, so the audit log shows when an operator was told.
@@ -84,7 +84,9 @@ const ergebnisSchreiben = (
   jetzt: number,
   endgueltig = false,
 ) => {
-  const versuche = z.versuche + 1;
+  // without a mail server the mail waits for one: tried every hour, never given up
+  const ohneServer = !g.ok && g.fehler === "no mail server set";
+  const versuche = ohneServer ? Math.min(z.versuche + 1, 7) : z.versuche + 1;
   const werte = g.ok
     ? { zustand: "zugestellt" as const, versuche, fehler: null, erledigtAm: jetzt }
     : endgueltig || versuche >= MAX_VERSUCHE
@@ -125,7 +127,9 @@ export const zustellungenSenden = async (deps: ZustellDeps): Promise<Gesendete> 
     .from(zustellungen)
     .where(and(eq(zustellungen.zustand, "wartet"), lte(zustellungen.faelligAm, jetzt)))
     .orderBy(asc(zustellungen.faelligAm), asc(zustellungen.angelegtAm))
-    .all();
+    .all()
+    // faults first: a flood of notes must not hold one back
+    .sort((a, b) => Number(b.schwere === "fehler") - Number(a.schwere === "fehler"));
   for (const z of faellig) {
     if (zustellbarAb(ruhezeitVon(deps.db, z.betreiberId), z.schwere, jetzt) > jetzt) {
       ergebnis.gehalten += 1;

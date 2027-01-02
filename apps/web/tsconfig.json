@@ -9,13 +9,13 @@
   "include": ["src", "vite.config.ts"],
   "references": [
     {
-      "path": "../../packages/manifest"
-    },
-    {
       "path": "../../packages/planung"
     },
     {
       "path": "../../packages/ui"
+    },
+    {
+      "path": "../zentrale"
     }
   ]
 }

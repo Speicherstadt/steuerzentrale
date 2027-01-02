@@ -31,6 +31,7 @@ export const Fehler = (props: { text: string }) => (
 
 const TEXTE: Record<string, () => string> = {
   netz: m.fehler_netz,
+  nicht_angemeldet: m.fehler_nicht_angemeldet,
   ungueltig: m.fehler_ungueltig,
   passkey_nicht_unterstuetzt: m.fehler_passkey_nicht_unterstuetzt,
   passkey_abgebrochen: m.fehler_passkey_abgebrochen,

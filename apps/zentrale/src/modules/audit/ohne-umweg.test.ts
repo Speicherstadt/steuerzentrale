@@ -5,7 +5,7 @@ import * as authSchema from "../../db/auth-schema.ts";
 import * as schema from "../../db/schema.ts";
 
 /**
- * No code writes past the audit log (Z-102). The only files that may write: the audit writer, the
+ * No code writes past the audit log. The only files that may write: the audit writer, the
  * appending of measurements (heartbeats), the migrations and the key's check value on their own bookkeeping tables and the opening of the database. Every other source of
  * apps/zentrale is scanned for the ways to write. Modelled on Speicherstadt/soll,
  * apps/server/src/modules/audit/ohne-umweg.test.ts.
@@ -15,15 +15,15 @@ const ERLAUBT = new Set([
   "modules/audit/schreiben.ts",
   "db/migrieren.ts",
   "db/oeffnen.ts",
-  // the key's check value and Better Auth's secret, bookkeeping like the migrations' (Z-103, Z-104)
+  // the key's check value and Better Auth's secret, bookkeeping like the migrations'
   "db/schluessel.ts",
   // Better Auth writes its own tables (accounts, sessions, organizations, members, passkeys, TOTP)
-  // on the writable connection, outside the audit log by design (docs/plan.md, "Mandanten"); what
-  // the Zentrale keeps of them (operator, membership, role) goes through `schreiben` (Z-104), as in
+  // on the writable connection, outside the audit log by design (docs/entwicklung.md); what
+  // the Zentrale keeps of them (operator, membership, role) goes through `schreiben`, as in
   // Speicherstadt/soll, apps/server/src/modules/audit/ohne-umweg.test.ts
   "auth/auth.ts",
   // heartbeats are measurements, not actions: appended without an audit entry each, deleted only
-  // through `schreiben` by the retention (docs/plan.md, "Audit-Log"; Z-303)
+  // through `schreiben` by the retention (docs/entwicklung.md)
   "modules/audit/messwerte.ts",
 ]);
 const TABELLEN = [...Object.keys(schema), ...Object.keys(authSchema)].join("|");

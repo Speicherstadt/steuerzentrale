@@ -2,11 +2,11 @@ import type { JSX } from "@solidjs/web";
 import { Button, m } from "@steuerzentrale/ui";
 import { createMemo, createSignal, Loading, Show } from "solid-js";
 import type { Antwort } from "../anmeldung/api.ts";
-import type { Seite } from "../daten/betrieb.ts";
+import type { Seite } from "../daten/zentrale.ts";
 import { Fehler, fehlerText } from "../seiten/anmeldung-teile.tsx";
 
 /**
- * A list the Zentrale hands out page by page (BAULISTE.md Z-406): the first page under `Loading`,
+ * A list the Zentrale hands out page by page: the first page under `Loading`,
  * then "Mehr laden" asks for the next with the cursor of the last one read, until there is none.
  * `zeigen` renders the entries read so far and is called once with their accessor.
  */
@@ -61,7 +61,7 @@ export const Seitenweise = <T,>(props: {
   return (
     <Loading fallback={<p class="text-muted-foreground">{props.ladenText}</p>}>
       <Fehler text={fehler()} />
-      {props.zeigen(eintraege)}
+      <Show when={erste().ok}>{props.zeigen(eintraege)}</Show>
       <Show when={weiter()}>
         <div>
           <Button variant="outline" size="sm" onClick={() => void mehr()} disabled={laedt()}>

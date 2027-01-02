@@ -3,7 +3,7 @@ import { authenticator } from "../testhilfen/authenticator.ts";
 import { PASSWORT, TEST_URL, testServer } from "../testhilfen/server.ts";
 import { totpCode } from "../testhilfen/totp.ts";
 
-// BAULISTE.md Z-104: sign-in with a passkey, and with password and TOTP, on the API
+// Sign-in with a passkey, and with password and TOTP, on the API
 describe("sign-in with a passkey", () => {
   it("is enough for an account without a password", async () => {
     const server = testServer();
@@ -142,12 +142,12 @@ describe("the sign-in's rate limit", () => {
     expect(an.status).toBe(200);
   });
 
-  it("believes the Pforte's X-Forwarded-For on the loopback address", async () => {
+  it("believes the reverse proxy's X-Forwarded-For on the loopback address", async () => {
     const server = testServer();
-    const pforte = server.browser("127.0.0.1");
+    const proxy = server.browser("127.0.0.1");
     const status = async (client: string) =>
       (
-        await pforte.anfrage("/api/auth/sign-in/email", {
+        await proxy.anfrage("/api/auth/sign-in/email", {
           body: { email: "a@b.test", password: "falsch-falsch-falsch" },
           headers: { "x-forwarded-for": client },
         })
