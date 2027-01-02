@@ -62,8 +62,8 @@ Alle Werte sind CSS-Variablen in hell und dunkel (`packages/ui/src/styles.css`).
 | neutral | `--muted-foreground` | je nach Sache | unbekannt, gesperrt, Meta |
 
 - Farbe nie allein: Jeder Zustand hat Symbol und Text (WCAG 1.4.1).
-- Text mindestens 4.5:1, Symbole und Ränder von Bedienelementen mindestens 3:1, in hell und dunkel; axe prüft jede Seite
-  in beiden (`e2e/accessibility.spec.ts`).
+- Text mindestens 4.5:1, Symbole und Ränder von Bedienelementen mindestens 3:1, in hell und dunkel; `scripts/kontrast.ts`
+  prüft die Farbpaare in `bun run lint`, axe jede Seite in beiden (`e2e/accessibility.spec.ts`).
 - `--input` ist der Rand von Bedienelementen, `--border` der von Karten und Trennlinien.
 
 ## Bausteine
