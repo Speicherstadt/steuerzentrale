@@ -59,8 +59,7 @@ export const einrichtungscodeErzeugen = (
 };
 
 export type Einloesung =
-  | { ok: true; betreiberId: string }
-  | { ok: false; grund: "ungueltig" | "abgeschlossen" };
+  { ok: true; betreiberId: string } | { ok: false; grund: "ungueltig" | "abgeschlossen" };
 
 /**
  * Uses up a setup code: valid, unused and while the setup is open, it is removed and the operator id
