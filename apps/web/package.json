@@ -11,14 +11,14 @@
     "preview": "vite preview --port 5182 --strictPort"
   },
   "dependencies": {
-    "@solidjs/web": "2.0.3",
+    "@solidjs/web": "2.0.6",
     "@steuerzentrale/planung": "workspace:*",
     "@steuerzentrale/ui": "workspace:*",
-    "@tanstack/solid-router": "2.0.0-rc.11",
-    "solid-js": "2.0.3",
+    "@tanstack/solid-router": "2.0.0-rc.12",
+    "solid-js": "2.0.6",
     "uqr": "0.1.3"
   },
   "devDependencies": {
-    "@tanstack/router-plugin": "1.169.0"
+    "@tanstack/router-plugin": "1.170.3"
   }
 }

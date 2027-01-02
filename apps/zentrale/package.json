@@ -9,14 +9,14 @@
     "build": "bun ../../scripts/compile.ts src/main.ts dist/steuerzentrale"
   },
   "dependencies": {
-    "@better-auth/passkey": "1.7.26",
+    "@better-auth/passkey": "1.7.32",
     "@speicherstadt/auth-baseline": "https://github.com/Speicherstadt/bausteine/releases/download/auth-baseline-v0.2.12/auth-baseline.tgz",
     "@speicherstadt/auth-security": "https://github.com/Speicherstadt/bausteine/releases/download/auth-security-v0.2.11/auth-security.tgz",
     "@speicherstadt/mail": "https://github.com/Speicherstadt/bausteine/releases/download/mail-v0.2.13/mail.tgz",
     "@steuerzentrale/planung": "workspace:*",
-    "better-auth": "1.7.26",
+    "better-auth": "1.7.32",
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.26",
+    "hono": "4.13.28",
     "zod": "4.6.7"
   },
   "devDependencies": {
