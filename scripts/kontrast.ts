@@ -28,32 +28,37 @@ const BLOCKS = {
   "dark (chosen)": /:root\[data-theme="dark"\]\s*\{([^}]*)\}/,
 };
 
+const tokensOf = (css: string, name: string, pattern: RegExp): Tokens => {
+  const body = pattern.exec(css)?.[1];
+  if (body === undefined) throw new Error(`styles.css: block "${name}" not found`);
+  return Object.fromEntries(
+    [...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1] ?? "", (m[2] ?? "").trim()]),
+  );
+};
+
+/** An override anywhere else (html, body, @layer, a repeated block) would win in the browser unseen */
+const checkDeclarations = (css: string, token: string): void => {
+  const n = (css.match(new RegExp(`(?<![\\w-])--${token}\\s*:`, "g")) ?? []).length;
+  if (n !== 3)
+    throw new Error(
+      `styles.css: --${token} declared ${n} times (expected 3: light, dark system, dark chosen)`,
+    );
+  for (const m of css.matchAll(new RegExp(`--color-${token}\\s*:\\s*([^;]+);`, "g"))) {
+    const mapped = (m[1] ?? "").trim();
+    if (mapped !== `var(--${token})`)
+      throw new Error(
+        `styles.css: @theme --color-${token} is "${mapped}", expected var(--${token})`,
+      );
+  }
+};
+
 /** All custom properties of the three theme blocks, by theme name */
 export const parseThemes = (source: string): Record<string, Tokens> => {
-  const themes: Record<string, Tokens> = {};
   const css = source.replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const [name, pattern] of Object.entries(BLOCKS)) {
-    const body = pattern.exec(css)?.[1];
-    if (body === undefined) throw new Error(`styles.css: block "${name}" not found`);
-    themes[name] = Object.fromEntries(
-      [...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1] ?? "", (m[2] ?? "").trim()]),
-    );
-  }
-  // An override anywhere else (html, body, @layer, a repeated block) would win in the browser unseen.
-  for (const token of new Set(PAIRS.flatMap((p) => [p.fg, p.bg]))) {
-    const n = (css.match(new RegExp(`(?<![\\w-])--${token}\\s*:`, "g")) ?? []).length;
-    if (n !== 3)
-      throw new Error(
-        `styles.css: --${token} declared ${n} times (expected 3: light, dark system, dark chosen)`,
-      );
-    for (const m of css.matchAll(new RegExp(`--color-${token}\\s*:\\s*([^;]+);`, "g"))) {
-      const mapped = (m[1] ?? "").trim();
-      if (mapped !== `var(--${token})`)
-        throw new Error(
-          `styles.css: @theme --color-${token} is "${mapped}", expected var(--${token})`,
-        );
-    }
-  }
+  const themes = Object.fromEntries(
+    Object.entries(BLOCKS).map(([name, pattern]) => [name, tokensOf(css, name, pattern)]),
+  );
+  for (const token of new Set(PAIRS.flatMap((p) => [p.fg, p.bg]))) checkDeclarations(css, token);
   return themes;
 };
 
