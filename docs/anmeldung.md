@@ -79,7 +79,8 @@ Einladen, Rollen ändern und Mitglieder entfernen geht bisher nur über die [API
 - **Gültigkeit:** sieben Tage und einmal.
 - **Schlüssel:** Der Teil nach `#` erreicht weder ein Server-Log noch einen Referer; in der Datenbank steht nur sein
   SHA-256.
-- **Zurückziehen:** Offene Einladungen lassen sich zurückziehen.
+- **Zurückziehen:** Offene Einladungen lassen sich zurückziehen, auch noch, während jemand sie gerade annimmt: Dann
+  bleibt kein Konto zurück.
 - **Von selbst zurückgezogen:** wenn das einladende Mitglied entfernt wird oder das Recht einzuladen verliert.
 
 ## Rollen

@@ -85,6 +85,35 @@ const einladungAnsicht = (deps: RoutenDeps, einladung: Einladung) => ({
 });
 export type EinladungAnsicht = ReturnType<typeof einladungAnsicht>;
 
+/**
+ * Enters the new account as a member and the invitation as accepted. Making the account takes a
+ * moment, in which the invitation can be withdrawn, by hand or with the member who made it: then
+ * the withdrawal wins, and the answer is false. Then, and when entering the member fails, the
+ * account is taken back, or it would block its address without belonging to anyone.
+ */
+const beitreten = async (
+  deps: RoutenDeps,
+  { betreiberId, einladungId, rolle }: Einladung,
+  nutzerId: string,
+): Promise<boolean> => {
+  const jetzt = deps.now();
+  const kontext = { betreiberId, akteur: nutzerId, jetzt, grund: "Einladung" };
+  try {
+    const beigetreten = schreiben(deps.schreibDb, kontext, "einladung.annehmen", (s) => {
+      if (!s.vorhanden("einladungen", { einladungId })) return false;
+      mitgliedEintragen(s, { betreiberId, nutzerId, rolle }, jetzt);
+      einladungAngenommen(s, einladungId, nutzerId, jetzt);
+      return true;
+    });
+    if (beigetreten) return true;
+  } catch (fehler) {
+    await deps.auth.kontoZuruecknehmen(nutzerId);
+    throw fehler;
+  }
+  await deps.auth.kontoZuruecknehmen(nutzerId);
+  return false;
+};
+
 /** The public side: what an invitation is for, and accepting it with a new account */
 const oeffentlicheEinladungRouten = (route: Registrar, deps: RoutenDeps): void => {
   route("POST /api/v1/einladung/ansehen", async (c) => {
@@ -113,16 +142,8 @@ const oeffentlicheEinladungRouten = (route: Registrar, deps: RoutenDeps): void =
       rolle,
     });
     if (!konto.ok) return c.json({ fehler: konto.grund }, 409);
-    const jetzt = deps.now();
-    schreiben(
-      deps.schreibDb,
-      { ...kontext, akteur: konto.nutzerId, jetzt },
-      "einladung.annehmen",
-      (s) => {
-        mitgliedEintragen(s, { betreiberId, nutzerId: konto.nutzerId, rolle }, jetzt);
-        einladungAngenommen(s, einladungId, konto.nutzerId, jetzt);
-      },
-    );
+    if (!(await beitreten(deps, einladung, konto.nutzerId)))
+      return c.json({ fehler: "einladung_ungueltig" }, 404);
     sitzungUebernehmen(c, konto.headers);
     return c.json({ betreiberId, nutzerId: konto.nutzerId }, 201);
   });
