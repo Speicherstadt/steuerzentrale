@@ -23,6 +23,7 @@ export const Tabelle = (props: {
   <>
     <section
       aria-label={props.name}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a keyboard scrolls the wide table only when the box takes focus (axe: scrollable-region-focusable)
       tabindex="0"
       class={[
         // inline-size containment: the wide table scrolls here instead of widening the page

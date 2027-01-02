@@ -87,6 +87,7 @@ export const Tabs = (props: TabsProps) => {
             role="tabpanel"
             id={`${base}-${tab.id}-panel`}
             aria-labelledby={`${base}-${tab.id}-tab`}
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: a tab panel is in the tab order (ARIA Authoring Practices, Tabs pattern: w3.org/WAI/ARIA/apg/patterns/tabs)
             tabindex="0"
             hidden={current() !== tab.id}
           >

@@ -9,7 +9,8 @@ import { workspaceDirs } from "./workspaces.ts";
 const hasBuild = (dir: string): boolean =>
   Boolean(JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).scripts?.build);
 
-const build = (dir: string): number =>
+/** The exit code, `null` when a signal ended the build: both count as failed unless 0 */
+const build = (dir: string): number | null =>
   Bun.spawnSync(["bun", "run", "build"], { cwd: dir, stdout: "inherit", stderr: "inherit" })
     .exitCode;
 

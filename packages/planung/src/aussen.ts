@@ -16,12 +16,7 @@ export type AussenZustand = "gruen" | "rot" | "unbekannt";
  * (a status that is not fine), `keine_pruefung` (none for three minutes)
  */
 export type AussenGrundCode =
-  | "erreichbar"
-  | "dns"
-  | "zertifikat"
-  | "verbindung"
-  | "health"
-  | "keine_pruefung";
+  "erreichbar" | "dns" | "zertifikat" | "verbindung" | "health" | "keine_pruefung";
 
 export type AussenGrund = { code: AussenGrundCode; werte: Record<string, string> };
 
@@ -30,8 +25,7 @@ export type AussenErgebnis = { zustand: "gruen" | "rot"; grund: AussenGrund };
 export type DnsAntwort = { ok: true; a: string[]; aaaa: string[] } | { ok: false; fehler: string };
 
 export type TlsAntwort =
-  | { ok: true; gueltigBis: number }
-  | { ok: false; art: "zertifikat" | "netz"; fehler: string };
+  { ok: true; gueltigBis: number } | { ok: false; art: "zertifikat" | "netz"; fehler: string };
 
 export type HttpAntwort = { ok: true; status: number; ms: number } | { ok: false; fehler: string };
 

@@ -12,8 +12,7 @@ import { dienstZeileLesen } from "./lesen.ts";
 export type DienstDaten = { name: string; host: string; pfad: string };
 
 export type Ergebnis =
-  | { ok: true; dienstId: string }
-  | { ok: false; grund: "kein_dienst" | "gemeldet" };
+  { ok: true; dienstId: string } | { ok: false; grund: "kein_dienst" | "gemeldet" };
 
 export const dienstAnlegen = (
   schreibDb: SchreibDb,
