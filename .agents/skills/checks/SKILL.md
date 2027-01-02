@@ -11,7 +11,7 @@ Vor jedem Push grün, danach die CI prüfen. Voraussetzung: Bun in der Version a
 
 ```sh
 bun install --frozen-lockfile   # übersetzt auch die Texte aus messages/ (Paraglide)
-bun run check             # typecheck, lint (Biome, allowed-dependencies.json, Muster aus Solid 1.x), test, build
+bun run check             # typecheck, lint (Biome, allowed-dependencies.json, Muster aus Solid 1.x, Kontrast der Farbpaare), test, build
 bun run e2e               # Playwright gegen die Zentrale und den Demo-Build, Desktop und @phone
 (cd website && bun install --frozen-lockfile && bun run build && bun run typecheck && bun run check:dist)   # wenn docs/ oder website/ geändert sind
 ```

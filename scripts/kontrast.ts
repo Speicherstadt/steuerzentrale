@@ -15,7 +15,7 @@ const text = (fg: string, bgs: string[]): Pair[] => bgs.map((bg) => ({ fg, bg, m
 export const PAIRS: Pair[] = [
   ...text("foreground", [...SURFACES, ...STATES.map((s) => `${s}-surface`)]),
   ...text("muted-foreground", SURFACES),
-  ...STATES.flatMap((s) => text(s, [`${s}-surface`, "background", "accent"])),
+  ...STATES.flatMap((s) => text(s, [`${s}-surface`, "background", "muted", "accent"])),
   ...text("primary-foreground", ["primary"]),
   ...text("destructive-foreground", ["destructive"]),
   ...["background", "muted", "accent"].map((bg) => ({ fg: "input", bg, min: 3 })),
@@ -32,7 +32,7 @@ const tokensOf = (css: string, name: string, pattern: RegExp): Tokens => {
   const body = pattern.exec(css)?.[1];
   if (body === undefined) throw new Error(`styles.css: block "${name}" not found`);
   return Object.fromEntries(
-    [...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1] ?? "", (m[2] ?? "").trim()]),
+    [...body.matchAll(/([\w-]+):\s*([^;]+);/g)].map((m) => [m[1] ?? "", (m[2] ?? "").trim()]),
   );
 };
 
@@ -52,7 +52,7 @@ const checkDeclarations = (css: string, token: string): void => {
   }
 };
 
-/** All custom properties of the three theme blocks, by theme name */
+/** All declarations of the three theme blocks, by theme name: the tokens as `--name`, and color-scheme */
 export const parseThemes = (source: string): Record<string, Tokens> => {
   const css = source.replace(/\/\*[\s\S]*?\*\//g, "");
   const themes = Object.fromEntries(
@@ -83,7 +83,7 @@ export const pruefe = (themes: Record<string, Tokens>, pairs = PAIRS): string[] 
   const problems: string[] = [];
   for (const [theme, tokens] of Object.entries(themes)) {
     for (const { fg, bg, min } of pairs) {
-      const [a = "", b = ""] = [tokens[fg], tokens[bg]];
+      const [a = "", b = ""] = [tokens[`--${fg}`], tokens[`--${bg}`]];
       if (!HEX.test(a) || !HEX.test(b)) {
         problems.push(`${theme}: ${fg} on ${bg}: no #rrggbb value (${a}, ${b})`);
         continue;
@@ -97,7 +97,7 @@ export const pruefe = (themes: Record<string, Tokens>, pairs = PAIRS): string[] 
   const chosen = themes["dark (chosen)"] ?? {};
   for (const name of new Set([...Object.keys(system), ...Object.keys(chosen)]))
     if (system[name]?.toLowerCase() !== chosen[name]?.toLowerCase())
-      problems.push(`dark blocks differ: --${name}: ${system[name]} vs ${chosen[name]}`);
+      problems.push(`dark blocks differ: ${name}: ${system[name]} vs ${chosen[name]}`);
   return problems;
 };
 
