@@ -10,7 +10,7 @@ describe("ratio", () => {
     expect(ratio("#15803d", "#15803d")).toBe(1);
   });
 
-  it("matches the value in DESIGN.md (ok on its surface, light)", () => {
+  it("gives 4.79 for ok on its surface in light (computed apart from the script)", () => {
     expect(ratio("#15803d", "#f0fdf4")).toBeCloseTo(4.79, 2);
   });
 });
@@ -29,6 +29,16 @@ describe("pruefe", () => {
   it("fails when the two dark blocks differ", () => {
     const bad = css.replace(/(data-theme="dark"\] \{[^}]*--sidebar: )#0f0f11/, "$1#101012");
     expect(pruefe(parseThemes(bad))).toEqual(["dark blocks differ: --sidebar: #0f0f11 vs #101012"]);
+  });
+
+  it("fails when only the color-scheme of the dark blocks differs", () => {
+    const bad = css.replace(/(data-theme="dark"\] \{[^}]*color-scheme: )dark/, "$1light");
+    expect(pruefe(parseThemes(bad))).toEqual(["dark blocks differ: color-scheme: dark vs light"]);
+  });
+
+  it("fails when an error text drops below its minimum on a hovered table row", () => {
+    const bad = css.replace("--muted: #fafafa", "--muted: #d4d4d8");
+    expect(pruefe(parseThemes(bad))).toContain("light: destructive on muted: 4.38 (minimum 4.5)");
   });
 
   it("fails on a value that is not #rrggbb", () => {
@@ -86,9 +96,9 @@ describe("pruefe", () => {
     expect(pruefe(parseThemes(bad))).toEqual(["dark blocks differ: --sidebar: #0f0f11 vs #0F0F12"]);
   });
 
-  it("checks every state colour on accent and the input border", () => {
+  it("checks every state colour on muted and accent (hovered rows and buttons) and the input border", () => {
     for (const fg of ["ok", "warn", "destructive", "info"])
-      expect(PAIRS).toContainEqual({ fg, bg: "accent", min: 4.5 });
+      for (const bg of ["muted", "accent"]) expect(PAIRS).toContainEqual({ fg, bg, min: 4.5 });
     for (const bg of ["background", "muted", "accent"])
       expect(PAIRS).toContainEqual({ fg: "input", bg, min: 3 });
   });
